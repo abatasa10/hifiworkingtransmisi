@@ -1059,14 +1059,10 @@
             <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
             <span>Kembali ke Profil Merk</span>
           </button>
-          <button class="btn-action-secondary" onclick="openBrandComparisonModal()">
-            <i data-lucide="git-pull-request" style="width:16px;height:16px;"></i>
-            <span>Bandingkan Merk</span>
-          </button>
         </div>
       </div>
 
-      <!-- 7 Objective Analytical KPI Cards -->
+      <!-- 7 KPI Cards: 4 Informasi di Kiri + 3 Filter Klik ke Daftar Aset di Kanan -->
       <div class="kpi-cards-grid">
         <div class="kpi-card">
           <div class="kpi-card-top">
@@ -1089,36 +1085,6 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-card-top">
-            <span class="kpi-label">HI 1–2 (Baik)</span>
-            <div class="kpi-icon-small"><i data-lucide="check-circle-2"></i></div>
-          </div>
-          <div class="kpi-value-row">
-            <span class="kpi-value" id="l4KpiHI12Pct">60%</span>
-            <span class="kpi-badge success" id="l4KpiHI12Count">109 unit</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">HI 3 (Cukup)</span>
-            <div class="kpi-icon-small"><i data-lucide="help-circle"></i></div>
-          </div>
-          <div class="kpi-value-row">
-            <span class="kpi-value" id="l4KpiHI3Pct">22%</span>
-            <span style="font-size: 12px; color: var(--text-muted); font-weight:600;" id="l4KpiHI3Count">40 unit</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">HI 4–5 (Kritis)</span>
-            <div class="kpi-icon-small"><i data-lucide="alert-triangle"></i></div>
-          </div>
-          <div class="kpi-value-row">
-            <span class="kpi-value" id="l4KpiHI45Pct">18%</span>
-            <span class="kpi-badge danger" id="l4KpiHI45Count">33 unit</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-top">
             <span class="kpi-label">Avg Umur</span>
             <div class="kpi-icon-small"><i data-lucide="clock"></i></div>
           </div>
@@ -1137,6 +1103,41 @@
             <span class="kpi-badge danger" id="l4KpiOver20Pct">37%</span>
           </div>
         </div>
+
+        <!-- 3 Clickable HI Cards -> Langsung ke Daftar Aset terfilter -->
+        <div class="kpi-card is-clickable-kpi" onclick="openLevel4AssetListFiltered('HI12')" title="Klik untuk melihat daftar aset HI 1–2 (Baik)">
+          <div class="kpi-card-top">
+            <span class="kpi-label">HI 1–2 (Baik)</span>
+            <div class="kpi-icon-small"><i data-lucide="check-circle-2"></i></div>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="l4KpiHI12Pct">60%</span>
+            <span class="kpi-badge success" id="l4KpiHI12Count">109 unit</span>
+          </div>
+          <div class="kpi-click-hint">Lihat daftar <i data-lucide="arrow-right"></i></div>
+        </div>
+        <div class="kpi-card is-clickable-kpi" onclick="openLevel4AssetListFiltered('HI3')" title="Klik untuk melihat daftar aset HI 3 (Cukup)">
+          <div class="kpi-card-top">
+            <span class="kpi-label">HI 3 (Cukup)</span>
+            <div class="kpi-icon-small"><i data-lucide="help-circle"></i></div>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="l4KpiHI3Pct">22%</span>
+            <span style="font-size: 12px; color: var(--text-muted); font-weight:600;" id="l4KpiHI3Count">40 unit</span>
+          </div>
+          <div class="kpi-click-hint">Lihat daftar <i data-lucide="arrow-right"></i></div>
+        </div>
+        <div class="kpi-card is-clickable-kpi" onclick="openLevel4AssetListFiltered('HI45')" title="Klik untuk melihat daftar aset HI 4–5 (Kritis)">
+          <div class="kpi-card-top">
+            <span class="kpi-label">HI 4–5 (Kritis)</span>
+            <div class="kpi-icon-small"><i data-lucide="alert-triangle"></i></div>
+          </div>
+          <div class="kpi-value-row">
+            <span class="kpi-value" id="l4KpiHI45Pct">18%</span>
+            <span class="kpi-badge danger" id="l4KpiHI45Count">33 unit</span>
+          </div>
+          <div class="kpi-click-hint">Lihat daftar <i data-lucide="arrow-right"></i></div>
+        </div>
       </div>
 
       <!-- Tab bar for Level 4 (MVP 1: Ringkasan, Sebaran Lokasi, Umur Aset, Daftar Aset) -->
@@ -1153,15 +1154,15 @@
           <i data-lucide="calendar" style="width:14px;height:14px;"></i>
           <span>Umur Aset</span>
         </button>
-        <button class="tab-btn" data-level4-tab="daftar-aset" onclick="navigateTo(5)">
+        <button class="tab-btn" data-level4-tab="daftar-aset" onclick="openLevel4AssetListFiltered('Semua')">
           <i data-lucide="table" style="width:14px;height:14px;"></i>
           <span>Daftar Aset</span>
         </button>
       </div>
 
-      <!-- Level 4 Tab 1: Ringkasan (Donut, Umur, Mini Map) -->
+      <!-- Level 4 Tab 1: Ringkasan (Donut HI & Sebaran Umur - tanpa duplikasi Sebaran Lokasi) -->
       <div id="l4tab-ringkasan" class="level4-tab-panel active">
-        <div class="charts-grid-3col">
+        <div class="charts-grid-2col">
           <!-- Widget 1: Distribusi Health Index -->
           <div class="content-card">
             <div class="card-title-bar">
@@ -1199,25 +1200,6 @@
             </div>
             <div style="height: 250px; width: 100%;">
               <canvas id="canvasBrandAge"></canvas>
-            </div>
-          </div>
-
-          <!-- Widget 3: Sebaran Lokasi Mini Map -->
-          <div class="content-card">
-            <div class="card-title-bar">
-              <div>
-                <h2 class="card-title">
-                  <i data-lucide="map-pin" style="color: var(--brand-primary); width:18px;height:18px;"></i>
-                  Sebaran Lokasi
-                </h2>
-                <span class="card-subtitle" id="l4MiniMapSubtitle">Peta GIS Gardu Induk Trafo ABB (Jawa Barat)</span>
-              </div>
-              <span id="l4ScopeBadge"
-                style="font-size: 11px; font-weight:700; color: var(--brand-primary); background:var(--brand-primary-light); padding:2px 8px; border-radius:4px;">Jawa
-                Barat</span>
-            </div>
-            <div style="height: 250px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color);">
-              <div id="miniMapJabar" style="height: 100%; width: 100%;"></div>
             </div>
           </div>
         </div>
@@ -1345,8 +1327,58 @@
         </div>
       </div>
 
+      <!-- Level 4 Tab 4: Daftar Aset (Inline agar header, KPI & tab tetap tampil) -->
+      <div id="l4tab-daftar-aset" class="level4-tab-panel" style="display: none;">
+        <div class="content-card">
+          <div class="table-toolbar">
+            <div style="display: flex; align-items: center; gap: 10px; flex: 1; flex-wrap: wrap;">
+              <div class="search-input-wrapper" style="width: 100%; max-width: 340px;">
+                <i data-lucide="search"></i>
+                <input type="text" id="l4TableSearchInput" class="search-input" placeholder="Cari asset, GI, atau lokasi...">
+              </div>
+              <div id="l4HiFilterChip" class="hi-filter-chip" hidden>
+                <span id="l4HiFilterChipLabel">Filter: HI 4–5</span>
+                <button type="button" onclick="openLevel4AssetListFiltered('Semua')" title="Hapus filter HI" aria-label="Hapus filter HI">
+                  <i data-lucide="x" style="width:12px;height:12px;"></i>
+                </button>
+              </div>
+            </div>
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <span id="l4AssetTableCount" style="font-size: 12.5px; color: var(--text-muted); font-weight: 600;">Menampilkan 0 aset</span>
+              <button class="btn-action-secondary" onclick="exportAssetListCSV()">
+                <i data-lucide="download" style="width:14px;height:14px;"></i>
+                <span>Export CSV</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="table-container">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th style="width: 50px;">No</th>
+                  <th>ID Asset</th>
+                  <th>Nama Asset</th>
+                  <th>GI</th>
+                  <th>Bay</th>
+                  <th>Tegangan</th>
+                  <th>Tahun Operasi</th>
+                  <th>Umur (Thn)</th>
+                  <th>Health Index</th>
+                  <th>Status</th>
+                  <th>Aksi</th>
+                </tr>
+              </thead>
+              <tbody id="l4AssetTableBody">
+                <!-- Rendered dynamically by JS -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- Bottom Banner: Buka Daftar Aset -->
-      <div class="content-card mt-4"
+      <div class="content-card mt-4" id="l4BottomListBanner"
         style="background: linear-gradient(135deg, #f0f7ff, #ffffff); border-color: #bfdbfe; display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 14px;">
           <div
@@ -1360,7 +1392,7 @@
               lengkap dengan lokasi GI, tegangan operasi, status, dan riwayat pemeliharaan.</p>
           </div>
         </div>
-        <button class="btn-action-primary" style="width: auto; padding: 0 20px;" onclick="navigateTo(5)">
+        <button class="btn-action-primary" style="width: auto; padding: 0 20px;" onclick="openLevel4AssetListFiltered('Semua'); window.scrollTo({ top: 0, behavior: 'smooth' });">
           <span id="l4ListBtn">Buka Daftar Aset ABB</span>
           <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
         </button>

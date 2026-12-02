@@ -12,6 +12,7 @@ const appState = {
   assetType: 'Power Transformer',
   brand: 'ABB',
   selectedAssetId: 'TRF-ABB-001',
+  l4AssetHiFilter: 'Semua',
   filters: {
     unitInduk: 'Semua',
     upt: 'Semua',
@@ -1951,12 +1952,20 @@ function openBrandProfileScoped(brand) {
   appState.subRegion = null;
   navigateTo(4, { brand });
 }
-function openBrandAssetListScoped(brand) {
+function openBrandAssetListScoped(brand, hiGroup = 'Semua') {
   appState.region = null;
   appState.subRegion = null;
-  navigateTo(5, { brand });
+  appState.l4AssetHiFilter = hiGroup;
+  navigateTo(4, { brand });
+  switchLevel4Tab('daftar-aset');
 }
 window.openBrandAssetListScoped = openBrandAssetListScoped;
+
+function openLevel4AssetListFiltered(hiGroup = 'Semua') {
+  appState.l4AssetHiFilter = hiGroup;
+  switchLevel4Tab('daftar-aset');
+}
+window.openLevel4AssetListFiltered = openLevel4AssetListFiltered;
 
 window.openBrandProfileScoped = openBrandProfileScoped;
 window.openBrandProfileNational = openBrandProfileScoped;
@@ -3080,7 +3089,7 @@ function renderL2ChartForTab(tabId) {
           if (row.isGroup) {
             openOtherBrandsModal();
           } else {
-            openBrandAssetListScoped(row.name);
+            openBrandAssetListScoped(row.name, 'HI45');
           }
         },
         plugins: {
@@ -3896,7 +3905,8 @@ function renderLevel4() {
   setText('l4ListBtn', `Buka Daftar Aset ${stats.brand}`);
   setText('compareModalTitle', `Perbandingan Merk — ${stats.assetType} di ${scopeText}`);
 
-  // Switch to Ringkasan tab
+  // Reset HI filter & switch to Ringkasan tab
+  appState.l4AssetHiFilter = 'Semua';
   switchLevel4Tab('ringkasan');
 }
 
@@ -3917,17 +3927,20 @@ function switchLevel4Tab(tabId) {
     targetPanel.style.display = 'block';
   }
 
+  const bottomBanner = document.getElementById('l4BottomListBanner');
+  if (bottomBanner) {
+    bottomBanner.style.display = tabId === 'daftar-aset' ? 'none' : 'flex';
+  }
+
   if (tabId === 'ringkasan') {
     setTimeout(() => {
       renderDonutChartHI();
       renderBrandAgeChart();
-      initBrandMiniMap();
-      renderChartTrenHI();
     }, 50);
   } else if (tabId === 'sebaran-lokasi') {
     setTimeout(initBrandMiniMapExpanded, 100);
-  } else if (tabId === 'tren-hi') {
-    setTimeout(renderChartTrenHIDedicated, 100);
+  } else if (tabId === 'daftar-aset') {
+    filterAndRenderAssetTable();
   }
 
   initLucide();
@@ -4217,13 +4230,16 @@ function renderLevel5() {
 }
 
 function filterAndRenderAssetTable() {
-  const tbody = document.getElementById('assetTableBody');
-  if (!tbody) return;
+  const tbodyL5 = document.getElementById('assetTableBody');
+  const tbodyL4 = document.getElementById('l4AssetTableBody');
+  if (!tbodyL5 && !tbodyL4) return;
 
   const assets = getScopeAssets();
   const query = (appState.filters.searchQuery || '').toLowerCase();
+  const hiGroup = appState.l4AssetHiFilter || 'Semua';
+
   const filtered = assets.filter(a => {
-    return (
+    const matchQuery = (
       a.id.toLowerCase().includes(query) ||
       a.name.toLowerCase().includes(query) ||
       a.gi.toLowerCase().includes(query) ||
@@ -4231,46 +4247,71 @@ function filterAndRenderAssetTable() {
       a.voltage.toLowerCase().includes(query) ||
       a.status.toLowerCase().includes(query)
     );
+    if (!matchQuery) return false;
+    if (hiGroup === 'HI12') return a.hi <= 2;
+    if (hiGroup === 'HI3') return a.hi === 3;
+    if (hiGroup === 'HI45') return a.hi >= 4;
+    return true;
   });
 
-  document.getElementById('assetTableCount').textContent = `Menampilkan ${filtered.length} dari ${assets.length} aset`;
+  const countText = `Menampilkan ${filtered.length} dari ${assets.length} aset`;
+  const countL5 = document.getElementById('assetTableCount');
+  const countL4 = document.getElementById('l4AssetTableCount');
+  if (countL5) countL5.textContent = countText;
+  if (countL4) countL4.textContent = countText;
 
-  if (filtered.length === 0) {
-    tbody.innerHTML = `<tr><td colspan="11" class="text-center" style="padding: 30px; color: var(--text-muted);">Tidak ditemukan aset sesuai kata kunci.</td></tr>`;
-    return;
+  const chip = document.getElementById('l4HiFilterChip');
+  const chipLabel = document.getElementById('l4HiFilterChipLabel');
+  if (chip && chipLabel) {
+    const labels = {
+      HI12: 'Filter: HI 1–2 (Baik)',
+      HI3: 'Filter: HI 3 (Cukup)',
+      HI45: 'Filter: HI 4–5 (Kritis)'
+    };
+    if (labels[hiGroup]) {
+      chipLabel.textContent = labels[hiGroup];
+      chip.hidden = false;
+    } else {
+      chip.hidden = true;
+    }
   }
 
-  tbody.innerHTML = filtered.map((a, idx) => {
-    let hiBadgeClass = `hi-${a.hi}`;
-    let statusClass = 'good';
-    if (a.status === 'Perlu Perhatian') statusClass = 'attention';
-    if (a.status === 'Prioritas') statusClass = 'priority';
+  const rowsHtml = filtered.length === 0
+    ? `<tr><td colspan="11" class="text-center" style="padding: 30px; color: var(--text-muted);">Tidak ditemukan aset sesuai filter/kata kunci.</td></tr>`
+    : filtered.map((a, idx) => {
+        let hiBadgeClass = `hi-${a.hi}`;
+        let statusClass = 'good';
+        if (a.status === 'Perlu Perhatian') statusClass = 'attention';
+        if (a.status === 'Prioritas') statusClass = 'priority';
 
-    return `
-      <tr onclick="navigateTo(6, { assetId: '${a.id}' })">
-        <td style="color:var(--text-muted);">${idx + 1}</td>
-        <td><strong class="font-mono text-brand-600">${a.id}</strong></td>
-        <td><strong>${a.name}</strong></td>
-        <td>${a.gi}</td>
-        <td><span class="badge-bay">${a.bay || 'Bay Trafo 1'}</span></td>
-        <td>${a.voltage}</td>
-        <td>${a.year}</td>
-        <td>${a.age} thn</td>
-        <td>
-          <span class="badge-hi ${hiBadgeClass}">
-            <span class="hi-dot hi-dot-${a.hi}"></span>
-            HI ${a.hi}
-          </span>
-        </td>
-        <td><span class="status-badge ${statusClass}">${a.status}</span></td>
-        <td>
-          <span class="table-btn-link" onclick="event.stopPropagation(); navigateTo(6, { assetId: '${a.id}' })">
-            Lihat Detail <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
-          </span>
-        </td>
-      </tr>
-    `;
-  }).join('');
+        return `
+          <tr onclick="navigateTo(6, { assetId: '${a.id}' })">
+            <td style="color:var(--text-muted);">${idx + 1}</td>
+            <td><strong class="font-mono text-brand-600">${a.id}</strong></td>
+            <td><strong>${a.name}</strong></td>
+            <td>${a.gi}</td>
+            <td><span class="badge-bay">${a.bay || 'Bay Trafo 1'}</span></td>
+            <td>${a.voltage}</td>
+            <td>${a.year}</td>
+            <td>${a.age} thn</td>
+            <td>
+              <span class="badge-hi ${hiBadgeClass}">
+                <span class="hi-dot hi-dot-${a.hi}"></span>
+                HI ${a.hi}
+              </span>
+            </td>
+            <td><span class="status-badge ${statusClass}">${a.status}</span></td>
+            <td>
+              <span class="table-btn-link" onclick="event.stopPropagation(); navigateTo(6, { assetId: '${a.id}' })">
+                Lihat Detail <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+              </span>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+  if (tbodyL5) tbodyL5.innerHTML = rowsHtml;
+  if (tbodyL4) tbodyL4.innerHTML = rowsHtml;
 
   initLucide();
 }
@@ -5665,6 +5706,14 @@ function setupFilterListeners() {
   const tableSearchInput = document.getElementById('tableSearchInput');
   if (tableSearchInput) {
     tableSearchInput.addEventListener('input', (e) => {
+      appState.filters.searchQuery = e.target.value;
+      filterAndRenderAssetTable();
+    });
+  }
+
+  const l4TableSearchInput = document.getElementById('l4TableSearchInput');
+  if (l4TableSearchInput) {
+    l4TableSearchInput.addEventListener('input', (e) => {
       appState.filters.searchQuery = e.target.value;
       filterAndRenderAssetTable();
     });

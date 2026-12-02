@@ -3392,3 +3392,76 @@ body.is-clean-initial-view #mainMapViewport {
 .upt-marker-badge {
   display: none !important;
 }
+
+
+/* ==========================================================================
+   MVP 1 LEVEL 4 REFINEMENTS: 2-COL RINGKASAN, CLICKABLE KPIs & HI CHIP
+   ========================================================================== */
+.charts-grid-2col {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+@media (max-width: 960px) {
+  .charts-grid-2col {
+    grid-template-columns: 1fr;
+  }
+}
+
+.kpi-card.is-clickable-kpi {
+  cursor: pointer;
+  border-color: #dbeafe;
+  background: linear-gradient(180deg, #ffffff 0%, #f8fbff 100%);
+  transition: transform 150ms ease, border-color 150ms ease, box-shadow 150ms ease;
+}
+
+.kpi-card.is-clickable-kpi:hover {
+  transform: translateY(-2px);
+  border-color: #1d63ed;
+  box-shadow: 0 6px 16px rgba(29, 99, 237, 0.12);
+}
+
+.kpi-click-hint {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  color: #1d63ed;
+}
+
+.kpi-click-hint svg {
+  width: 12px;
+  height: 12px;
+}
+
+.hi-filter-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 9999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d63ed;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.hi-filter-chip button {
+  background: none;
+  border: none;
+  color: #1d63ed;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  padding: 2px;
+  border-radius: 50%;
+}
+
+.hi-filter-chip button:hover {
+  background: #dbeafe;
+}
