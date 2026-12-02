@@ -3080,7 +3080,7 @@ function renderL2ChartForTab(tabId) {
           if (row.isGroup) {
             openOtherBrandsModal();
           } else {
-            openBrandProfileNational(row.name);
+            openBrandAssetListScoped(row.name);
           }
         },
         plugins: {
@@ -3091,7 +3091,7 @@ function renderL2ChartForTab(tabId) {
               afterLabel: (item) => {
                 const row = rows[item.dataIndex];
                 if (!row.isGroup || !row.members.length) {
-                  return 'Klik batang untuk buka profil merk';
+                  return 'Klik batang untuk langsung buka daftar aset';
                 }
                 const topNames = row.members
                   .slice()
