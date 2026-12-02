@@ -3206,7 +3206,11 @@ body.is-clean-initial-view #mainMapViewport {
   gap: 12px;
 }
 
-/* Minimalist Slim Analytics Nav Bar */
+/* Minimalist Slim Analytics Nav Bar (hidden to avoid duplicate tabs) */
+#dashboardAnalyticsNav {
+  display: none !important;
+}
+
 .dashboard-analytics-nav.dashboard-analytics-nav-clean {
   background: transparent;
   border: none;
