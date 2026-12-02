@@ -1951,6 +1951,13 @@ function openBrandProfileScoped(brand) {
   appState.subRegion = null;
   navigateTo(4, { brand });
 }
+function openBrandAssetListScoped(brand) {
+  appState.region = null;
+  appState.subRegion = null;
+  navigateTo(5, { brand });
+}
+window.openBrandAssetListScoped = openBrandAssetListScoped;
+
 window.openBrandProfileScoped = openBrandProfileScoped;
 window.openBrandProfileNational = openBrandProfileScoped;
 
@@ -3038,19 +3045,22 @@ function renderL2ChartForTab(tabId) {
     if (chartL2BrandRisk) chartL2BrandRisk.destroy();
     const rows = stats.brandsGrouped.map(b => ({
       name: b.name,
+      displayName: b.isGroup ? `${b.name} (${b.memberCount} merk)` : b.name,
       hi45: b.hiCounts[3] + b.hiCounts[4],
       pct: b.hi[3] + b.hi[4],
-      isGroup: b.isGroup
+      isGroup: b.isGroup,
+      memberCount: b.memberCount || 0,
+      members: b.members || []
     })).sort((a, b) => b.hi45 - a.hi45);
 
     chartL2BrandRisk = new Chart(riskCanvas, {
       type: 'bar',
       data: {
-        labels: rows.map(r => r.name),
+        labels: rows.map(r => r.displayName),
         datasets: [{
           label: `Unit HI 4–5 — ${scope.label}`,
           data: rows.map(r => r.hi45),
-          backgroundColor: '#f97316',
+          backgroundColor: rows.map(r => r.isGroup ? '#ea580c' : '#f97316'),
           borderRadius: 4
         }]
       },
@@ -3058,10 +3068,43 @@ function renderL2ChartForTab(tabId) {
         indexAxis: 'y',
         responsive: true,
         maintainAspectRatio: false,
+        onHover: (event, elements) => {
+          if (event?.native?.target) {
+            event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
+          }
+        },
+        onClick: (event, elements) => {
+          if (!elements.length) return;
+          const row = rows[elements[0].index];
+          if (!row) return;
+          if (row.isGroup) {
+            openOtherBrandsModal();
+          } else {
+            openBrandProfileNational(row.name);
+          }
+        },
         plugins: {
           legend: { display: false },
           tooltip: {
-            callbacks: { label: (item) => `${fmtInt(item.parsed.x)} unit (${fmtPct(rows[item.dataIndex].pct)})` }
+            callbacks: {
+              label: (item) => `${fmtInt(item.parsed.x)} unit HI 4–5 (${fmtPct(rows[item.dataIndex].pct)})`,
+              afterLabel: (item) => {
+                const row = rows[item.dataIndex];
+                if (!row.isGroup || !row.members.length) {
+                  return 'Klik batang untuk buka profil merk';
+                }
+                const topNames = row.members
+                  .slice()
+                  .sort((a, b) => (b.hiCounts[3] + b.hiCounts[4]) - (a.hiCounts[3] + a.hiCounts[4]))
+                  .slice(0, 5)
+                  .map(m => `${m.name} (${fmtInt(m.hiCounts[3] + m.hiCounts[4])})`);
+                const rest = row.memberCount - topNames.length;
+                return [
+                  `Termasuk: ${topNames.join(', ')}${rest > 0 ? `, +${rest} merk lainnya` : ''}`,
+                  'Klik batang untuk rincian semua merk'
+                ];
+              }
+            }
           }
         },
         scales: {
@@ -3304,7 +3347,7 @@ function openOtherBrandsModal() {
         <td style="text-align:right;" class="font-mono">${fmtInt(m.hiCounts[3] + m.hiCounts[4])} (${Math.round(m.hi[3] + m.hi[4])}%)</td>
         <td style="text-align:right;" class="font-mono">${fmtNum(m.avgAge, 1)} thn</td>
         <td style="text-align:right;">
-          <button class="table-btn-link" onclick="event.stopPropagation(); closeBrandModal(); openBrandProfileNational('${m.name}');">
+          <button class="table-btn-link" onclick="event.stopPropagation(); closeBrandModal(); openBrandAssetListScoped('${m.name}');" title="Langsung buka daftar aset ${m.name}">
             Detail <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
           </button>
         </td>
