@@ -70,6 +70,33 @@
     }
   ];
 
+  // Peta ketersediaan SLD per GI -> deep-link ke subsistem/SLD terkait di peta-kerawanan
+  const GI_SLD_MAP = [
+    { match: ['suralaya', 'cilegon'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-suralaya-cilegon', label: 'SLD Subsistem Suralaya–Cilegon' },
+    { match: ['duri kosambi', 'durkos', 'muara karang', 'kembangan', 'balaraja'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-durkos-mkrng', label: 'SLD Subsistem Duri Kosambi–Muara Karang' },
+    { match: ['gandul', 'lengkong', 'depok'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-gandul', label: 'SLD Subsistem Gandul 500/150 kV' },
+    { match: ['cawang', 'priok', 'tambun', 'muara tawar'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-cawang-priok', label: 'SLD Subsistem Cawang–Priok' },
+    { match: ['bogor', 'cibinong'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-bogor', label: 'SLD Subsistem Bogor' },
+    { match: ['cileungsi', 'cibatu', 'bekasi', 'sukatani', 'delta mas'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-cileungsi', label: 'SLD Subsistem Cileungsi' },
+    { match: ['bandung', 'saguling', 'cirata'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-bandung', label: 'SLD Subsistem Bandung Selatan' },
+    { match: ['ungaran', 'pemalang', 'kesugihan', 'batang'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-ungaran', label: 'SLD Subsistem Ungaran' },
+    { match: ['krian', 'gresik'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-krian-gresik', label: 'SLD Subsistem Krian–Gresik' },
+    { match: ['kediri'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-kediri-12', label: 'SLD Subsistem Kediri' },
+    { match: ['grati', 'paiton', 'gitet'], url: '../peta-kerawanan/dist/index.html?view=sld-500kv', label: 'SLD Grid 500 kV JAMALI' }
+  ];
+
+  function getGISldInfo(giOrName) {
+    const raw = typeof giOrName === 'string' ? giOrName : (giOrName && giOrName.name) || '';
+    const name = raw.toLowerCase();
+    for (let i = 0; i < GI_SLD_MAP.length; i++) {
+      const entry = GI_SLD_MAP[i];
+      if (entry.match.some(kw => name.includes(kw))) {
+        return { available: true, url: entry.url, label: entry.label };
+      }
+    }
+    return { available: false, url: '', label: 'SLD belum tersedia untuk GI ini' };
+  }
+
   function hashStr(str) {
     let h = 2166136261;
     const s = String(str || 'mantaps');
@@ -147,6 +174,7 @@
     const voltage = gi.tegangan || '150 kV';
     const giItems = [];
 
+    const sldInfo = getGISldInfo(gi);
     for (let i = 0; i < giCount; i++) {
       const tpl = GI_VULNERABILITIES[(seed + i) % GI_VULNERABILITIES.length];
       const boost = (seed % 2 === 0 && i === 0) ? 0 : -1;
@@ -156,6 +184,8 @@
         id: `${gi.id}-gi-kw-${i}`,
         scope: 'gi',
         scopeLabel: 'Lingkup GI',
+        giName: gi.name,
+        sldInfo,
         segmen: `${gi.name} — ${tpl.segmenSuffix}`,
         subsistem: `${gi.ultg || 'ULTG'} • ${gi.upt || 'UPT'}`,
         voltage,
@@ -215,6 +245,10 @@
       if (!data) return '';
       const topGI = data.giItems[0];
       const topBay = data.bayItems[0];
+      const sldInfo = getGISldInfo(item);
+      const sldBtnHtml = sldInfo.available
+        ? `<button type="button" class="btn-kw-sld" onclick="event.stopPropagation(); openKerawananSLD('${encodeURIComponent(sldInfo.url)}')" title="${sldInfo.label}"><span>SLD</span></button>`
+        : `<button type="button" class="btn-kw-sld is-disabled" disabled title="${sldInfo.label}"><span>SLD</span></button>`;
       return `
         <div class="kw-popup-box">
           <div class="kw-popup-head">
@@ -234,9 +268,7 @@
               <span>Lihat Tabel Kerawanan (${data.allItems.length})</span>
               <span>&rarr;</span>
             </button>
-            <button type="button" class="btn-kw-sld" onclick="event.stopPropagation(); openKerawananSLD('${item.id}')" title="Buka SLD 500 kV & Subsistem">
-              <span>SLD</span>
-            </button>
+            ${sldBtnHtml}
           </div>
         </div>
       `;
@@ -461,12 +493,17 @@
             ${it.usulanPanjang.map(u => `<div class="kw-list-line">${u}</div>`).join('')}
           </td>
           <td style="text-align:center;">
-            ${it.scope === 'gi' ? `
-              <button type="button" class="btn-kw-table-sld" onclick="openKerawananSLD('${it.id}')" title="Buka Single Line Diagram (SLD) GI">
-                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 6h6v12"></path></svg>
-                <span>SLD</span>
-              </button>
-            ` : '<span style="color:#94a3b8;font-size:11px;">&mdash;</span>'}
+            ${it.scope === 'gi' ? (
+              it.sldInfo && it.sldInfo.available
+                ? `<button type="button" class="btn-kw-table-sld" onclick="openKerawananSLD('${encodeURIComponent(it.sldInfo.url)}')" title="${it.sldInfo.label}">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 6h6v12"></path></svg>
+                    <span>SLD</span>
+                  </button>`
+                : `<button type="button" class="btn-kw-table-sld is-disabled" disabled title="SLD belum tersedia untuk GI ini">
+                    <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 6h6v12"></path></svg>
+                    <span>SLD</span>
+                  </button>`
+            ) : '<span style="color:#94a3b8;font-size:11px;">&mdash;</span>'}
           </td>
         </tr>
       `;
@@ -525,8 +562,8 @@
     if (el) el.classList.remove('is-open');
   }
 
-  function openKerawananSLD(targetId) {
-    const sldUrl = '../peta-kerawanan/dist/index.html';
+  function openKerawananSLD(encodedUrl) {
+    const sldUrl = encodedUrl ? decodeURIComponent(encodedUrl) : '../peta-kerawanan/dist/index.html';
     window.open(sldUrl, '_blank', 'noopener');
   }
 

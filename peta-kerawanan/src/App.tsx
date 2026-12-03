@@ -15,10 +15,14 @@ import { UploadSLDView } from './components/views/UploadSLDView';
 import { ServerSLDView } from './components/views/ServerSLDView';
 
 export const App: React.FC = () => {
-  // Navigation State (starts at 'national' or 'sld-500kv')
-  const [currentView, setCurrentView] = useState<ActiveView>('national');
+  const urlParams = typeof window !== 'undefined' ? new URLSearchParams(window.location.search) : null;
+  const initialViewParam = urlParams?.get('view') as ActiveView | null;
+  const initialSubParam = urlParams?.get('sub');
+
+  // Navigation State (starts at 'national' or deep-linked SLD view)
+  const [currentView, setCurrentView] = useState<ActiveView>(initialViewParam || 'national');
   const [selectedUpbId, setSelectedUpbId] = useState<string>('upb-jabar');
-  const [selectedSubsystemId, setSelectedSubsystemId] = useState<string>('sub-bogor');
+  const [selectedSubsystemId, setSelectedSubsystemId] = useState<string>(initialSubParam || 'sub-bogor');
   const [selectedRiskId, setSelectedRiskId] = useState<number | undefined>(7); // Default to Risk #7
   const [isRiskModalOpen, setIsRiskModalOpen] = useState(false);
   const [isIntroOpen, setIsIntroOpen] = useState(() => {

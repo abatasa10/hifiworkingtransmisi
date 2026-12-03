@@ -3132,3 +3132,15 @@ body {
   border-color: #1d4ed8;
   color: #ffffff;
 }
+
+
+.btn-kw-sld.is-disabled,
+.btn-kw-sld:disabled,
+.btn-kw-table-sld.is-disabled,
+.btn-kw-table-sld:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #94a3b8 !important;
+}
