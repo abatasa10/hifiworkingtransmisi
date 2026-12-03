@@ -229,10 +229,15 @@
             <div class="kw-popup-row-title">⚡ Tingkat Bay (${data.bayItems.length} item di ${data.bayCount} Bay &bull; MAX: ${data.bayMaxScore})</div>
             ${topBay ? `<div class="kw-popup-item"><span class="kw-dot" style="background:${topBay.sev.color}"></span><span><em>${topBay.scopeLabel}:</em> ${truncateText(topBay.kondisi, 62)}</span></div>` : ''}
           </div>
-          <button type="button" class="btn-kw-all" onclick="event.stopPropagation(); openKerawananDrawer('${item.id}', 'gi')">
-            <span>Lihat Tabel Kerawanan (${data.allItems.length})</span>
-            <span>&rarr;</span>
-          </button>
+          <div class="kw-popup-actions">
+            <button type="button" class="btn-kw-all" onclick="event.stopPropagation(); openKerawananDrawer('${item.id}', 'gi')">
+              <span>Lihat Tabel Kerawanan (${data.allItems.length})</span>
+              <span>&rarr;</span>
+            </button>
+            <button type="button" class="btn-kw-sld" onclick="event.stopPropagation(); openKerawananSLD('${item.id}')" title="Buka SLD 500 kV & Subsistem">
+              <span>SLD</span>
+            </button>
+          </div>
         </div>
       `;
     }
@@ -255,10 +260,15 @@
           <div class="kw-popup-row" style="margin-top:4px;">
             ${topItems.map(it => `<div class="kw-popup-item"><span class="kw-dot" style="background:${it.sev.color}"></span><span>${truncateText(it.kondisi)}</span></div>`).join('')}
           </div>
-          <button type="button" class="btn-kw-all" onclick="event.stopPropagation(); openKerawananDrawer('${item.id}', 'bay')">
-            <span>Lihat Tabel Kerawanan Bay (${data.items.length})</span>
-            <span>&rarr;</span>
-          </button>
+          <div class="kw-popup-actions">
+            <button type="button" class="btn-kw-all" onclick="event.stopPropagation(); openKerawananDrawer('${item.id}', 'bay')">
+              <span>Lihat Tabel Kerawanan Bay (${data.items.length})</span>
+              <span>&rarr;</span>
+            </button>
+            <button type="button" class="btn-kw-sld" onclick="event.stopPropagation(); openKerawananSLD('${item.id}')" title="Buka SLD 500 kV & Subsistem">
+              <span>SLD</span>
+            </button>
+          </div>
         </div>
       `;
     }
@@ -280,12 +290,17 @@
     }
 
     if (!banner) {
-      const matrixContainer = document.querySelector('.detail-left-panel .matrix-wrapper') || document.querySelector('.detail-left-panel');
-      if (!matrixContainer) return;
+      const leftPanel = document.querySelector('.detail-left-panel');
+      if (!leftPanel) return;
+      const panelHeader = leftPanel.querySelector('.detail-panel-header');
       banner = document.createElement('div');
       banner.id = 'bay-gi-kerawanan-banner';
       banner.className = 'kw-gi-info-banner';
-      matrixContainer.parentNode.insertBefore(banner, matrixContainer);
+      if (panelHeader && panelHeader.nextSibling) {
+        leftPanel.insertBefore(banner, panelHeader.nextSibling);
+      } else {
+        leftPanel.prepend(banner);
+      }
     }
 
     const topGI = data.giItems[0];
@@ -347,6 +362,7 @@
                 <th style="min-width:190px;">Dampak</th>
                 <th style="min-width:200px;">Mitigasi</th>
                 <th style="min-width:220px;">Usulan / Solusi</th>
+                <th style="width:74px;text-align:center;">Aksi</th>
               </tr>
             </thead>
             <tbody id="kwTableBody"></tbody>
@@ -410,7 +426,7 @@
     });
 
     if (!visible.length) {
-      tbody.innerHTML = `<tr><td colspan="7" class="kw-empty">Tidak ada data kerawanan yang sesuai filter.</td></tr>`;
+      tbody.innerHTML = `<tr><td colspan="8" class="kw-empty">Tidak ada data kerawanan yang sesuai filter.</td></tr>`;
       return;
     }
 
@@ -446,6 +462,12 @@
             ${it.usulanPendek.map(u => `<div class="kw-list-line">${u}</div>`).join('')}
             <div class="kw-usulan-lbl" style="margin-top:6px;">Jangka Panjang :</div>
             ${it.usulanPanjang.map(u => `<div class="kw-list-line">${u}</div>`).join('')}
+          </td>
+          <td style="text-align:center;">
+            <button type="button" class="btn-kw-table-sld" onclick="openKerawananSLD('${it.id}')" title="Buka Single Line Diagram (SLD)">
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 6h6v12"></path></svg>
+              <span>SLD</span>
+            </button>
           </td>
         </tr>
       `;
@@ -504,8 +526,14 @@
     if (el) el.classList.remove('is-open');
   }
 
+  function openKerawananSLD(targetId) {
+    const sldUrl = '../peta-kerawanan/dist/index.html';
+    window.open(sldUrl, '_blank', 'noopener');
+  }
+
   window.__kwSetSource = (k) => { drawerState.sourceFilter = k; renderDrawerBody(); };
   window.__kwSetSev = (k) => { drawerState.sevFilter = k; renderDrawerBody(); };
+  window.openKerawananSLD = openKerawananSLD;
   window.getKerawananForGI = getKerawananForGI;
   window.getKerawananForBay = getKerawananForBay;
   window.renderKerawananPopupBox = renderKerawananPopupBox;
