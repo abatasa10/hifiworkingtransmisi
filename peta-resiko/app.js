@@ -2208,8 +2208,32 @@ function renderTableRows(items) {
   const isPelanggan = state.activeDimension === 'pelanggan';
   const isKerawanan = state.activeDimension === 'kerawanan';
 
+  const CELL_CAT_MAP = {
+    '5-1': 'Low to Moderate', '5-2': 'Moderate', '5-3': 'Moderate to High', '5-4': 'High', '5-5': 'High',
+    '4-1': 'Low', '4-2': 'Low to Moderate', '4-3': 'Moderate', '4-4': 'Moderate to High', '4-5': 'High',
+    '3-1': 'Low', '3-2': 'Low to Moderate', '3-3': 'Moderate', '3-4': 'Moderate to High', '3-5': 'High',
+    '2-1': 'Low', '2-2': 'Low to Moderate', '2-3': 'Low to Moderate', '2-4': 'Moderate to High', '2-5': 'High',
+    '1-1': 'Low', '1-2': 'Low', '1-3': 'Low to Moderate', '1-4': 'Moderate', '1-5': 'High'
+  };
+
+  function getDynamicRiskCategory(item) {
+    let col = 1;
+    if (state.activeDimension === 'tier') {
+      col = (item.matrixCol !== undefined) ? item.matrixCol : (6 - (item.tier || 1));
+    } else if (state.activeDimension === 'beban') {
+      col = item.levelBeban || 1;
+    } else if (state.activeDimension === 'kerawanan') {
+      col = item.levelKerawanan || 1;
+    } else if (state.activeDimension === 'pelanggan') {
+      col = (item.matrixColPelanggan !== undefined) ? item.matrixColPelanggan : (item.levelPelanggan || (6 - (item.kategoriPelanggan || 1)));
+    }
+    const row = item.levelAhiAge || 1;
+    return CELL_CAT_MAP[`${row}-${col}`] || item.riskCategory || 'Low';
+  }
+
   tbody.innerHTML = filtered.map(item => {
-    const badgeCls = `pill-${(item.riskCategory || 'low').toLowerCase().replace(' ', '-')}`;
+    const dynCat = getDynamicRiskCategory(item);
+    const badgeCls = `pill-${dynCat.toLowerCase().replace(/\s+/g, '-')}`;
 
     if (state.hierarchyLevel === 'gi') {
       const xDisplay = isPelanggan
@@ -2227,7 +2251,7 @@ function renderTableRows(items) {
           <td>${item.ahi ? item.ahi.toFixed(1) + '%' : '-'}</td>
           <td>${item.usia || item.age || '-'} th</td>
           <td>${item.beban ? item.beban.toFixed(1) + '%' : '-'}</td>
-          <td><span class="pill-status ${badgeCls}">${item.riskCategory || '-'}</span></td>
+          <td><span class="pill-status ${badgeCls}">${dynCat}</span></td>
           <td>
             <div class="table-actions-cell">
               ${isKerawanan ? '' : `<button class="btn-table-history" onclick="event.stopPropagation(); openItemHistoryModal('${item.id}', 'gi')" title="Lihat Riwayat Pergerakan Risiko (30 Catatan Terakhir)">
