@@ -1247,8 +1247,9 @@ function showSubstationTooltip(sub, event) {
     descText = `${subSistem} Point ${pointVal}: Trafo (${trafoRange} MW) | Transmisi (${transRange} MW)`;
     calloutClass = 'callout-beban';
   } else if (state.activeDimension === 'kerawanan') {
-    dimKey = 'Kerawanan :';
-    dimVal = sub.kerawanan || 'Sedang';
+    const lvlK = sub.levelKerawanan || 3;
+    dimKey = 'Tingkat Kerawanan :';
+    dimVal = `Tingkat ${lvlK} / 5 (${sub.kerawanan || 'Sedang'})`;
     descText = '';
   }
 
@@ -1787,6 +1788,10 @@ function showAssetDetailView(asset) {
   if (state.activeDimension === 'pelanggan') {
     xLbl = 'KATEGORI PELANGGAN';
     xVal = asset.kategoriPelangganLabel || `Kategori ${asset.kategoriPelanggan || 1}`;
+  } else if (state.activeDimension === 'kerawanan') {
+    const lvlK = asset.levelKerawanan || (state.selectedBay && state.selectedBay.levelKerawanan) || (state.selectedGI && state.selectedGI.levelKerawanan) || 3;
+    xLbl = 'TINGKAT KERAWANAN';
+    xVal = `Tingkat ${lvlK} / 5`;
   }
 
   // Force label & value across both ID and CSS selectors
@@ -2201,12 +2206,17 @@ function renderTableRows(items) {
   }
 
   const isPelanggan = state.activeDimension === 'pelanggan';
+  const isKerawanan = state.activeDimension === 'kerawanan';
 
   tbody.innerHTML = filtered.map(item => {
     const badgeCls = `pill-${(item.riskCategory || 'low').toLowerCase().replace(' ', '-')}`;
 
     if (state.hierarchyLevel === 'gi') {
-      const xDisplay = isPelanggan ? (item.kategoriPelangganLabel || `Kategori ${item.kategoriPelanggan || 1}`) : `Tier ${item.tier || '-'}`;
+      const xDisplay = isPelanggan
+        ? (item.kategoriPelangganLabel || `Kategori ${item.kategoriPelanggan || 1}`)
+        : isKerawanan
+          ? `Tingkat ${item.levelKerawanan || 3} / 5`
+          : `Tier ${item.tier || '-'}`;
       return `
         <tr onclick="selectSubstation('${item.id}')" style="cursor: pointer;" title="Klik untuk lihat di peta">
           <td style="font-weight: 600; color: #1e3a8a;">${item.name}</td>
@@ -2220,17 +2230,21 @@ function renderTableRows(items) {
           <td><span class="pill-status ${badgeCls}">${item.riskCategory || '-'}</span></td>
           <td>
             <div class="table-actions-cell">
-              <button class="btn-table-history" onclick="event.stopPropagation(); openItemHistoryModal('${item.id}', 'gi')" title="Lihat Riwayat Pergerakan Risiko (30 Catatan Terakhir)">
+              ${isKerawanan ? '' : `<button class="btn-table-history" onclick="event.stopPropagation(); openItemHistoryModal('${item.id}', 'gi')" title="Lihat Riwayat Pergerakan Risiko (30 Catatan Terakhir)">
                 <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
                 <span>30 Log</span>
-              </button>
+              </button>`}
               <button class="btn-table-action" onclick="event.stopPropagation(); drillDownToBayLevel('${item.id}')" title="Buka Bay & Aset">&rarr;</button>
             </div>
           </td>
         </tr>
       `;
     } else if (state.hierarchyLevel === 'bay') {
-      const xDisplay = isPelanggan ? (item.kategoriPelangganLabel || `Kategori ${item.kategoriPelanggan || 1}`) : `Tier ${item.tier || 4}`;
+      const xDisplay = isPelanggan
+        ? (item.kategoriPelangganLabel || `Kategori ${item.kategoriPelanggan || 1}`)
+        : isKerawanan
+          ? `Tingkat ${item.levelKerawanan || 3} / 5`
+          : `Tier ${item.tier || 4}`;
       return `
         <tr onclick="drillDownToAssetLevel('${item.id}')" style="cursor: pointer;" title="Klik untuk lihat 15 aset di Bay ini">
           <td style="font-weight: 600; color: #1e3a8a;">${item.name}</td>
