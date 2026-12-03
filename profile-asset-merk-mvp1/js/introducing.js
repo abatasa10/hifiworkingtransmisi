@@ -1,136 +1,38 @@
 /**
- * MANTAPS · Introducing New Features Modal
+ * MANTAPS · Introducing New Features Modal (Real App Captures)
  * Tailored for: Profil Merk Aset Transmisi (MVP 1)
  */
 (function () {
   const STORAGE_KEY = 'mantaps_intro_profil_merk_mvp1_v1';
-  const INK = '#1b1b26';
-  const PU = '#6d4aff';
-  const BL = '#3b82f6';
-  const GR = '#e7e7ef';
-  const MD = '#9a9ab0';
-  const RK = ['#4fae5a', '#9ccf5e', '#f2e84a', '#f2c140', '#e8372a'];
-
-  const r = (x, y, w, h, f, o = '', rx = 6) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
-  const c = (x, y, R, f, o = '') => `<circle cx="${x}" cy="${y}" r="${R}" fill="${f}" ${o}/>`;
-  const t = (x, y, s, sz = 12, f = INK, a = 'start', w = 500) => `<text x="${x}" y="${y}" font-size="${sz}" font-weight="${w}" fill="${f}" text-anchor="${a}">${s}</text>`;
-  const sk = (x, y, w, f = GR) => r(x, y, w, 8, f, '', 4);
-  const card = r(20, 14, 480, 232, '#fff', '', 16);
-  const tag = (x, y, s, f = PU) => r(x, y, 8 + s.length * 6.4, 18, f, '', 9) + t(x + 4 + s.length * 3.2, y + 13, s, 11, '#fff', 'middle', 600);
-  const hdr = (s) => card + r(20, 14, 480, 34, '#f4f4fa', '', 16) + r(20, 34, 480, 14, '#f4f4fa', '', 0) + c(40, 31, 4, '#ff6b6b') + c(54, 31, 4, '#ffc857') + c(68, 31, 4, '#5ad17a') + t(260, 35, s, 12, MD, 'middle');
-  const rows = (x, y, n, w, g = 24) => Array.from({ length: n }, (_, i) => sk(x, y + i * g, w - (i % 3) * 30) + sk(x + w + 14, y + i * g, 50, i === 2 ? '#cfc4ff' : GR)).join('');
-
-  const ART = [
-    // 0: Welcome MVP 1
-    () =>
-      hdr('MANTAPS · Profil Merk Aset (MVP 1)') +
-      t(40, 78, 'Profil Merk Aset', 20, PU, 'start', 700) +
-      t(40, 98, 'MVP 1 · Fokus Profil Merk hingga Daftar Unit Aset', 11, MD) +
-      ['ABB', 'Siemens', 'Toshiba', 'GE', 'Lainnya (19)'].map((s, i) =>
-        t(44, 134 + i * 21, s, 10, INK, 'start', i === 4 ? 700 : 500) +
-        r(128, 124 + i * 21, [160, 132, 108, 92, 180][i], 13, i === 4 ? '#f97316' : PU, '', 6)
-      ).join('') +
-      r(335, 118, 145, 106, '#f4f4fa', '', 10) +
-      t(407, 142, '4 Fokus Detail', 11, PU, 'middle', 600) +
-      ['Ringkasan', 'Sebaran Lokasi', 'Umur Aset', 'Daftar Aset'].map((s, i) =>
-        r(350, 152 + i * 17, 115, 13, '#fff', '', 4) + t(407, 162 + i * 17, s, 9, INK, 'middle', 500)
-      ).join('') +
-      tag(424, 60, 'MVP 1'),
-    // 1: Tampilan Awal Clean
-    () =>
-      hdr('Tampilan Awal Clean') +
-      r(40, 62, 440, 162, '#eef5fc', '', 12) +
-      r(54, 74, 215, 34, '#fff', 'stroke="#dbeafe" stroke-width="1.5"', 17) +
-      c(72, 91, 10, '#1d63ed') + t(88, 95, 'Statistik Nasional', 11, INK, 'start', 600) +
-      [[110, 132], [150, 148], [190, 126], [230, 166], [290, 162], [350, 142], [410, 152]].map(p => c(p[0], p[1], 11, 'rgba(29,99,237,0.22)') + c(p[0], p[1], 5, '#1d63ed', 'stroke="#fff" stroke-width="1.5"')).join('') +
-      tag(388, 76, 'Clean UI', '#1d63ed'),
-    // 2: Filter 1 Baris & Hide and Seek
-    () =>
-      hdr('Filter Ringkas & Overlay Hide & Seek') +
-      r(40, 62, 440, 34, '#f4f4fa', '', 8) +
-      ['Cari...', 'Jenis Aset', 'Merk', 'AHI', 'Unit Induk', 'Lainnya'].map((s, i) =>
-        r(48 + i * 71, 68, 65, 22, i === 5 ? PU : '#fff', 'stroke="#e2e8f0"', 6) +
-        t(80 + i * 71, 83, s, 9.5, i === 5 ? '#fff' : INK, 'middle', 600)
-      ).join('') +
-      r(40, 106, 440, 118, '#eef5fc', '', 10) +
-      r(54, 190, 90, 24, '#fff', 'stroke="#dbeafe"', 12) + t(99, 206, 'Unit Induk', 9.5, INK, 'middle', 600) +
-      r(360, 190, 106, 24, PU, '', 12) + t(413, 206, 'Perbesar Peta', 9.5, '#fff', 'middle', 600),
-    // 3: Breadcrumb Pintar
-    () =>
-      hdr('Navigasi Breadcrumb') +
-      r(40, 72, 440, 38, '#f4f4fa', '', 10) +
-      r(54, 80, 82, 22, '#eff6ff', 'stroke="#bfdbfe"', 11) + t(95, 95, 'Nasional', 11, '#1d63ed', 'middle', 600) +
-      t(146, 95, '›', 14, MD) +
-      r(160, 80, 96, 22, '#eff6ff', 'stroke="#bfdbfe"', 11) + t(208, 95, 'UIP3B SUM', 11, '#1d63ed', 'middle', 600) +
-      t(266, 95, '›', 14, MD) +
-      r(280, 80, 74, 22, PU, '', 11) + t(317, 95, 'ABB', 11, '#fff', 'middle', 600) +
-      r(40, 128, 440, 92, '#f8fafc', '', 10) +
-      t(60, 158, 'Kembali ke Nasional tetap mempertahankan mode analitik', 12, INK, 'start', 600) +
-      sk(60, 174, 240) + sk(60, 192, 180),
-    // 4: Fokus Profil Merk & HI 4-5
-    () =>
-      hdr('Profil Merk & Unit HI 4–5 per Merk') +
-      r(40, 64, 210, 160, '#f4f4fa', '', 12) + t(54, 86, 'Komposisi Merk', 11, INK, 'start', 600) +
-      [0, 1, 2, 3].map(i => r(54, 104 + i * 24, 150 - i * 25, 14, PU, '', 4)).join('') +
-      r(270, 64, 210, 160, '#f4f4fa', '', 12) + t(284, 86, 'Unit HI 4–5 per Merk', 11, INK, 'start', 600) +
-      t(284, 108, 'Lainnya (19 merk)', 9.5, '#ea580c', 'start', 700) +
-      r(284, 114, 170, 14, '#ea580c', '', 4) +
-      [0, 1, 2].map(i => r(284, 138 + i * 24, 135 - i * 25, 14, '#f97316', '', 4)).join('') +
-      tag(346, 196, 'Klik -> Daftar Aset', '#ea580c'),
-    // 5: Detail Merk 4 Fokus
-    () =>
-      hdr('Detail Merk · 4 Fokus Utama') +
-      ['Ringkasan', 'Sebaran Lokasi', 'Umur Aset', 'Daftar Aset'].map((s, i) =>
-        r(40 + i * 110, 64, 102, 26, i === 0 ? PU : '#f4f4fa', '', 13) + t(91 + i * 110, 81, s, 10, i === 0 ? '#fff' : INK, 'middle', 600)
-      ).join('') +
-      r(40, 104, 210, 120, '#f4f4fa', '', 12) +
-      c(145, 164, 38, 'none', `stroke="${GR}" stroke-width="14"`) +
-      c(145, 164, 38, 'none', `stroke="${PU}" stroke-width="14" stroke-dasharray="110 240"`) +
-      t(145, 168, 'HI', 12, INK, 'middle', 700) +
-      r(270, 104, 210, 120, '#f4f4fa', '', 12) +
-      [0, 1, 2, 3, 4].map(i => r(292 + i * 34, 196 - [40, 58, 76, 62, 34][i], 22, [40, 58, 76, 62, 34][i], BL, '', 4)).join(''),
-    // 6: KPI HI Klikable -> Daftar Aset Inline
-    () =>
-      hdr('Kartu HI Interaktif & Daftar Aset Inline') +
-      ['Jumlah', 'Avg HI', 'Avg Umur', '>20 Thn'].map((s, i) =>
-        r(40 + i * 62, 62, 56, 36, '#f4f4fa', '', 8) + t(68 + i * 62, 84, s, 9, MD, 'middle', 600)
-      ).join('') +
-      [['HI 1–2', RK[0]], ['HI 3', RK[2]], ['HI 4–5', RK[4]]].map((p, i) =>
-        r(292 + i * 64, 62, 58, 36, '#eff6ff', `stroke="${PU}" stroke-width="1.5"`, 8) + t(321 + i * 64, 84, p[0], 9.5, PU, 'middle', 700)
-      ).join('') +
-      r(40, 110, 440, 114, '#f4f4fa', '', 10) +
-      tag(54, 120, 'Filter: HI 4–5', RK[4]) +
-      rows(54, 148, 3, 240, 22)
-  ];
 
   const GROUPS = [
     {
       name: 'Peta & Filter',
       items: [
-        { title: 'Tampilan Awal Clean', desc: 'Peta Indonesia penuh dengan pill Statistik Nasional (↗) dan titik hub biru berkaca dari MANTAPS eksisting.', artIndex: 1 },
-        { title: 'Filter 1 Baris & Overlay Hide & Seek', desc: 'Filter utama ringkas 1 baris, overlay peta dapat dilipat, serta tombol Perbesar Peta untuk tampilan lega.', artIndex: 2 },
-        { title: 'Navigasi Breadcrumb Pintar', desc: 'Kembali ke Nasional melalui breadcrumb tetap mempertahankan mode analitik dan filter merk Anda.', artIndex: 3 }
+        { title: 'Tampilan Awal Clean', desc: 'Peta Indonesia penuh dengan pill Statistik Nasional (↗) dan titik hub biru berkaca dari MANTAPS eksisting.', image: 'assets/intro/1-clean.jpg' },
+        { title: 'Filter 1 Baris & Overlay Hide & Seek', desc: 'Filter utama ringkas 1 baris, overlay peta dapat dilipat, serta tombol Perbesar Peta untuk tampilan lega.', image: 'assets/intro/2-filter-hidenseek.jpg' },
+        { title: 'Navigasi Breadcrumb Pintar', desc: 'Kembali ke Nasional melalui breadcrumb tetap mempertahankan mode analitik dan filter merk Anda.', image: 'assets/intro/3-breadcrumb.jpg' }
       ]
     },
     {
       name: 'Fokus Profil Merk',
       items: [
-        { title: 'Unit HI 4–5 & Rincian 19 Merk Lainnya', desc: 'Kategori Lainnya menampilkan jumlah merk dan rinciannya di tooltip. Klik batang langsung membuka Daftar Aset.', artIndex: 4 }
+        { title: 'Unit HI 4–5 & Rincian 19 Merk Lainnya', desc: 'Kategori Lainnya menampilkan jumlah merk dan rinciannya di tooltip. Klik batang langsung membuka Daftar Aset.', image: 'assets/intro/4-profil-merk.jpg' }
       ]
     },
     {
       name: 'Detail Merk (4 Fokus)',
       items: [
-        { title: 'Ringkasan, Sebaran Lokasi & Umur Aset', desc: 'Ringkasan 2 kolom (Distribusi HI & Umur), peta GIS terdedikasi, dan analisis kelompok usia operasi.', artIndex: 5 },
-        { title: 'Kartu HI Interaktif & Daftar Aset Inline', desc: 'Klik kartu HI 1–2, HI 3, atau HI 4–5 untuk langsung memfilter Daftar Aset dengan tab atas tetap tampil.', artIndex: 6 }
+        { title: 'Ringkasan, Sebaran Lokasi & Umur Aset', desc: 'Ringkasan 2 kolom (Distribusi HI & Umur), peta GIS terdedikasi, dan analisis kelompok usia operasi.', image: 'assets/intro/5-detail-4fokus.jpg' },
+        { title: 'Kartu HI Interaktif & Daftar Aset Inline', desc: 'Klik kartu HI 1–2, HI 3, atau HI 4–5 untuk langsung memfilter Daftar Aset dengan tab atas tetap tampil.', image: 'assets/intro/6-daftar-inline.jpg' }
       ]
     }
   ];
 
-  const P = [{ g: 'Selamat datang', gi: 0, n: '', t: 'Introducing Profil Merk Aset (MVP 1)', d: 'Fokus analisis merk peralatan transmisi yang ringkas: dari peta nasional hingga daftar unit aset terfilter HI.', a: 0 }];
-  GROUPS.forEach((g, gi) => g.items.forEach((f, i) => P.push({ g: g.name, gi: gi + 1, n: `${i + 1} dari ${g.items.length}`, t: f.title, d: f.desc, a: f.artIndex })));
+  const P = [{ g: 'Selamat datang', gi: 0, n: '', t: 'Introducing Profil Merk Aset (MVP 1)', d: 'Fokus analisis merk peralatan transmisi yang ringkas: dari peta nasional hingga daftar unit aset terfilter HI.', image: 'assets/intro/0-welcome.jpg' }];
+  GROUPS.forEach((g, gi) => g.items.forEach((f, i) => P.push({ g: g.name, gi: gi + 1, n: `${i + 1} dari ${g.items.length}`, t: f.title, d: f.desc, image: f.image })));
 
-  const SPK = [[6, 12, 22], [88, 10, 16], [10, 70, 12], [92, 64, 20], [50, 4, 12], [30, 90, 14]];
+  const SPK = [[5, 10, 18], [92, 12, 14], [8, 78, 12], [93, 74, 16]];
   const spark = s => `<svg width="${s}" height="${s}" viewBox="-12 -12 24 24"><path d="M0-11C1-3 3-1 11 0C3 1 1 3 0 11C-1 3-3 1-11 0C-3-1-1-3 0-11Z" fill="currentColor"/></svg>`;
 
   let cur = 0;
@@ -142,7 +44,7 @@
     style.textContent = `
       .mantaps-intro-backdrop{position:fixed;inset:0;z-index:9999;background:rgba(13,13,18,.74);backdrop-filter:blur(6px);display:none;place-items:center;padding:24px;font-family:Inter,system-ui,sans-serif;color:#f4f4f8}
       .mantaps-intro-backdrop.is-open{display:grid}
-      .mantaps-intro-modal{width:100%;max-width:1040px;height:min(640px,calc(100vh - 48px));min-height:520px;background:#26262d;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:290px minmax(0,1fr);box-shadow:0 30px 80px rgba(0,0,0,.6);border:1px solid #34343e;position:relative}
+      .mantaps-intro-modal{width:100%;max-width:1060px;height:min(660px,calc(100vh - 48px));min-height:540px;background:#26262d;border-radius:18px;overflow:hidden;display:grid;grid-template-columns:290px minmax(0,1fr);box-shadow:0 30px 80px rgba(0,0,0,.6);border:1px solid #34343e;position:relative}
       .mantaps-intro-side{background:#202026;padding:26px 20px 16px;display:flex;flex-direction:column;border-right:1px solid #34343e;min-height:0}
       .mantaps-intro-brand{font-weight:700;letter-spacing:.14em;font-size:12px;color:#8b6dff;margin:0 0 10px}
       .mantaps-intro-side h1{font-size:21px;line-height:1.25;font-weight:600;margin:0 0 8px;cursor:pointer;color:#f4f4f8}
@@ -157,17 +59,18 @@
       .mantaps-intro-g .its button:hover{background:#2c2c35;color:#f4f4f8}
       .mantaps-intro-g .its button.on{background:#4a4f78;color:#fff}
       .mantaps-intro-main{display:flex;flex-direction:column;min-width:0;min-height:0}
-      .mantaps-intro-stage{background:#6d4aff;position:relative;flex:0 0 52%;overflow:hidden;display:grid;place-items:center;background-image:radial-gradient(circle at 20% 15%,#8466ff 0,transparent 55%),radial-gradient(circle at 85% 95%,#4f35d6 0,transparent 55%)}
-      .mantaps-intro-stage svg.art{width:min(92%,600px);height:auto;max-height:92%;animation:mantapsIntroIn .4s ease both}
-      @keyframes mantapsIntroIn{from{opacity:0;transform:translateY(10px) scale(.98)}to{opacity:1;transform:none}}
+      .mantaps-intro-stage{background:#6d4aff;position:relative;flex:0 0 58%;overflow:hidden;display:flex;align-items:center;justify-content:center;padding:22px 26px;background-image:radial-gradient(circle at 20% 15%,#8466ff 0,transparent 55%),radial-gradient(circle at 85% 95%,#4f35d6 0,transparent 55%)}
+      .mantaps-intro-frame{position:relative;z-index:2;width:100%;max-width:660px;border-radius:12px;overflow:hidden;box-shadow:0 20px 50px rgba(13,13,18,.45);border:1px solid rgba(255,255,255,.25);background:#fff;animation:mantapsIntroIn .35s ease both}
+      .mantaps-intro-frame img{width:100%;height:auto;max-height:310px;object-fit:cover;object-position:top;display:block}
+      @keyframes mantapsIntroIn{from{opacity:0;transform:translateY(8px) scale(.985)}to{opacity:1;transform:none}}
       .mantaps-intro-sp{position:absolute;color:#fff;animation:mantapsIntroTw 3s ease-in-out infinite;pointer-events:none}
       @keyframes mantapsIntroTw{0%,100%{opacity:.25;transform:scale(.8)}50%{opacity:1;transform:scale(1.1)}}
-      .mantaps-intro-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:18px;z-index:3;cursor:pointer}
-      .mantaps-intro-x:hover{background:rgba(255,255,255,.3)}
-      .mantaps-intro-info{padding:22px 28px 18px;flex:1;display:flex;flex-direction:column;min-height:0}
+      .mantaps-intro-x{position:absolute;top:12px;right:12px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(0,0,0,.3);color:#fff;font-size:18px;z-index:3;cursor:pointer}
+      .mantaps-intro-x:hover{background:rgba(0,0,0,.45)}
+      .mantaps-intro-info{padding:20px 28px 18px;flex:1;display:flex;flex-direction:column;min-height:0}
       .mantaps-intro-lab{font-size:12px;color:#8b6dff;font-weight:600;margin:0 0 6px;letter-spacing:.04em}
       .mantaps-intro-info h2{font-size:20px;font-weight:600;margin:0 0 6px;line-height:1.3;color:#fff}
-      .mantaps-intro-info p.d{margin:0;color:#a6a6b5;font-size:14px;max-width:620px;line-height:1.5}
+      .mantaps-intro-info p.d{margin:0;color:#a6a6b5;font-size:14px;max-width:640px;line-height:1.5}
       .mantaps-intro-ctl{margin-top:auto;display:flex;align-items:center;gap:14px;padding-top:12px}
       .mantaps-intro-dots{display:flex;gap:5px;flex:1;flex-wrap:wrap}
       .mantaps-intro-dots button{width:8px;height:8px;border-radius:50%;border:0;background:#4a4a56;padding:0;cursor:pointer}
@@ -180,7 +83,7 @@
       .mantaps-intro-b:disabled{opacity:.4;cursor:default}
       .btn-intro-features{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 12px;border-radius:9999px;border:1px solid #ddd6fe;background:#f5f3ff;color:#5b21b6;font-size:12px;font-weight:700;cursor:pointer;transition:all .15s ease}
       .btn-intro-features:hover{background:#ede9fe;border-color:#c4b5fd}
-      @media(max-width:820px){.mantaps-intro-backdrop{padding:10px;place-items:start center}.mantaps-intro-modal{grid-template-columns:1fr;height:auto;min-height:0}.mantaps-intro-side{max-height:240px;border-right:0;border-bottom:1px solid #34343e;padding:18px 14px 8px}.mantaps-intro-stage{flex:none;height:260px}.mantaps-intro-info{min-height:220px}}
+      @media(max-width:820px){.mantaps-intro-backdrop{padding:10px;place-items:start center}.mantaps-intro-modal{grid-template-columns:1fr;height:auto;min-height:0}.mantaps-intro-side{max-height:240px;border-right:0;border-bottom:1px solid #34343e;padding:18px 14px 8px}.mantaps-intro-stage{flex:none;height:250px;padding:14px}.mantaps-intro-info{min-height:210px}}
     `;
     document.head.appendChild(style);
   }
@@ -250,7 +153,7 @@
 
   function render() {
     const p = P[cur];
-    document.getElementById('introArt').innerHTML = `<svg class="art" viewBox="0 0 520 260" role="img" aria-label="Ilustrasi: ${p.t}"><g>${ART[p.a]()}</g></svg>`;
+    document.getElementById('introArt').innerHTML = `<div class="mantaps-intro-frame"><img src="${p.image}" alt="${p.t}"></div>`;
     document.getElementById('introLab').textContent = cur ? `${p.g.toUpperCase()}  ·  ${p.n}` : 'MANTAPS · PROFIL MERK (MVP 1)';
     document.getElementById('introTi').textContent = p.t;
     document.getElementById('introDs').textContent = p.d;

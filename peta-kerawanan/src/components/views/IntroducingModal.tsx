@@ -6,124 +6,18 @@ interface FeatureSlide {
   countLabel: string;
   title: string;
   desc: string;
-  artIndex: number;
+  image: string;
 }
 
 interface FeatureGroup {
   name: string;
-  items: { title: string; desc: string; artIndex: number }[];
+  items: { title: string; desc: string; image: string }[];
 }
 
 interface IntroducingModalProps {
   isOpen: boolean;
   onClose: () => void;
 }
-
-const INK = '#1b1b26';
-const PU = '#6d4aff';
-const BL = '#3b82f6';
-const GR = '#e7e7ef';
-const MD = '#9a9ab0';
-const RK = ['#4fae5a', '#9ccf5e', '#f2e84a', '#f2c140', '#e8372a'];
-
-const r = (x: number, y: number, w: number, h: number, f: string, o = '', rx = 6) =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${f}" ${o}/>`;
-const c = (x: number, y: number, R: number, f: string, o = '') =>
-  `<circle cx="${x}" cy="${y}" r="${R}" fill="${f}" ${o}/>`;
-const t = (x: number, y: number, s: string, sz = 12, f = INK, a = 'start', w = 500) =>
-  `<text x="${x}" y="${y}" font-size="${sz}" font-weight="${w}" fill="${f}" text-anchor="${a}">${s}</text>`;
-const l = (x1: number, y1: number, x2: number, y2: number, s = MD, w = 2, o = '') =>
-  `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${s}" stroke-width="${w}" stroke-linecap="round" ${o}/>`;
-const sk = (x: number, y: number, w: number, f = GR) => r(x, y, w, 8, f, '', 4);
-const card = r(20, 14, 480, 232, '#fff', '', 16);
-const tag = (x: number, y: number, s: string, f = PU) =>
-  r(x, y, 8 + s.length * 6.4, 18, f, '', 9) + t(x + 4 + s.length * 3.2, y + 13, s, 11, '#fff', 'middle', 600);
-const hdr = (s: string) =>
-  card + r(20, 14, 480, 34, '#f4f4fa', '', 16) + r(20, 34, 480, 14, '#f4f4fa', '', 0) +
-  c(40, 31, 4, '#ff6b6b') + c(54, 31, 4, '#ffc857') + c(68, 31, 4, '#5ad17a') + t(260, 35, s, 12, MD, 'middle');
-const rows = (x: number, y: number, n: number, w: number, g = 24) =>
-  Array.from({ length: n }, (_, i) => sk(x, y + i * g, w - (i % 3) * 30) + sk(x + w + 14, y + i * g, 50, i === 2 ? '#cfc4ff' : GR)).join('');
-const mat = (x: number, y: number, s: number) => {
-  let o = '';
-  for (let i = 0; i < 5; i++) {
-    for (let j = 0; j < 5; j++) {
-      const k = Math.min(4, Math.floor((i + (4 - j)) / 1.8));
-      o += r(x + i * s, y + j * s, s - 2, s - 2, RK[k], '', 3);
-    }
-  }
-  return o;
-};
-
-const ARTBOARDS: (() => string)[] = [
-  // 0: Welcome Peta Risiko
-  () =>
-    hdr('MANTAPS · Peta Risiko') +
-    t(40, 78, 'Peta Risiko 2026', 20, PU, 'start', 700) +
-    t(40, 98, 'Monitoring Sistem & Kerawanan Transmisi JAMALI', 11, MD) +
-    [0, 1, 2].map(i => r(40 + i * 150, 116, 140, 110, '#f4f4fa', '', 10)).join('') +
-    [[70, 150], [100, 170], [130, 145], [90, 196], [120, 205], [60, 190]].map((p, i) => c(p[0], p[1] + 6, 5, RK[i % 5])).join('') +
-    mat(210, 126, 16) +
-    [0, 1, 2, 3, 4].map(i => r(366 + i * 17, 214 - (i % 2 ? 20 : 50) - i * 8, 12, 20 + (i % 2 ? 20 : 50) + i * 8, i === 4 ? PU : '#cfc4ff', '', 3)).join('') +
-    tag(430, 60, 'NEW'),
-  // 1: Peta Kerawanan Nasional & JAMALI
-  () =>
-    hdr('Peta Sistem Kerawanan') +
-    `<g fill="none" stroke="#e6e3fa" stroke-width="30" stroke-linecap="round" stroke-linejoin="round"><polyline points="80,92 170,82 262,100"/><polyline points="170,84 164,150 158,214"/><polyline points="164,150 232,170 262,212"/></g>` +
-    [[100, 92, 0], [136, 86, 1], [176, 84, 3], [222, 94, 4], [166, 128, 2], [162, 170, 0], [204, 172, 1], [236, 176, 2], [160, 206, 0], [196, 98, 1]]
-      .map(p => c(p[0], p[1], 7, RK[p[2]], 'stroke="#fff" stroke-width="2"')).join('') +
-    c(222, 94, 15, 'none', 'stroke="#e8372a" stroke-width="2"') +
-    r(238, 56, 98, 26, '#1b1b26', '', 8) +
-    t(287, 73, 'Area berisiko', 11, '#fff', 'middle') +
-    t(372, 84, 'Tingkat kerawanan', 11, MD) +
-    [['Tinggi', 4], ['Sedang', 2], ['Rendah', 0]]
-      .map((p, i) => r(372, 96 + (i as number) * 30, 100, 22, '#f4f4fa', '', 11) + c(386, 107 + (i as number) * 30, 5, RK[p[1] as number]) + t(398, 111 + (i as number) * 30, p[0] as string, 11)).join(''),
-  // 2: Hierarki UP2B & Subsistem
-  () =>
-    hdr('Hierarki Sistem · UP2B & Subsistem') +
-    r(200, 60, 120, 30, PU, '', 10) + t(260, 80, 'Sistem JAMALI', 12, '#fff', 'middle', 600) +
-    [110, 410].map(x => l(260, 90, x, 120, MD, 2) + r(x - 50, 120, 100, 30, BL, '', 10) + t(x, 140, 'UP2B / P2B', 12, '#fff', 'middle', 600)).join('') +
-    [[60, 110], [160, 110], [360, 410], [460, 410]].map(p => l(p[1], 150, p[0], 184, MD, 2)).join('') +
-    [60, 160, 360, 460].map(x => r(x - 40, 184, 80, 30, '#e6dfff', '', 10) + t(x, 204, 'Subsistem', 11, PU, 'middle', 600)).join('') +
-    tag(40, 56, 'Drill-Down'),
-  // 3: Matriks Kerawanan
-  () =>
-    hdr('Matriks Kerawanan Sistem') +
-    mat(44, 64, 30) +
-    l(44, 222, 194, 222, PU, 3) + t(44, 238, 'Dampak / Beban', 10, MD) +
-    l(36, 214, 36, 64, MD, 2) +
-    [['Risiko Kritis (7)', 1], ['Kerawanan Subsistem', 1], ['Tier Gardu', 0], ['Prioritas Mitigasi', 1]].map((p, i) =>
-      r(236, 66 + i * 36, 175, 28, p[1] ? '#efeaff' : '#f4f4fa', '', 14) +
-      t(252, 85 + i * 36, p[0] as string, 12, p[1] ? PU : INK, 'start', p[1] ? 600 : 500) +
-      (p[1] ? tag(420, 70 + i * 36, 'Aktif') : '')
-    ).join(''),
-  // 4: SLD 500 kV & Subsistem
-  () =>
-    hdr('Single Line Diagram (SLD)') +
-    r(40, 64, 210, 160, '#f4f4fa', '', 12) + t(54, 86, 'SLD Grid 500 kV', 12, INK, 'start', 600) +
-    l(64, 120, 226, 120, PU, 4) +
-    [85, 145, 205].map(x => l(x, 120, x, 160, BL, 2) + c(x, 168, 9, '#fff', `stroke="${PU}" stroke-width="2.5"`) + c(x, 184, 9, '#fff', `stroke="${BL}" stroke-width="2.5"`)).join('') +
-    `<path d="M250 150 C270 150 270 150 290 150" fill="none" stroke="${PU}" stroke-width="2.5" stroke-dasharray="5 4" marker-end="url(#ar)"/>` +
-    r(290, 64, 190, 160, '#f4f4fa', '', 12) + t(304, 86, 'Status Bay & IBT', 12, INK, 'start', 600) +
-    rows(304, 106, 4, 95, 24),
-  // 5: Daftar IBT & Aset Kritis
-  () =>
-    hdr('Daftar IBT & Aset Kritis') +
-    r(40, 62, 440, 34, '#f4f4fa', '', 10) + t(54, 84, 'Monitoring Interbus Transformer', 12, INK, 'start', 600) +
-    tag(390, 70, 'IBT 500/150', RK[4]) +
-    ['Gardu Induk', 'Kapasitas MVA', 'Status Beban', 'Tingkat Risiko'].map((s, i) =>
-      t(54 + (i % 2) * 230, 122 + Math.floor(i / 2) * 46, s, 11, MD) + sk(54 + (i % 2) * 230, 130 + Math.floor(i / 2) * 46, 130)
-    ).join('') +
-    r(34, 106, 452, 104, 'none', `stroke="${PU}" stroke-width="2" stroke-dasharray="6 5"`, 12) +
-    tag(40, 222, 'Terhubung ke SLD'),
-  // 6: Laporan & SLD Server Mode
-  () =>
-    hdr('Laporan & SLD Server Mode') +
-    r(40, 64, 300, 160, '#f4f4fa', '', 12) + rows(56, 82, 5, 150, 28) +
-    r(360, 64, 120, 38, PU, '', 10) + t(420, 88, 'Export', 13, '#fff', 'middle', 600) +
-    `<path d="M372 78 v12 m-5-5 l5 5 5-5" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/>` +
-    [0, 1].map(i => r(372 + i * 54, 130, 42, 56, '#fff', `stroke="${i ? BL : PU}" stroke-width="2.5"`, 6) + r(380 + i * 54, 144, 26, 5, i ? BL : PU, '', 2) + r(380 + i * 54, 156, 20, 5, GR, '', 2) + r(380 + i * 54, 168, 24, 5, GR, '', 2)).join('') +
-    l(340, 158, 368, 158, PU, 2.5, 'stroke-dasharray="4 4"')
-];
 
 const GROUPS: FeatureGroup[] = [
   {
@@ -132,17 +26,17 @@ const GROUPS: FeatureGroup[] = [
       {
         title: 'Peta Kerawanan Nasional & JAMALI',
         desc: 'Visualisasi geografis titik kerawanan sistem transmisi (Tinggi, Sedang, Rendah) untuk identifikasi cepat area prioritas.',
-        artIndex: 1
+        image: './intro/1-jamali.jpg'
       },
       {
         title: 'Drill-Down UP2B & Subsistem',
         desc: 'Telusuri sistem kelistrikan secara berjenjang dari Peta Nasional → Sistem JAMALI → UP2B/P2B → Subsistem & Gardu Induk.',
-        artIndex: 2
+        image: './intro/2-upb.jpg'
       },
       {
         title: 'Matriks Kerawanan Sistem',
         desc: 'Ringkasan 7 risiko utama sistem dan subsistem yang dapat diklik untuk langsung menyorot titik terdampak pada SLD.',
-        artIndex: 3
+        image: './intro/3-matriks.jpg'
       }
     ]
   },
@@ -152,17 +46,17 @@ const GROUPS: FeatureGroup[] = [
       {
         title: 'SLD 500 kV & Subsistem Interaktif',
         desc: 'Single Line Diagram interaktif dengan informasi busbar, bay penghantar, dan status operasi secara real-time.',
-        artIndex: 4
+        image: './intro/4-sld.jpg'
       },
       {
         title: 'Daftar IBT & Aset Kritis',
         desc: 'Pemantauan Interbus Transformer (IBT) 500/150 kV beserta keterkaitannya dengan subsistem rawan.',
-        artIndex: 5
+        image: './intro/5-ibt.jpg'
       },
       {
         title: 'Laporan & Upload SLD Server Mode',
         desc: 'Rekapitulasi laporan kerawanan sistem dan integrasi SLD Server Mode untuk pengelolaan skema jaringan.',
-        artIndex: 6
+        image: './intro/6-report.jpg'
       }
     ]
   }
@@ -175,7 +69,7 @@ const SLIDES: FeatureSlide[] = [
     countLabel: '',
     title: 'Introducing Peta Risiko MANTAPS',
     desc: 'Pemantauan kerawanan sistem tenaga listrik 500 kV & 150 kV berbasis Buku Kerawanan 2026 dengan drill-down interaktif.',
-    artIndex: 0
+    image: './intro/0-welcome.jpg'
   }
 ];
 
@@ -187,18 +81,16 @@ GROUPS.forEach((g, gi) => {
       countLabel: `${idx + 1} dari ${g.items.length}`,
       title: item.title,
       desc: item.desc,
-      artIndex: item.artIndex
+      image: item.image
     });
   });
 });
 
 const SPARKLES = [
-  [6, 12, 22],
-  [88, 10, 16],
-  [10, 70, 12],
-  [92, 64, 20],
-  [50, 4, 12],
-  [30, 90, 14]
+  [5, 10, 18],
+  [92, 12, 14],
+  [8, 78, 12],
+  [93, 74, 16]
 ];
 
 export const IntroducingModal: React.FC<IntroducingModalProps> = ({ isOpen, onClose }) => {
@@ -235,11 +127,11 @@ export const IntroducingModal: React.FC<IntroducingModalProps> = ({ isOpen, onCl
       }}
     >
       <div
-        className="w-full max-w-[1040px] h-[min(640px,calc(100vh-48px))] min-h-[520px] bg-[#26262d] text-[#f4f4f8] rounded-[18px] overflow-hidden grid grid-cols-1 md:grid-cols-[290px_minmax(0,1fr)] shadow-[0_30px_80px_rgba(0,0,0,0.6)] border border-[#34343e] relative"
+        className="w-full max-w-[1060px] h-[min(660px,calc(100vh-48px))] min-h-[540px] bg-[#26262d] text-[#f4f4f8] rounded-[18px] overflow-hidden grid grid-cols-1 md:grid-cols-[290px_minmax(0,1fr)] shadow-[0_30px_80px_rgba(0,0,0,0.6)] border border-[#34343e] relative"
         style={{ fontFamily: 'Inter, system-ui, sans-serif' }}
       >
         {/* Sidebar */}
-        <aside className="bg-[#202026] px-5 pt-7 pb-4 flex flex-col border-b md:border-b-0 md:border-r border-[#34343e] min-h-0 max-h-[260px] md:max-h-none">
+        <aside className="bg-[#202026] px-5 pt-7 pb-4 flex flex-col border-b md:border-b-0 md:border-r border-[#34343e] min-h-0 max-h-[250px] md:max-h-none">
           <div className="font-bold tracking-[0.14em] text-[12px] text-[#8b6dff] mb-2.5">MANTAPS · PETA RISIKO</div>
           <h1
             className="text-[21px] leading-[1.25] font-semibold m-0 mb-2 cursor-pointer hover:text-white"
@@ -297,9 +189,9 @@ export const IntroducingModal: React.FC<IntroducingModalProps> = ({ isOpen, onCl
         {/* Main Content */}
         <section className="flex flex-col min-w-0 min-h-0">
           <div
-            className="relative flex-[0_0_52%] overflow-hidden grid place-items-center"
+            className="relative flex-[0_0_58%] overflow-hidden flex items-center justify-center p-5 sm:p-6"
             style={{
-              backgroundColor: PU,
+              backgroundColor: '#6d4aff',
               backgroundImage:
                 'radial-gradient(circle at 20% 15%, #8466ff 0, transparent 55%), radial-gradient(circle at 85% 95%, #4f35d6 0, transparent 55%)'
             }}
@@ -308,7 +200,7 @@ export const IntroducingModal: React.FC<IntroducingModalProps> = ({ isOpen, onCl
               type="button"
               onClick={onClose}
               aria-label="Tutup"
-              className="absolute top-3 right-3 w-9 h-9 rounded-full border-0 bg-white/20 hover:bg-white/30 text-white text-base z-10 cursor-pointer flex items-center justify-center"
+              className="absolute top-3 right-3 w-9 h-9 rounded-full border-0 bg-black/30 hover:bg-black/45 text-white text-base z-10 cursor-pointer flex items-center justify-center"
             >
               &#10005;
             </button>
@@ -318,7 +210,7 @@ export const IntroducingModal: React.FC<IntroducingModalProps> = ({ isOpen, onCl
                 key={i}
                 aria-hidden="true"
                 className="absolute text-white animate-pulse pointer-events-none"
-                style={{ left: `${sp[0]}%`, top: `${sp[1]}%`, opacity: 0.75 }}
+                style={{ left: `${sp[0]}%`, top: `${sp[1]}%`, opacity: 0.7 }}
               >
                 <svg width={sp[2]} height={sp[2]} viewBox="-12 -12 24 24">
                   <path d="M0-11C1-3 3-1 11 0C3 1 1 3 0 11C-1 3-3 1-11 0C-3-1-1-3 0-11Z" fill="currentColor" />
@@ -326,15 +218,14 @@ export const IntroducingModal: React.FC<IntroducingModalProps> = ({ isOpen, onCl
               </div>
             ))}
 
-            <div
-              className="w-[min(92%,600px)] max-h-[92%] flex items-center justify-center"
-              dangerouslySetInnerHTML={{
-                __html: `<svg viewBox="0 0 520 260" class="w-full h-auto" role="img" aria-label="Ilustrasi: ${slide.title}">
-                  <defs><marker id="ar" viewBox="0 0 8 8" refX="6" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0L8 4L0 8z" fill="${PU}"/></marker></defs>
-                  <g>${ARTBOARDS[slide.artIndex]()}</g>
-                </svg>`
-              }}
-            />
+            <div className="relative z-[2] w-full max-w-[660px] max-h-full rounded-xl overflow-hidden shadow-[0_20px_50px_rgba(13,13,18,0.45)] border border-white/25 bg-white">
+              <img
+                key={slide.image}
+                src={slide.image}
+                alt={slide.title}
+                className="w-full h-auto max-h-[310px] object-cover object-top block"
+              />
+            </div>
           </div>
 
           <div className="px-7 pt-5 pb-4 flex-1 flex flex-col min-h-0">
@@ -342,7 +233,7 @@ export const IntroducingModal: React.FC<IntroducingModalProps> = ({ isOpen, onCl
               {cur ? `${slide.group.toUpperCase()}  ·  ${slide.countLabel}` : 'MANTAPS · PETA RISIKO'}
             </div>
             <h2 className="text-[20px] font-semibold m-0 mb-1.5 leading-[1.3] text-white">{slide.title}</h2>
-            <p className="m-0 text-[#a6a6b5] text-[14px] max-w-[620px] leading-relaxed">{slide.desc}</p>
+            <p className="m-0 text-[#a6a6b5] text-[14px] max-w-[640px] leading-relaxed">{slide.desc}</p>
 
             <div className="mt-auto flex items-center gap-3.5 pt-3">
               <button
