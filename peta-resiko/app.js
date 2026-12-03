@@ -1301,7 +1301,7 @@ function showSubstationTooltip(sub, event) {
       `;
     }
 
-    const auditBtnHtml = `
+    const auditBtnHtml = state.activeDimension === 'kerawanan' ? '' : `
       <button class="btn-open-bay-drilldown" style="margin-top: 6px; width: 100%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155;" onclick="event.stopPropagation(); openItemHistoryModal('${sub.id}', 'gi')">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
         <span>Lihat Audit Trail (30 Riwayat)</span>
@@ -1444,7 +1444,7 @@ function showBayTooltip(bay, event) {
       `;
     }
 
-    const auditBtnHtml = `
+    const auditBtnHtml = state.activeDimension === 'kerawanan' ? '' : `
       <button class="btn-open-bay-drilldown" style="margin-top: 6px; width: 100%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155;" onclick="event.stopPropagation(); openItemHistoryModal('${bay.id}', 'bay')">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
         <span>Lihat Audit Trail (30 Riwayat)</span>
@@ -1969,7 +1969,7 @@ function showBayFloatingPopup(bay, evt) {
       `;
     }
 
-    const auditBtnHtml = `
+    const auditBtnHtml = state.activeDimension === 'kerawanan' ? '' : `
       <button class="btn-open-bay-drilldown" style="margin-top: 6px; width: 100%; background: #ffffff; border: 1.5px solid #cbd5e1; color: #334155;" onclick="event.stopPropagation(); openItemHistoryModal('${bay.id}', 'bay')">
         <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
         <span>Lihat Audit Trail (30 Riwayat)</span>

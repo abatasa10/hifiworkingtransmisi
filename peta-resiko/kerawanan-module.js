@@ -265,9 +265,6 @@
               <span>Lihat Tabel Kerawanan Bay (${data.items.length})</span>
               <span>&rarr;</span>
             </button>
-            <button type="button" class="btn-kw-sld" onclick="event.stopPropagation(); openKerawananSLD('${item.id}')" title="Buka SLD 500 kV & Subsistem">
-              <span>SLD</span>
-            </button>
           </div>
         </div>
       `;
@@ -464,10 +461,12 @@
             ${it.usulanPanjang.map(u => `<div class="kw-list-line">${u}</div>`).join('')}
           </td>
           <td style="text-align:center;">
-            <button type="button" class="btn-kw-table-sld" onclick="openKerawananSLD('${it.id}')" title="Buka Single Line Diagram (SLD)">
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 6h6v12"></path></svg>
-              <span>SLD</span>
-            </button>
+            ${it.scope === 'gi' ? `
+              <button type="button" class="btn-kw-table-sld" onclick="openKerawananSLD('${it.id}')" title="Buka Single Line Diagram (SLD) GI">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"></rect><rect x="15" y="15" width="6" height="6" rx="1"></rect><path d="M9 6h6v12"></path></svg>
+                <span>SLD</span>
+              </button>
+            ` : '<span style="color:#94a3b8;font-size:11px;">&mdash;</span>'}
           </td>
         </tr>
       `;
