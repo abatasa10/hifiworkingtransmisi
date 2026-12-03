@@ -4257,33 +4257,81 @@ function exportAssetListCSV() {
 // -------------------------------------------------------------
 function renderLevel6() {
   document.getElementById('subHeaderTitle').textContent = `Detail Asset — ${appState.selectedAssetId}`;
-  document.getElementById('subHeaderDesc').textContent = 'Informasi detail aset, histori Health Index, hasil inspeksi, dan rekomendasi tindakan.';
+  document.getElementById('subHeaderDesc').textContent = 'Informasi detail aset, pembebanan, dan hasil inspeksi kondisi.';
   document.getElementById('filterStripLevel1').style.display = 'none';
 
   const assets = getScopeAssets();
   const asset = assets.find(a => a.id === appState.selectedAssetId) || assets[0];
+  const scope = getScopeStats();
+  const hiLabels = ['Very Good', 'Good', 'Fair', 'Poor', 'Critical'];
+  const ahiWord = hiLabels[Math.max(0, Math.min(4, (asset.hi || 2) - 1))];
 
-  // Populate Specs
-  document.getElementById('detailAssetId').textContent = asset.id;
-  document.getElementById('detailAssetName').textContent = asset.name;
-  document.getElementById('detailAssetMerk').textContent = appState.brand;
-  document.getElementById('detailAssetType').textContent = appState.assetType;
-  document.getElementById('detailAssetVoltage').textContent = asset.voltage;
-  document.getElementById('detailAssetGI').textContent = asset.gi;
-  if (document.getElementById('detailAssetBay')) {
-    document.getElementById('detailAssetBay').textContent = asset.bay || 'Bay Trafo 1';
+  // Header & Breadcrumb
+  setText('l6CleanTitle', `DETAIL ASET — ${appState.brand}`);
+  setText('l6CrumbGI', asset.gi || 'GI Cibatu');
+  setText('l6CrumbBay', asset.bay || 'Bay Trafo 1');
+  setText('l6CrumbAsset', `${appState.assetType} - ${appState.brand} - ${asset.id}`);
+
+  // Score Pill + AHI + Beban
+  const scorePill = document.getElementById('l6ScorePill');
+  if (scorePill) scorePill.className = `l6-score-pill hi-${asset.hi}`;
+  setText('l6ScoreVal', `HI ${asset.hi} — ${asset.status}`);
+  setText('l6AhiVal', `${asset.hi} - ${ahiWord}`);
+
+  // Beban (menggantikan Tingkat Kerawanan)
+  const seed = (asset.id || '').split('').reduce((acc, ch) => acc + ch.charCodeAt(0), 0);
+  const bebanPct = (58 + ((seed + asset.hi * 7) % 34) + ((seed % 9) / 10)).toFixed(1).replace('.', ',');
+  const bebanMw = (120 + ((seed * 3 + asset.age * 5) % 210) + ((seed % 7) / 10)).toFixed(1).replace('.', ',');
+  setText('l6BebanVal', `${bebanPct}% (${bebanMw} MW)`);
+
+  // Lokasi & Identitas Aset
+  setText('detailAssetUnitInduk', scope.isOrg ? scope.label : (asset.unitInduk || 'UIT JBT'));
+  setText('detailAssetUnit', asset.unit || 'UPT Regional');
+  setText('detailAssetULTG', asset.ultg || `ULTG ${(asset.gi || 'Cibatu').replace(/^GI\s+/i, '')}`);
+  setText('detailAssetGI', asset.gi || 'GI Cibatu');
+  setText('detailAssetBay', asset.bay || 'Bay Trafo 1');
+  setText('detailAssetPenempatan', asset.bay || 'Bay Trafo 1');
+
+  setText('detailAssetId', asset.id);
+  setText('detailAssetType', appState.assetType);
+  setText('detailAssetMerk', appState.brand);
+  setText('detailAssetName', asset.name);
+  setText('detailAssetVoltage', asset.voltage);
+  setText('detailAssetYear', asset.year);
+  setText('detailAssetStatus', asset.status === 'Prioritas' ? 'Operasi (Waspada)' : 'Beroperasi');
+  setText('detailAssetAge', `${asset.age} tahun`);
+
+  // Alert Banner
+  const alertEl = document.getElementById('l6AlertBanner');
+  if (alertEl) {
+    alertEl.className = `l6-alert-banner ${asset.hi >= 4 ? 'is-danger' : asset.hi <= 2 ? 'is-good' : ''}`;
   }
-  document.getElementById('detailAssetUnit').textContent = asset.unit || 'UPT Regional';
-  document.getElementById('detailAssetYear').textContent = asset.year;
-  document.getElementById('detailAssetAge').textContent = `${asset.age} tahun`;
-  document.getElementById('detailAssetStatus').textContent = asset.status;
+  setText('l6AlertTitle', `Status Peralatan ${asset.status}!`);
+  setText('l6AlertDesc', asset.hi >= 4
+    ? 'Silahkan hubungi PIC lebih lanjut dan pantau pembebanan unit.'
+    : 'Kondisi operasi normal. Lanjutkan pemantauan beban dan inspeksi berkala.');
 
-  const hiBadge = document.getElementById('detailAssetHI');
-  hiBadge.className = `badge-hi hi-${asset.hi}`;
-  hiBadge.innerHTML = `<span class="hi-dot hi-dot-${asset.hi}"></span> HI ${asset.hi} (${asset.status})`;
-
-  // Render Riwayat Health Index Line Chart
-  renderChartDetailTrenHI(asset);
+  // Anomaly / Inspection Table
+  const tbody = document.getElementById('l6AnomalyTableBody');
+  if (tbody) {
+    const scoreBadge = `<span class="badge-hi hi-${asset.hi}"><span class="hi-dot hi-dot-${asset.hi}"></span> ${asset.hi} - ${ahiWord}</span>`;
+    const rows = [
+      { sub: 'Dielectric', param: 'Tahanan Isolasi & Uji DGA Minyak', skor: scoreBadge, no: `LOG2026${100 + (seed % 89)}`, tgl: '27 Januari 2026 00:00:00' },
+      { sub: 'Primary Unit', param: 'Thermovisi Body & Bushing Aset', skor: scoreBadge, no: `INS2026${200 + (seed % 89)}`, tgl: '09 November 2026 15:00:14' },
+      { sub: 'Primary Unit', param: 'Pengukuran Arus Bocor & Pembebanan', skor: scoreBadge, no: `INS2026${300 + (seed % 89)}`, tgl: '20 Oktober 2026 09:34:29' },
+      { sub: 'Primary Unit', param: 'Kondisi Fisik & OLTC Peralatan', skor: '-', no: '—', tgl: '-' }
+    ];
+    tbody.innerHTML = rows.map((r, i) => `
+      <tr>
+        <td style="color:#64748b;">${i + 1}</td>
+        <td>${r.sub}</td>
+        <td><strong>${r.param}</strong></td>
+        <td>${r.skor}</td>
+        <td class="font-mono">${r.no}</td>
+        <td style="color:#64748b;">${r.tgl}</td>
+      </tr>
+    `).join('');
+  }
 }
 
 function renderChartDetailTrenHI(asset) {

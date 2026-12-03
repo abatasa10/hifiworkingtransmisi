@@ -1452,276 +1452,103 @@
          LEVEL 6: DETAIL ASSET (TRF-ABB-001)
          ==================================================================== -->
     <section id="viewLevel6" class="view-panel">
-      <!-- Header Level 6 -->
-      <div class="view-header">
-        <div class="view-title-block">
-          <div class="view-icon-badge" style="background:#fee2e2; color:#dc2626;">
-            <i data-lucide="cpu"></i>
-          </div>
+      <div class="l6-clean-card">
+        <!-- Header -->
+        <div class="l6-clean-header">
           <div>
-            <h1 class="view-main-title">Detail Asset</h1>
-            <p class="view-sub-title">Informasi detail aset, histori health index, hasil inspeksi, dan rekomendasi
-              tindakan.</p>
+            <h1 class="l6-clean-title" id="l6CleanTitle">DETAIL ASET &mdash; ABB</h1>
+            <div class="l6-clean-crumb">
+              <button type="button" class="l6-back-link" onclick="navigateTo(5)">&larr; Kembali ke Daftar Aset</button>
+              <span class="l6-crumb-sep">&rsaquo;</span>
+              <span id="l6CrumbGI">GI Cibatu</span>
+              <span class="l6-crumb-sep">&rsaquo;</span>
+              <span id="l6CrumbBay">Bay Trafo 1</span>
+              <span class="l6-crumb-sep">&rsaquo;</span>
+              <strong id="l6CrumbAsset">TRF-ABB-001</strong>
+            </div>
           </div>
-        </div>
-        <div style="display: flex; align-items: center; gap: 10px;">
-          <button class="btn-action-secondary" onclick="navigateTo(5)">
-            <i data-lucide="arrow-left" style="width:16px;height:16px;"></i>
-            <span>Kembali ke Daftar Aset</span>
-          </button>
-        </div>
-      </div>
-
-      <!-- 3-Column Top Grid: Photo, Technical Info, and Historical Line Chart -->
-      <div class="detail-top-grid">
-        <!-- Column 1: Asset Photo Card -->
-        <div class="asset-photo-card">
-          <img src="assets/transformer.jpg" alt="High Voltage Power Transformer" class="asset-photo-img">
-          <div class="asset-photo-gradient"></div>
-          <div class="asset-photo-caption">
-            <span class="asset-badge-overlay" id="detailAssetId">TRF-ABB-001</span>
-            <div class="asset-photo-title" id="detailAssetName">Trafo 1</div>
-            <div class="asset-photo-sub">GI Cibatu — 150 kV • 60 MVA</div>
+          <div class="l6-header-actions">
+            <button type="button" class="btn-action-secondary" onclick="exportAssetListCSV()">
+              <i data-lucide="download" style="width:14px;height:14px;"></i>
+              <span>Export</span>
+            </button>
+            <button type="button" class="l6-close-btn" onclick="navigateTo(5)" title="Tutup Detail Aset" aria-label="Tutup">&times;</button>
           </div>
         </div>
 
-        <!-- Column 2: Technical Specs (Informasi Aset) -->
-        <div class="content-card">
-          <div class="card-title-bar">
-            <h2 class="card-title">
-              <i data-lucide="info" style="color: var(--brand-primary); width:18px;height:18px;"></i>
-              Informasi Aset
-            </h2>
-          </div>
-          <div class="spec-grid">
-            <div class="spec-item">
-              <span class="spec-label">Merk</span>
-              <span class="spec-val" id="detailAssetMerk">ABB</span>
+        <!-- Top 3-Column Summary -->
+        <div class="l6-summary-box">
+          <!-- Col 1: Health Index + AHI Score + Beban -->
+          <div class="l6-score-col">
+            <div class="l6-score-pill" id="l6ScorePill">
+              <div class="l6-score-pill-lbl">HEALTH INDEX</div>
+              <div class="l6-score-pill-val" id="l6ScoreVal">HI 2 &mdash; Baik</div>
             </div>
-            <div class="spec-item">
-              <span class="spec-label">Jenis Aset</span>
-              <span class="spec-val" id="detailAssetType">Power Transformer</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Tegangan</span>
-              <span class="spec-val" id="detailAssetVoltage">150 kV</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Tahun Operasi</span>
-              <span class="spec-val" id="detailAssetYear">1998</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Umur</span>
-              <span class="spec-val" id="detailAssetAge">28 tahun</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Lokasi GI</span>
-              <span class="spec-val" id="detailAssetGI">GI Cibatu</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Bay Penempatan</span>
-              <span class="spec-val" id="detailAssetBay">Bay Trafo 1</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Unit Pengelola</span>
-              <span class="spec-val" id="detailAssetUnit">UPT Jawa Barat</span>
-            </div>
-            <div class="spec-item">
-              <span class="spec-label">Health Index</span>
-              <div>
-                <span class="badge-hi hi-4" id="detailAssetHI">
-                  <span class="hi-dot hi-dot-4"></span> HI 4 (Perlu Perhatian)
-                </span>
+            <div class="l6-sub-metrics">
+              <div class="l6-sub-item">
+                <div class="l6-sub-lbl">AHI SCORE</div>
+                <div class="l6-sub-val" id="l6AhiVal">2 - Good</div>
+              </div>
+              <div class="l6-sub-item">
+                <div class="l6-sub-lbl">BEBAN</div>
+                <div class="l6-sub-val" id="l6BebanVal">78,5% (269,6 MW)</div>
               </div>
             </div>
-            <div class="spec-item" style="grid-column: span 2;">
-              <span class="spec-label">Status Operasional</span>
-              <span class="spec-val" id="detailAssetStatus" style="color: #ea580c; font-weight:800;">
-                ● Perlu Perhatian
-              </span>
+          </div>
+
+          <!-- Col 2: Lokasi Aset -->
+          <div class="l6-info-col">
+            <div class="l6-col-heading">LOKASI ASET</div>
+            <div class="l6-kv-list">
+              <div class="l6-kv-row"><span class="k">Unit Induk</span><span class="v" id="detailAssetUnitInduk">UIT JBT</span></div>
+              <div class="l6-kv-row"><span class="k">UPT</span><span class="v" id="detailAssetUnit">UPT Karawang</span></div>
+              <div class="l6-kv-row"><span class="k">ULTG</span><span class="v" id="detailAssetULTG">ULTG Cibatu</span></div>
+              <div class="l6-kv-row"><span class="k">GI</span><span class="v" id="detailAssetGI">GI Cibatu</span></div>
+              <div class="l6-kv-row"><span class="k">Bay</span><span class="v" id="detailAssetBay">Bay Trafo 1</span></div>
+              <div class="l6-kv-row"><span class="k">Penempatan</span><span class="v" id="detailAssetPenempatan">Bay Trafo 1</span></div>
+            </div>
+          </div>
+
+          <!-- Col 3: Identitas Aset -->
+          <div class="l6-info-col">
+            <div class="l6-col-heading">IDENTITAS ASET</div>
+            <div class="l6-kv-list">
+              <div class="l6-kv-row"><span class="k">ID Asset</span><span class="v font-mono" id="detailAssetId">TRF-ABB-001</span></div>
+              <div class="l6-kv-row"><span class="k">Jenis Aset</span><span class="v" id="detailAssetType">Power Transformer</span></div>
+              <div class="l6-kv-row"><span class="k">Merk</span><span class="v" id="detailAssetMerk">ABB</span></div>
+              <div class="l6-kv-row"><span class="k">Nama / Tipe</span><span class="v" id="detailAssetName">Trafo 1</span></div>
+              <div class="l6-kv-row"><span class="k">Tegangan</span><span class="v" id="detailAssetVoltage">150 kV</span></div>
+              <div class="l6-kv-row"><span class="k">Tahun Operasi</span><span class="v" id="detailAssetYear">2008</span></div>
+              <div class="l6-kv-row"><span class="k">Status Aset</span><span class="v" id="detailAssetStatus">Beroperasi</span></div>
+              <div class="l6-kv-row"><span class="k">Usia Aset</span><span class="v" id="detailAssetAge">18 tahun</span></div>
             </div>
           </div>
         </div>
 
-        <!-- Column 3: Riwayat Health Index (Line Chart) -->
-        <div class="content-card">
-          <div class="card-title-bar">
-            <div>
-              <h2 class="card-title">
-                <i data-lucide="line-chart" style="color: var(--brand-primary); width:18px;height:18px;"></i>
-                Riwayat Health Index
-              </h2>
-              <span class="card-subtitle">Perubahan skor HI 2021 s.d 2026</span>
-            </div>
-          </div>
-          <div style="height: 200px; width: 100%;">
-            <canvas id="canvasDetailTrenHI"></canvas>
-          </div>
-        </div>
-      </div>
-
-      <!-- History Inspection & Maintenance Grid -->
-      <div class="charts-grid-2col">
-        <!-- Riwayat Inspeksi -->
-        <div class="content-card">
-          <div class="card-title-bar">
-            <h2 class="card-title">
-              <i data-lucide="clipboard-check" style="color: var(--brand-primary); width:18px;height:18px;"></i>
-              Riwayat Inspeksi
-            </h2>
-          </div>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Hasil Inspeksi</th>
-                <th>Kondisi</th>
-                <th>Catatan</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="font-mono text-muted">14/01/2026</td>
-                <td><strong>Inspeksi Level 1 (Visual & IR)</strong></td>
-                <td><span class="badge-hi hi-3"><span class="hi-dot hi-dot-3"></span> Cukup</span></td>
-                <td>Suhu terminal fasa R normal 42°C</td>
-              </tr>
-              <tr>
-                <td class="font-mono text-muted">05/11/2025</td>
-                <td><strong>Uji DGA & Furan Level 2</strong></td>
-                <td><span class="badge-hi hi-4"><span class="hi-dot hi-dot-4"></span> Perlu Perhatian</span></td>
-                <td>Kenaikan gas CO & CO2 pada minyak isolasi</td>
-              </tr>
-              <tr>
-                <td class="font-mono text-muted">22/05/2025</td>
-                <td><strong>Thermovisi Bushing 150kV</strong></td>
-                <td><span class="badge-hi hi-3"><span class="hi-dot hi-dot-3"></span> Cukup</span></td>
-                <td>Delta T terminal fasa S sebesar 8°C</td>
-              </tr>
-              <tr>
-                <td class="font-mono text-muted">10/12/2024</td>
-                <td><strong>Pengujian Dielektrik Minyak</strong></td>
-                <td><span class="badge-hi hi-2"><span class="hi-dot hi-dot-2"></span> Baik</span></td>
-                <td>Tegangan tembus minyak 55 kV/2.5mm</td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-
-        <!-- Riwayat Pemeliharaan -->
-        <div class="content-card">
-          <div class="card-title-bar">
-            <h2 class="card-title">
-              <i data-lucide="wrench" style="color: var(--brand-primary); width:18px;height:18px;"></i>
-              Riwayat Pemeliharaan
-            </h2>
-          </div>
-          <table class="data-table">
-            <thead>
-              <tr>
-                <th>Tanggal</th>
-                <th>Jenis Pemeliharaan</th>
-                <th>Pelaksana</th>
-                <th>Hasil</th>
-              </tr>
-            </thead>
-            <tbody>
-              <tr>
-                <td class="font-mono text-muted">18/11/2025</td>
-                <td><strong>Purifikasi Minyak Isolasi</strong></td>
-                <td>Tim Har UPT Cirebon</td>
-                <td><span class="status-badge good">Selesai Normal</span></td>
-              </tr>
-              <tr>
-                <td class="font-mono text-muted">12/03/2024</td>
-                <td><strong>Penggantian Gasket & Seal Bushing</strong></td>
-                <td>Mitra Har Jabar</td>
-                <td><span class="status-badge good">Selesai Normal</span></td>
-              </tr>
-              <tr>
-                <td class="font-mono text-muted">15/08/2022</td>
-                <td><strong>Overhaul Tap Changer (OLTC)</strong></td>
-                <td>Spesialis OEM ABB</td>
-                <td><span class="status-badge good">Selesai Normal</span></td>
-              </tr>
-              <tr>
-                <td class="font-mono text-muted">04/02/2021</td>
-                <td><strong>Pembersihan & Pengeringan Silica Gel</strong></td>
-                <td>Tim Har ULTG Garut</td>
-                <td><span class="status-badge good">Selesai Normal</span></td>
-              </tr>
-            </tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Decision Support Card (Dukungan Keputusan) -->
-      <div class="decision-support-card">
-        <div class="decision-header">
+        <!-- Alert Banner -->
+        <div class="l6-alert-banner" id="l6AlertBanner">
+          <div class="l6-alert-icon">!</div>
           <div>
-            <div style="display:flex; align-items:center; gap:8px;">
-              <i data-lucide="shield-alert" style="color:#ea580c; width:20px;height:20px;"></i>
-              <h2 style="font-size: 16px; font-weight: 800; color: #7c2d12;">Dukungan Keputusan (Decision Support
-                Analysis)</h2>
-            </div>
-            <p class="decision-disclaimer">
-              Informasi tersebut merupakan dukungan analisis berbasis tren degradasi kondisi aset, bukan keputusan
-              otomatis sistem.
-            </p>
+            <div class="l6-alert-title" id="l6AlertTitle">Status Peralatan Baik!</div>
+            <div class="l6-alert-desc" id="l6AlertDesc">Pantau pembebanan dan jadwalkan inspeksi rutin berkala.</div>
           </div>
-          <span class="decision-badge-alert">
-            <i data-lucide="alert-octagon" style="width:14px;height:14px;"></i>
-            Prioritas Perhatian Tinggi
-          </span>
         </div>
 
-        <div class="decision-recommendation-box">
-          <strong>Rekomendasi Tindakan:</strong>
-          Lakukan inspeksi lanjutan (analisis gas terlarut DGA berkala 3 bulanan & uji degradasi kertas isolasi Furan)
-          dan evaluasi rencana penggantian dalam 3 tahun (Target RKAP 2027–2028).
-        </div>
-
-        <div class="decision-actions-grid">
-          <div class="decision-action-item checked">
-            <i data-lucide="check-circle" class="decision-check-icon"></i>
-            <div>
-              <strong>1. Monitoring Rutin</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Frekuensi thermovisi ditingkatkan
-                dari 6 bulan ke 1 bulan sekali.</div>
-            </div>
-          </div>
-          <div class="decision-action-item checked">
-            <i data-lucide="check-circle" class="decision-check-icon"></i>
-            <div>
-              <strong>2. Inspeksi Lanjutan</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Uji acoustic partial discharge &
-                Sweep Frequency Response (SFRA).</div>
-            </div>
-          </div>
-          <div class="decision-action-item checked">
-            <i data-lucide="check-circle" class="decision-check-icon"></i>
-            <div>
-              <strong>3. Pemeliharaan Preventif</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Penggantian silica gel &
-                degasifikasi total sebelum beban puncak musim kemarau.</div>
-            </div>
-          </div>
-          <div class="decision-action-item checked">
-            <i data-lucide="check-circle" class="decision-check-icon"></i>
-            <div>
-              <strong>4. Evaluasi Penggantian</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Masuk dalam daftar longlist
-                peremajaan aset PLN UIT JBT (Umur 28 thn).</div>
-            </div>
-          </div>
-          <div class="decision-action-item">
-            <i data-lucide="clock" style="color: var(--text-subtle); flex-shrink: 0; margin-top:1px;"></i>
-            <div>
-              <strong>5. Prioritas Perencanaan</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Siapkan rencana kontinjensi trafo
-                mobile (Mobile Substation) cadangan.</div>
-            </div>
-          </div>
+        <!-- Inspection / Anomaly Table -->
+        <div class="table-container" style="margin-top: 16px;">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th style="width: 50px;">No.</th>
+                <th>Sub Sistem</th>
+                <th>Parameter Anomali</th>
+                <th>Skor Kondisi</th>
+                <th>Nomor Inspeksi</th>
+                <th>Tanggal Inspeksi</th>
+              </tr>
+            </thead>
+            <tbody id="l6AnomalyTableBody"></tbody>
+          </table>
         </div>
       </div>
     </section>
