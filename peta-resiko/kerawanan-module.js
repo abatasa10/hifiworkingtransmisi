@@ -72,7 +72,7 @@
 
   // Peta ketersediaan SLD per GI -> deep-link ke subsistem/SLD terkait di peta-kerawanan
   const GI_SLD_MAP = [
-    { match: ['suralaya', 'cilegon'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-suralaya-cilegon', label: 'SLD Subsistem Suralaya–Cilegon' },
+    { match: ['suralaya', 'cilegon', 'slrda', 'pendo', 'peni', 'mcci', 'mtsui'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-suralaya-cilegon', label: 'SLD Subsistem Suralaya–Cilegon' },
     { match: ['duri kosambi', 'durkos', 'muara karang', 'kembangan', 'balaraja'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-durkos-mkrng', label: 'SLD Subsistem Duri Kosambi–Muara Karang' },
     { match: ['gandul', 'lengkong', 'depok'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-gandul', label: 'SLD Subsistem Gandul 500/150 kV' },
     { match: ['cawang', 'priok', 'tambun', 'muara tawar'], url: '../peta-kerawanan/dist/index.html?view=subsystem-sld&sub=sub-cawang-priok', label: 'SLD Subsistem Cawang–Priok' },
