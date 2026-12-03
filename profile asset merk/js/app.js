@@ -6,6 +6,7 @@
 // Global State
 const appState = {
   currentLevel: 1, // 1: Indonesia, 2: Wilayah/Jawa, 3: Jenis Aset, 4: Merk, 5: Daftar Aset, 6: Detail Aset
+  cleanView: true, // Tampilan awal clean berkaca dari MANTAPS eksisting
   region: 'Jawa',
   subRegion: 'Jawa Barat',
   assetType: 'Power Transformer',
@@ -246,9 +247,9 @@ const PROVINCE_LIST = (() => {
     hi45: p.hi45Count,
     alias: p.name === 'DKI Jakarta' ? 'dki jakarta jakarta jakarta pusat'
       : p.name === 'Jawa Barat' ? 'jabar jawa barat barat'
-      : p.name === 'Jawa Tengah' ? 'jatem jawa tengah tengah'
-      : p.name === 'Jawa Timur' ? 'jatim jawa timur timur'
-      : p.name.toLowerCase()
+        : p.name === 'Jawa Tengah' ? 'jatem jawa tengah tengah'
+          : p.name === 'Jawa Timur' ? 'jatim jawa timur timur'
+            : p.name.toLowerCase()
   }));
 
   // DI Yogyakarta: satu-satunya provinsi Jawa yang belum punya drill-down, angkanya
@@ -1062,8 +1063,8 @@ const ASSET_TYPE_CONFIGS = {
 // Helper untuk mendapatkan konfigurasi jenis aset aktif
 function getActiveAssetConfig() {
   const jenis = (typeof document !== 'undefined' && document.getElementById('filterJenisAset')?.value) ||
-                (typeof appState !== 'undefined' && appState.assetType) ||
-                'Power Transformer';
+    (typeof appState !== 'undefined' && appState.assetType) ||
+    'Power Transformer';
   return ASSET_TYPE_CONFIGS[jenis] || ASSET_TYPE_CONFIGS['Power Transformer'];
 }
 
@@ -1326,15 +1327,15 @@ function getScopeStats() {
       : [];
     const allUpts = typeof ORG_HIERARCHY !== 'undefined'
       ? ORG_HIERARCHY.flatMap(ui => ui.upts).map(u => {
-          const uCnt = Math.round((50 + hashSeed(u.name) * 60) * scale);
-          return {
-            name: u.name,
-            count: uCnt,
-            mva: Math.round(uCnt * (cfg.capacityMultiplier || 35)),
-            hi45: Math.round(uCnt * 0.21),
-            ratio: 21.0
-          };
-        })
+        const uCnt = Math.round((50 + hashSeed(u.name) * 60) * scale);
+        return {
+          name: u.name,
+          count: uCnt,
+          mva: Math.round(uCnt * (cfg.capacityMultiplier || 35)),
+          hi45: Math.round(uCnt * 0.21),
+          ratio: 21.0
+        };
+      })
       : [];
 
     return {
@@ -1877,6 +1878,10 @@ function initLucide() {
 // -------------------------------------------------------------
 function navigateTo(level, params = {}) {
   appState.currentLevel = level;
+  if (level > 1) {
+    appState.cleanView = false;
+    syncCleanInitialViewUI();
+  }
   if (params.region) appState.region = params.region;
   if (params.subRegion) appState.subRegion = params.subRegion;
   if (params.assetType) appState.assetType = params.assetType;
@@ -1900,11 +1905,10 @@ function navigateTo(level, params = {}) {
     panel.classList.remove('active');
   });
 
-  // Pill navigasi "Navigasi Profil Aset" hanya aktif di tampilan peta depan;
-  // sembunyikan saat masuk ke detail (Level 3+) karena tidak berfungsi di sana.
+  // Pill navigasi "Navigasi Profil Aset" disembunyikan karena 4 tab analitik sudah ada tepat di bawah peta.
   const analyticsNav = document.getElementById('dashboardAnalyticsNav');
   if (analyticsNav) {
-    analyticsNav.style.display = (level === 1 || level === 2) ? 'flex' : 'none';
+    analyticsNav.style.display = 'none';
   }
 
   // Level 1 or Level 2 both utilize #viewMapSection
@@ -1985,7 +1989,7 @@ function updateBreadcrumbs() {
     if (uiCode === 'Semua') {
       html += `<span class="breadcrumb-item breadcrumb-current"><i data-lucide="map" class="breadcrumb-icon"></i> Nasional (Seluruh Unit)</span>`;
     } else {
-      html += `<a class="breadcrumb-item breadcrumb-link" onclick="resetOrgFilter()" title="Kembali ke Peta Nasional"><i data-lucide="map" class="breadcrumb-icon"></i> Nasional</a>`;
+      html += `<a class="breadcrumb-item breadcrumb-link" onclick="goToNationalBreadcrumb()" title="Kembali ke Peta Nasional"><i data-lucide="map" class="breadcrumb-icon"></i> Nasional</a>`;
       html += `<span class="breadcrumb-separator"><i data-lucide="chevron-right"></i></span>`;
 
       if (uptName === 'Semua') {
@@ -2019,7 +2023,7 @@ function updateBreadcrumbs() {
     }
   } else {
     // Level 2 - 6 Drill-down navigation
-    html += `<a class="breadcrumb-item breadcrumb-link" onclick="navigateTo(1)"><i data-lucide="map" class="breadcrumb-icon"></i> Nasional</a>`;
+    html += `<a class="breadcrumb-item breadcrumb-link" onclick="goToNationalBreadcrumb()"><i data-lucide="map" class="breadcrumb-icon"></i> Nasional</a>`;
     // Scope org aktif direpresentasikan di peta Level 1, sehingga segmen region
     // navigasi (appState.region, mis. "Jawa") tidak relevan dan tidak ditampilkan.
     if (appState.currentLevel >= 2 && appState.region && !isOrgScopeActive()) {
@@ -2254,9 +2258,197 @@ const UNIT_INDUK_METRICS = [
   }
 ];
 
+// Titik hub nasional untuk tampilan awal clean (berkaca dari MANTAPS eksisting)
+const CLEAN_NATIONAL_HUBS = [
+  { name: 'Pekanbaru (UIP3B Sumatera)', coords: [0.5071, 101.4478], uiCode: 'UIP3B SUM', assets: '9.080 Aset' },
+  { name: 'Pangkalpinang (Babel)', coords: [-2.1316, 106.1169], uiCode: 'UIP3B SUM', assets: '1.120 Aset' },
+  { name: 'Pontianak (UIP3B Kalimantan)', coords: [-0.0263, 109.3425], uiCode: 'UIP3B KAL', assets: '4.010 Aset' },
+  { name: 'Jakarta (UIT JBB)', coords: [-6.2088, 106.8456], uiCode: 'UIT JBB', assets: '4.820 Aset' },
+  { name: 'Bandung (UIT JBT)', coords: [-6.9175, 107.6191], uiCode: 'UIT JBT', assets: '5.214 Aset' },
+  { name: 'Surabaya (UIT JBM)', coords: [-7.2575, 112.7521], uiCode: 'UIT JBM', assets: '3.880 Aset' },
+  { name: 'Denpasar (Bali)', coords: [-8.6705, 115.2126], uiCode: 'UIT JBM', assets: '1.040 Aset' },
+  { name: 'Makassar (UIP3B Sulawesi)', coords: [-5.1477, 119.4327], uiCode: 'UIP3B SUL', assets: '3.780 Aset' },
+  { name: 'Kupang (Nusa Tenggara)', coords: [-10.1772, 123.6070], uiCode: null, assets: '2.030 Aset' },
+  { name: 'Ambon (Maluku)', coords: [-3.6954, 128.1814], uiCode: null, assets: '890 Aset' },
+  { name: 'Jayapura (Papua)', coords: [-2.5916, 140.6690], uiCode: null, assets: '780 Aset' }
+];
+
+let statPillExpanded = false;
+let legendCardExpanded = false;
+let contextCardCollapsed = false;
+
+function syncCleanInitialViewUI() {
+  const isClean = appState.currentLevel === 1 && appState.cleanView === true;
+  document.body.classList.toggle('is-clean-initial-view', isClean);
+
+  const subTitle = document.getElementById('subHeaderTitle');
+  if (subTitle && appState.currentLevel === 1) {
+    subTitle.textContent = isClean ? 'Register Aset Transmisi' : 'Profil Aset Transmisi';
+  }
+
+  const pill = document.getElementById('nationalStatPill');
+  const compact = document.getElementById('nationalStatPillCompact');
+  const expanded = document.getElementById('nationalStatPillExpanded');
+  const showExpanded = !isClean && statPillExpanded;
+  if (pill && compact && expanded) {
+    pill.classList.toggle('is-compact', !showExpanded);
+    compact.style.display = showExpanded ? 'none' : 'flex';
+    expanded.style.display = showExpanded ? 'block' : 'none';
+  }
+
+  const sizeToggle = document.getElementById('mapSizeToggle');
+  if (sizeToggle && appState.currentLevel === 1) {
+    sizeToggle.style.display = isClean ? 'none' : 'inline-flex';
+  }
+
+  const viewport = document.getElementById('mainMapViewport');
+  if (viewport && appState.currentLevel === 1) {
+    viewport.style.height = isClean ? '' : (mapSizeExpanded ? MAP_SIZE_EXPANDED : '440px');
+  }
+
+  if (mainMap) {
+    setTimeout(() => mainMap.invalidateSize(), 120);
+  }
+}
+
+function handleStatPillCompactClick() {
+  if (appState.currentLevel === 1 && appState.cleanView) {
+    enterFullAnalyticsView();
+  } else {
+    statPillExpanded = true;
+    syncCleanInitialViewUI();
+    initLucide();
+  }
+}
+
+function collapseStatPillCard() {
+  if (appState.currentLevel === 1 && !appState.cleanView) {
+    statPillExpanded = false;
+    syncCleanInitialViewUI();
+    initLucide();
+  } else {
+    returnToCleanInitialView();
+  }
+}
+
+function toggleLegendCard() {
+  legendCardExpanded = !legendCardExpanded;
+  const legend = document.getElementById('nationalRegionLegend');
+  if (legend) {
+    legend.classList.toggle('is-collapsed', !legendCardExpanded);
+  }
+  initLucide();
+}
+
+function toggleContextCard(forceCollapsed = null) {
+  contextCardCollapsed = forceCollapsed !== null ? forceCollapsed : !contextCardCollapsed;
+  const card = document.getElementById('mapContextCard');
+  if (card) {
+    card.classList.toggle('is-collapsed', contextCardCollapsed);
+  }
+  initLucide();
+}
+
+function enterFullAnalyticsView(targetUnitIndukCode = null) {
+  appState.cleanView = false;
+  syncCleanInitialViewUI();
+  renderNationalUnitIndukMarkers();
+
+  if (targetUnitIndukCode) {
+    selectUnitIndukFromMap(targetUnitIndukCode);
+  } else {
+    applyOrgFilterToMap();
+    updateAnalyticsViews();
+  }
+  initLucide();
+}
+
+function returnToCleanInitialView() {
+  const uiSelect = document.getElementById('filterUnitInduk');
+  if (uiSelect && uiSelect.value !== 'Semua') {
+    if (typeof resetOrgFilter === 'function') {
+      resetOrgFilter();
+    }
+  }
+  appState.cleanView = true;
+  navigateTo(1);
+}
+
+function toggleMoreFilters(forceState = null) {
+  const drawer = document.getElementById('moreFiltersDrawer');
+  const btn = document.getElementById('btnToggleMoreFilters');
+  if (!drawer || !btn) return;
+  const shouldOpen = forceState !== null ? forceState : drawer.hidden;
+  drawer.hidden = !shouldOpen;
+  btn.setAttribute('aria-expanded', shouldOpen ? 'true' : 'false');
+}
+
+function updateMoreFiltersDot() {
+  const dot = document.getElementById('moreFiltersDot');
+  if (!dot) return;
+  const upt = document.getElementById('filterUPT')?.value || 'Semua';
+  const ultg = document.getElementById('filterULTG')?.value || 'Semua';
+  const gi = document.getElementById('filterGI')?.value || 'Semua';
+  const bay = document.getElementById('filterBay')?.value || 'Semua';
+  const teg = document.getElementById('filterTegangan')?.value || '150 kV';
+  const hasSecondary = upt !== 'Semua' || ultg !== 'Semua' || gi !== 'Semua' || bay !== 'Semua' || teg !== '150 kV';
+  dot.hidden = !hasSecondary;
+}
+
+function goToNationalBreadcrumb() {
+  appState.cleanView = false;
+  ['filterUnitInduk', 'filterUPT', 'filterULTG', 'filterGI', 'filterBay'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = 'Semua';
+  });
+  cascadeUnitInduk();
+  if (appState.currentLevel !== 1) {
+    navigateTo(1);
+  } else {
+    syncCleanInitialViewUI();
+    applyOrgFilterToMap();
+    updateAnalyticsViews();
+  }
+}
+window.goToNationalBreadcrumb = goToNationalBreadcrumb;
+
+window.enterFullAnalyticsView = enterFullAnalyticsView;
+window.returnToCleanInitialView = returnToCleanInitialView;
+window.handleStatPillCompactClick = handleStatPillCompactClick;
+window.collapseStatPillCard = collapseStatPillCard;
+window.toggleLegendCard = toggleLegendCard;
+window.toggleContextCard = toggleContextCard;
+window.toggleMoreFilters = toggleMoreFilters;
+window.updateMoreFiltersDot = updateMoreFiltersDot;
+
 function renderNationalUnitIndukMarkers() {
   clearMainMarkers();
   if (!mainMap) return;
+
+  // Mode Clean Awal: tampilkan titik biru bersih seperti aplikasi eksisting
+  if (appState.currentLevel === 1 && appState.cleanView) {
+    CLEAN_NATIONAL_HUBS.forEach(hub => {
+      const icon = L.divIcon({
+        className: 'clean-hub-marker-wrap',
+        html: `<div class="clean-hub-marker" title="${hub.name} • ${hub.assets}"><div class="clean-hub-dot"></div></div>`,
+        iconSize: [28, 28],
+        iconAnchor: [14, 14]
+      });
+
+      const marker = L.marker(hub.coords, { icon: icon, zIndexOffset: 300 }).addTo(mainMap);
+      marker.bindTooltip(`<strong>${hub.name}</strong><br>${hub.assets}`, {
+        direction: 'top',
+        offset: [0, -12]
+      });
+      marker.on('click', (e) => {
+        if (e && e.originalEvent) L.DomEvent.stopPropagation(e.originalEvent);
+        enterFullAnalyticsView(hub.uiCode);
+      });
+
+      mainMarkers.push(marker);
+    });
+    return;
+  }
 
   UNIT_INDUK_METRICS.forEach(ui => {
     const icon = L.divIcon({
@@ -2287,23 +2479,29 @@ function renderNationalUnitIndukMarkers() {
     mainMarkers.push(marker);
   });
 
-  // Legenda Unit Induk di pojok kiri bawah peta
+  // Legenda Unit Induk di pojok kiri bawah peta (Hide & Seek)
   const legend = document.getElementById('nationalRegionLegend');
   if (legend) {
+    legend.classList.toggle('is-collapsed', !legendCardExpanded);
     legend.innerHTML = `
-      <div class="map-legend-title">Hierarki Unit Induk Transmisi</div>
-      <div class="map-legend-row" style="cursor: pointer; background: #eff6ff; border-radius: 4px; padding: 4px 6px; margin-bottom: 6px;" onclick="resetOrgFilter()" title="Kembali ke tampilan seluruh Indonesia">
-        <span class="map-legend-swatch" style="background:#0056b3"></span>
-        <span class="map-legend-name" style="font-weight: 700; color: #0056b3;">Semua Unit Induk</span>
-        <span class="map-legend-value" style="color: #0056b3;">Nasional</span>
+      <div class="map-legend-toggle-header" onclick="toggleLegendCard()" title="Tampilkan/sembunyikan legenda Unit Induk">
+        <span class="map-legend-title" style="margin-bottom:0;">Unit Induk</span>
+        <i data-lucide="chevron-up" class="map-legend-chevron"></i>
       </div>
-      ${UNIT_INDUK_METRICS.map(ui => `
-        <div class="map-legend-row" style="cursor: pointer;" onclick="selectUnitIndukFromMap('${ui.code}')" title="Klik untuk fokus ${ui.code}">
-          <span class="map-legend-swatch" style="background:${ui.color}"></span>
-          <span class="map-legend-name" style="font-weight: 600;">${ui.code}</span>
-          <span class="map-legend-value">${fmtInt(ui.totalAsset)}</span>
+      <div class="map-legend-body">
+        <div class="map-legend-row" style="cursor: pointer; background: #eff6ff; border-radius: 4px; padding: 4px 6px; margin: 6px 0;" onclick="resetOrgFilter()" title="Kembali ke tampilan seluruh Indonesia">
+          <span class="map-legend-swatch" style="background:#0056b3"></span>
+          <span class="map-legend-name" style="font-weight: 700; color: #0056b3;">Semua</span>
+          <span class="map-legend-value" style="color: #0056b3;">Nasional</span>
         </div>
-      `).join('')}
+        ${UNIT_INDUK_METRICS.map(ui => `
+          <div class="map-legend-row" style="cursor: pointer;" onclick="selectUnitIndukFromMap('${ui.code}')" title="Klik untuk fokus ${ui.code}">
+            <span class="map-legend-swatch" style="background:${ui.color}"></span>
+            <span class="map-legend-name" style="font-weight: 600;">${ui.code}</span>
+            <span class="map-legend-value">${fmtInt(ui.totalAsset)}</span>
+          </div>
+        `).join('')}
+      </div>
     `;
     legend.style.display = 'block';
   }
@@ -2401,7 +2599,7 @@ window.activateAndScrollToTab = activateAndScrollToTab;
 function renderLevel1() {
   document.getElementById('subHeaderTitle').textContent = 'Profil Aset Transmisi';
   document.getElementById('subHeaderDesc').textContent = 'Analisis kondisi aset berdasarkan lokasi, jenis aset, merk, umur, dan Health Index.';
-  
+
   // Controls visibility
   document.getElementById('filterStripLevel1').style.display = 'flex';
   document.getElementById('level2HeaderBlock').style.display = 'none';
@@ -2416,10 +2614,10 @@ function renderLevel1() {
   if (pillUI) pillUI.textContent = '6';
   const pillTotal = document.getElementById('pillTotalAset');
   if (pillTotal) pillTotal.textContent = nationalStats.totalAssetsLabel;
-  document.getElementById('mapSizeToggle').style.display = 'none';
 
-  // Map viewport height: pas 480px agar tab analitik langsung terlihat jelas di bawahnya
-  document.getElementById('mainMapViewport').style.height = '480px';
+  // Map viewport height: full viewport in clean mode, 440px (or expanded) in analytics mode
+  document.getElementById('mainMapViewport').style.height = appState.cleanView ? '' : (mapSizeExpanded ? MAP_SIZE_EXPANDED : '440px');
+  syncCleanInitialViewUI();
 
   if (!mainMap) return;
 
@@ -2509,37 +2707,47 @@ function setNationalContextCard(data) {
   ].filter(Boolean);
 
   const isOrg = data.isOrg;
+  card.classList.toggle('is-collapsed', contextCardCollapsed);
 
   card.innerHTML = `
-    <div class="context-card-header">
-      <div class="context-card-icon">
-        <i data-lucide="building-2"></i>
-      </div>
-      <div style="min-width:0;">
-        <div class="context-card-title">${data.title}</div>
-        <div style="font-size: 11px; color: var(--text-muted);">
-          ${data.subtitleExtra || (isOrg ? 'Struktur Organisasi' : 'Ringkasan Kondisi Wilayah')}
-        </div>
-      </div>
+    <div class="context-card-collapsed-pill" onclick="toggleContextCard(false)" title="Tampilkan ringkasan ${data.title}">
+      <i data-lucide="panel-right-open" style="width:15px;height:15px;color:#1d63ed;"></i>
+      <span>${data.title}</span>
     </div>
-    <div class="context-metrics-list">
-      ${metrics.map(m => `
-        <div class="context-metric-row">
-          <span class="context-metric-label">${m.label}</span>
-          <span class="context-metric-val ${m.label.includes('HI 4–5') ? 'warning' : ''}">${m.value}</span>
+    <div class="context-card-full-body">
+      <div class="context-card-header">
+        <div class="context-card-icon">
+          <i data-lucide="building-2"></i>
         </div>
-      `).join('')}
-    </div>
-    <button class="btn-action-primary" id="btnLihatDetailContext">
-      <span>${data.buttonLabel || 'Lihat Detail'}</span>
-      <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
-    </button>
-    ${data.backLabel ? `
-      <button type="button" class="btn-action-secondary" id="btnContextBack" style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:600;color:#1e293b;cursor:pointer;transition:all 0.15s ease;">
-        <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
-        <span>${data.backLabel}</span>
+        <div style="min-width:0; flex: 1;">
+          <div class="context-card-title">${data.title}</div>
+          <div style="font-size: 11px; color: var(--text-muted);">
+            ${data.subtitleExtra || (isOrg ? 'Struktur Organisasi' : 'Ringkasan Kondisi Wilayah')}
+          </div>
+        </div>
+        <button type="button" class="context-card-hide-btn" onclick="toggleContextCard(true)" title="Sembunyikan kartu info" aria-label="Sembunyikan kartu info">
+          <i data-lucide="minimize-2"></i>
+        </button>
+      </div>
+      <div class="context-metrics-list">
+        ${metrics.map(m => `
+          <div class="context-metric-row">
+            <span class="context-metric-label">${m.label}</span>
+            <span class="context-metric-val ${m.label.includes('HI 4–5') ? 'warning' : ''}">${m.value}</span>
+          </div>
+        `).join('')}
+      </div>
+      <button class="btn-action-primary" id="btnLihatDetailContext">
+        <span>${data.buttonLabel || 'Lihat Detail'}</span>
+        <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
       </button>
-    ` : ''}
+      ${data.backLabel ? `
+        <button type="button" class="btn-action-secondary" id="btnContextBack" style="width:100%;margin-top:8px;display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 12px;background:#f8fafc;border:1px solid #cbd5e1;border-radius:6px;font-size:12px;font-weight:600;color:#1e293b;cursor:pointer;transition:all 0.15s ease;">
+          <i data-lucide="arrow-left" style="width:14px;height:14px;"></i>
+          <span>${data.backLabel}</span>
+        </button>
+      ` : ''}
+    </div>
   `;
   document.getElementById('btnLihatDetailContext').onclick = data.onClickBtn;
   if (data.backLabel && data.onBack) {
@@ -2577,6 +2785,8 @@ function toggleMapSize() {
 // LEVEL 2: SETELAH KLIK WILAYAH / SISTEM (JAWA)
 // -------------------------------------------------------------
 function renderLevel2() {
+  appState.cleanView = false;
+  syncCleanInitialViewUI();
   document.getElementById('subHeaderTitle').textContent = `Profil Aset — ${appState.region}`;
   document.getElementById('subHeaderDesc').textContent = 'Peta melakukan zoom ke wilayah terpilih dan menampilkan ringkasan aset di wilayah tersebut.';
   document.getElementById('regionalTitle').textContent = `Profil Aset — ${appState.region}`;
@@ -3482,14 +3692,14 @@ function renderL3HITable() {
     <tr${b.isGroup ? ' class="row-group"' : ''}>
       <td>
         ${b.isGroup
-          ? `<strong class="text-brand-600">${b.name}</strong> <span class="pill-count">${b.memberCount} merk</span>`
-          : `<strong class="text-brand-600">${b.name}</strong>`}
+      ? `<strong class="text-brand-600">${b.name}</strong> <span class="pill-count">${b.memberCount} merk</span>`
+      : `<strong class="text-brand-600">${b.name}</strong>`}
       </td>
       ${b.hi.map((pct, i) => `<td>${fmtInt(b.hiCounts[i])} unit (${Math.round(pct)}%)</td>`).join('')}
       <td><strong class="font-mono">${fmtNum(b.avgHI, 2)}</strong></td>
       <td>${b.isGroup
-        ? `<button class="table-btn-link" onclick="openOtherBrandsModal()">Lihat ${b.memberCount} merk &rarr;</button>`
-        : `<button class="table-btn-link" onclick="navigateTo(4, { brand: '${b.name}' })">Detail ${b.name} &rarr;</button>`}</td>
+      ? `<button class="table-btn-link" onclick="openOtherBrandsModal()">Lihat ${b.memberCount} merk &rarr;</button>`
+      : `<button class="table-btn-link" onclick="navigateTo(4, { brand: '${b.name}' })">Detail ${b.name} &rarr;</button>`}</td>
     </tr>
   `).join('');
 }
@@ -3708,7 +3918,7 @@ function renderDonutChartHI() {
         legend: { display: false },
         tooltip: {
           callbacks: {
-            label: function(item) {
+            label: function (item) {
               const count = item.raw;
               const pct = stats.count ? Math.round((count / stats.count) * 100) : 0;
               return ` ${item.label}: ${count} unit (${pct}%)`;
@@ -4835,6 +5045,7 @@ function applyOrgFilterToMap() {
 
   document.querySelectorAll('.gi-filter-marker').forEach(el => el.remove());
   updateBreadcrumbs();
+  if (typeof updateMoreFiltersDot === 'function') updateMoreFiltersDot();
 
   // KASUS 1: Semua Unit Induk (Kembali ke Tampilan Nasional Level 1)
   if (uiCode === 'Semua') {

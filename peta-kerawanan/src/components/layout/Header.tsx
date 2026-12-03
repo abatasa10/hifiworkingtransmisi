@@ -5,7 +5,8 @@ import {
   ChevronRight,
   RefreshCw,
   Mail,
-  ShieldCheck
+  ShieldCheck,
+  Sparkles
 } from 'lucide-react';
 
 export type ActiveView =
@@ -24,12 +25,14 @@ interface HeaderProps {
   currentView: ActiveView;
   onNavigate: (view: ActiveView) => void;
   onOpenSystemRiskSummary?: () => void;
+  onOpenIntroducing?: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
   currentView,
   onNavigate,
-  onOpenSystemRiskSummary
+  onOpenSystemRiskSummary,
+  onOpenIntroducing
 }) => {
   const [timeStr, setTimeStr] = useState('');
 
@@ -167,6 +170,18 @@ export const Header: React.FC<HeaderProps> = ({
             LIVE TELEMETRI AKTIF
           </div>
         </div>
+
+        {/* Introducing New Features Button */}
+        {onOpenIntroducing && (
+          <button
+            onClick={onOpenIntroducing}
+            className="flex items-center gap-1.5 px-3 py-1.5 bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 rounded-lg font-bold text-xs shadow-2xs transition-all cursor-pointer"
+            title="Lihat Panduan Fitur Baru MANTAPS"
+          >
+            <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
+            <span className="hidden md:inline">Fitur Baru</span>
+          </button>
+        )}
 
         {/* Power Inspect Matriks Kerawanan Button */}
         <button

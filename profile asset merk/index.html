@@ -1,28 +1,31 @@
 <!DOCTYPE html>
 <html lang="id">
+
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Profil Aset Transmisi – MANTAPS PLN</title>
-  <meta name="description" content="Dashboard Profil Aset Transmisi PLN MANTAPS dengan Seamless Progressive Drill-Down dari Peta Nasional, Wilayah, Jenis Aset, Merk, hingga Detail Unit Aset.">
+  <meta name="description"
+    content="Dashboard Profil Aset Transmisi PLN MANTAPS dengan Seamless Progressive Drill-Down dari Peta Nasional, Wilayah, Jenis Aset, Merk, hingga Detail Unit Aset.">
   <link rel="icon" type="image/svg+xml" href="assets/pln-logo.svg">
 
   <!-- Leaflet CSS -->
   <link rel="stylesheet" href="css/leaflet.css">
-  
+
   <!-- Custom Modern Design System -->
   <link rel="stylesheet" href="css/style.css">
-  
+
   <!-- Leaflet JS -->
   <script src="js/leaflet.js"></script>
-  
+
   <!-- Chart.js -->
   <script src="js/chart.js"></script>
 
   <!-- Lucide Icons -->
   <script src="js/lucide.min.js"></script>
 </head>
-<body>
+
+<body class="is-clean-initial-view">
 
   <!-- ======================================================================
        1. TOP APP NAVBAR (MANTAPS Corporate Header)
@@ -45,7 +48,7 @@
       <a href="#" class="nav-item">
         <span>Peta Risiko</span>
       </a>
-      <a href="#" class="nav-item active">
+      <a href="#" class="nav-item active" onclick="returnToCleanInitialView(); return false;">
         <span>Profil Aset</span>
         <i data-lucide="chevron-down" style="width:14px;height:14px;"></i>
       </a>
@@ -53,6 +56,10 @@
 
     <!-- Header Right User Info -->
     <div class="header-right">
+      <button type="button" class="btn-intro-features" onclick="openIntroducingModal()" title="Lihat Panduan Fitur Baru MANTAPS">
+        <i data-lucide="sparkles" style="width:14px;height:14px;"></i>
+        <span>Fitur Baru</span>
+      </button>
       <div style="text-align: right; display: flex; flex-direction: column;">
         <span style="font-size: 12.5px; font-weight: 700; color: var(--text-main);">PT PLN (Persero)</span>
         <span style="font-size: 11px; color: var(--text-muted);">Divisi Pengelolaan Aset Transmisi</span>
@@ -88,169 +95,143 @@
   <!-- ======================================================================
        3. GLOBAL FILTER STRIP (Primary for Level 1)
        ====================================================================== -->
-  <section class="filter-strip" id="filterStripLevel1">
-    <!-- ROW 1: FOKUS ANALITIK UTAMA (ASET, MERK & HEALTH INDEX / AHI) -->
-    <div class="filter-strip-row filter-tier-primary">
-      <div class="filter-tier-badge asset-badge">
-        <i data-lucide="shield-check"></i>
-        <span>Fokus Analitik:</span>
-      </div>
-
-      <div class="filter-group">
-        <!-- Jenis Aset -->
-        <div class="filter-select-wrapper">
-          <span class="filter-label">Jenis Aset</span>
-          <select class="filter-select filter-select-prominent" id="filterJenisAset" onchange="onJenisAsetChanged()">
-            <optgroup label="⚡ Peralatan Primer Gardu Induk (Primary Equipment)">
-              <option value="Power Transformer" selected>⚡ Power Transformer (Trafo Tenaga)</option>
-              <option value="PMT">🔌 PMT (Pemutus Tenaga / Circuit Breaker)</option>
-              <option value="PMS">🔄 PMS (Pemisah / Disconnector Switch)</option>
-              <option value="CT">⚡ CT (Current Transformer / Trafo Arus)</option>
-              <option value="PT">⚡ PT / CVT (Capacitor Voltage Transformer)</option>
-              <option value="Lightning Arrester">🛡️ Lightning Arrester (Surge Arrester / LA)</option>
-              <option value="GIS">🏢 GIS (Gas Insulated Switchgear)</option>
-              <option value="Kompensator">⚙️ Shunt Reactor & Kapasitor Bank</option>
-              <option value="NGR">⚡ NGR (Neutral Grounding Resistance)</option>
-            </optgroup>
-            <optgroup label="🛡️ Peralatan Sekunder & Proteksi (Secondary & Aux)">
-              <option value="Rele Proteksi">🎯 Rele Proteksi & IED (Protection Relay)</option>
-              <option value="Baterai">🔋 Baterai & Rectifier (Sistem DC 110V/220V)</option>
-              <option value="RTU SCADA">💻 RTU & Gateway SCADATEL</option>
-              <option value="Wave Trap">📻 Wave Trap & PLC (Line Trap Komunikasi)</option>
-            </optgroup>
-            <optgroup label="🗼 Transmisi Saluran Udara & Kabel (Lines & Cables)">
-              <option value="Kabel SKTT">〰️ Saluran Kabel SKTT & Kabel Laut</option>
-              <option value="SUTT SUTET">🗼 Menara SUTT / SUTET & Konduktor</option>
-            </optgroup>
-          </select>
-        </div>
-
-        <!-- Merk Pabrikan -->
-        <div class="filter-select-wrapper">
-          <span class="filter-label">Merk Pabrikan</span>
-          <select class="filter-select filter-select-prominent" id="filterMerk" onchange="onAssetFiltersChanged()">
-            <option value="Semua">Semua Merk (24 Pabrikan)</option>
-            <optgroup label="5 Merk Terbesar (82% Populasi)">
-              <option value="ABB">ABB</option>
-              <option value="Siemens">Siemens</option>
-              <option value="Toshiba">Toshiba</option>
-              <option value="GE / Alstom">GE / Alstom</option>
-              <option value="Hitachi">Hitachi</option>
-            </optgroup>
-            <optgroup label="Pabrikan Lainnya (19 Merk)">
-              <option value="Hyundai">Hyundai</option>
-              <option value="Hyosung">Hyosung</option>
-              <option value="Mitsubishi">Mitsubishi</option>
-              <option value="XD Electric">XD Electric</option>
-              <option value="Meidensha">Meidensha</option>
-              <option value="Pauwels">Pauwels</option>
-              <option value="Fuji Electric">Fuji Electric</option>
-              <option value="BHEL">BHEL</option>
-              <option value="TBEA">TBEA</option>
-              <option value="Lainnya">Lainnya (19 Merk)</option>
-            </optgroup>
-          </select>
-        </div>
-
-        <!-- Health Index / AHI -->
-        <div class="filter-select-wrapper">
-          <span class="filter-label">Health Index (AHI)</span>
-          <select class="filter-select filter-select-prominent" id="filterHI" onchange="onAssetFiltersChanged()">
-            <option value="Semua">Semua Kategori AHI (1–5)</option>
-            <option value="HI 1">🟢 HI 1 — Sangat Baik (Normal)</option>
-            <option value="HI 2">🔵 HI 2 — Baik (Normal)</option>
-            <option value="HI 3">🟡 HI 3 — Cukup (Waspada Ringan)</option>
-            <option value="HI 4">🟠 HI 4 — Perlu Perhatian (Waspada)</option>
-            <option value="HI 5">🔴 HI 5 — Buruk (Kritis)</option>
-            <option value="HI 4-5">⚠️ Prioritas: HI 4 & HI 5 (Waspada/Kritis)</option>
-          </select>
-        </div>
-
-        <!-- Level Tegangan -->
-        <div class="filter-select-wrapper">
-          <span class="filter-label">Level Tegangan</span>
-          <select class="filter-select" id="filterTegangan" onchange="onAssetFiltersChanged()">
-            <option value="Semua">Semua Tegangan</option>
-            <option value="500 kV">500 kV (Extra High Voltage)</option>
-            <option value="150 kV" selected>150 kV (High Voltage)</option>
-            <option value="70 kV">70 kV</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Quick Active Metrics Pill on the Right -->
-      <div class="filter-active-summary" id="filterActiveSummary">
-        <span class="summary-dot"></span>
-        <span id="filterActiveSummaryText">Fokus: Power Transformer • Semua Merk • Semua AHI</span>
-      </div>
-    </div>
-
-    <!-- ROW 2: LINGKUP WILAYAH ORGANISASI & PENCARIAN -->
-    <div class="filter-strip-row filter-tier-secondary">
-      <div class="filter-tier-badge geo-badge">
-        <i data-lucide="map-pin"></i>
-        <span>Lingkup Wilayah:</span>
-      </div>
-
-      <!-- Search Input & Button at the beginning -->
-      <div class="search-input-group">
+  <section class="filter-strip filter-strip-clean" id="filterStripLevel1">
+    <!-- ROW 1: COMPACT PRIMARY BAR -->
+    <div class="filter-strip-row filter-clean-main-row">
+      <!-- Compact Search -->
+      <div class="search-input-group search-compact">
         <div class="search-input-wrapper">
           <i data-lucide="search" class="search-input-icon"></i>
-          <input type="text" id="globalSearchInput" class="search-input" placeholder="Cari Unit Induk, UPT, ULTG, GI, Bay..." autocomplete="off">
+          <input type="text" id="globalSearchInput" class="search-input" placeholder="Cari Unit Induk, UPT, GI, Bay..." autocomplete="off">
           <button type="button" id="globalSearchClear" class="search-clear-btn" onclick="clearGlobalSearch()" title="Hapus pencarian" aria-label="Hapus pencarian" hidden>
             <i data-lucide="x"></i>
           </button>
           <div id="globalSearchResults" class="search-results" hidden></div>
         </div>
-        <button type="button" class="btn-search-submit" id="btnSearchSubmit" onclick="triggerSearchSubmit()" title="Mulai pencarian">
-          <i data-lucide="search"></i>
-          <span>Cari</span>
+        <button type="button" class="btn-search-submit btn-search-compact" id="btnSearchSubmit" onclick="triggerSearchSubmit()" title="Mulai pencarian" aria-label="Cari">
+          <i data-lucide="arrow-right"></i>
         </button>
       </div>
 
-      <div class="filter-divider"></div>
+      <!-- Primary Inline Filters -->
+      <div class="filter-group filter-clean-group">
+        <select class="filter-select filter-select-clean" id="filterJenisAset" onchange="onJenisAsetChanged()" title="Jenis Aset">
+          <optgroup label="⚡ Peralatan Primer Gardu Induk (Primary Equipment)">
+            <option value="Power Transformer" selected>Power Transformer</option>
+            <option value="PMT">PMT (Circuit Breaker)</option>
+            <option value="PMS">PMS (Disconnector)</option>
+            <option value="CT">CT (Current Transformer)</option>
+            <option value="PT">PT / CVT</option>
+            <option value="Lightning Arrester">Lightning Arrester</option>
+            <option value="GIS">GIS</option>
+            <option value="Kompensator">Shunt Reactor & Kapasitor</option>
+            <option value="NGR">NGR</option>
+          </optgroup>
+          <optgroup label="🛡️ Peralatan Sekunder & Proteksi (Secondary & Aux)">
+            <option value="Rele Proteksi">Rele Proteksi & IED</option>
+            <option value="Baterai">Baterai & Rectifier</option>
+            <option value="RTU SCADA">RTU & Gateway SCADATEL</option>
+            <option value="Wave Trap">Wave Trap & PLC</option>
+          </optgroup>
+          <optgroup label="🗼 Transmisi Saluran Udara & Kabel (Lines & Cables)">
+            <option value="Kabel SKTT">Saluran Kabel SKTT & Kabel Laut</option>
+            <option value="SUTT SUTET">Menara SUTT / SUTET & Konduktor</option>
+          </optgroup>
+        </select>
 
-      <!-- Hierarki Lokasi: Unit Induk -> Unit Pelaksana -> ULTG -> GI -> Bay -->
-      <div class="filter-group">
+        <select class="filter-select filter-select-clean" id="filterMerk" onchange="onAssetFiltersChanged()" title="Merk Pabrikan">
+          <option value="Semua">Semua Merk (24)</option>
+          <optgroup label="5 Merk Terbesar (82% Populasi)">
+            <option value="ABB">ABB</option>
+            <option value="Siemens">Siemens</option>
+            <option value="Toshiba">Toshiba</option>
+            <option value="GE / Alstom">GE / Alstom</option>
+            <option value="Hitachi">Hitachi</option>
+          </optgroup>
+          <optgroup label="Pabrikan Lainnya (19 Merk)">
+            <option value="Hyundai">Hyundai</option>
+            <option value="Hyosung">Hyosung</option>
+            <option value="Mitsubishi">Mitsubishi</option>
+            <option value="XD Electric">XD Electric</option>
+            <option value="Meidensha">Meidensha</option>
+            <option value="Pauwels">Pauwels</option>
+            <option value="Fuji Electric">Fuji Electric</option>
+            <option value="BHEL">BHEL</option>
+            <option value="TBEA">TBEA</option>
+            <option value="Lainnya">Lainnya (19 Merk)</option>
+          </optgroup>
+        </select>
+
+        <select class="filter-select filter-select-clean" id="filterHI" onchange="onAssetFiltersChanged()" title="Health Index (AHI)">
+          <option value="Semua">Semua AHI (1–5)</option>
+          <option value="HI 1">HI 1 — Sangat Baik</option>
+          <option value="HI 2">HI 2 — Baik</option>
+          <option value="HI 3">HI 3 — Cukup</option>
+          <option value="HI 4">HI 4 — Perlu Perhatian</option>
+          <option value="HI 5">HI 5 — Buruk</option>
+          <option value="HI 4-5">Prioritas: HI 4 & 5</option>
+        </select>
+
+        <select class="filter-select filter-select-clean" id="filterUnitInduk" title="Unit Induk">
+          <option value="Semua">Semua Unit Induk</option>
+        </select>
+      </div>
+
+      <!-- Right Actions: More Filters Toggle & Reset -->
+      <div class="filter-clean-actions">
+        <button type="button" class="btn-more-filters" id="btnToggleMoreFilters" onclick="toggleMoreFilters()" aria-expanded="false">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Filter Lainnya</span>
+          <span class="more-filters-dot" id="moreFiltersDot" hidden></span>
+        </button>
+
+        <button type="button" class="btn-reset-filter btn-reset-compact" id="btnResetFilter" title="Kembalikan semua filter ke awal">
+          <i data-lucide="rotate-ccw"></i>
+          <span>Reset</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- ROW 2: COLLAPSIBLE SECONDARY FILTERS (Tegangan & Hierarki Unit Detail) -->
+    <div class="filter-more-drawer" id="moreFiltersDrawer" hidden>
+      <div class="filter-group filter-drawer-group">
         <div class="filter-select-wrapper">
-          <span class="filter-label">Unit Induk</span>
-          <select class="filter-select" id="filterUnitInduk">
-            <option value="Semua">Semua Unit Induk</option>
+          <span class="filter-label">Level Tegangan</span>
+          <select class="filter-select" id="filterTegangan" onchange="onAssetFiltersChanged()">
+            <option value="Semua">Semua Tegangan</option>
+            <option value="500 kV">500 kV (EHV)</option>
+            <option value="150 kV" selected>150 kV (HV)</option>
+            <option value="70 kV">70 kV</option>
           </select>
         </div>
 
         <div class="filter-select-wrapper">
-          <span class="filter-label">Unit Pelaksana <span class="filter-hint" id="hintUPT">(pilih Unit Induk dulu)</span></span>
+          <span class="filter-label">Unit Pelaksana <span class="filter-hint" id="hintUPT">(pilih Unit Induk)</span></span>
           <select class="filter-select is-disabled" id="filterUPT" disabled>
             <option value="Semua">Semua</option>
           </select>
         </div>
 
         <div class="filter-select-wrapper">
-          <span class="filter-label">ULTG <span class="filter-hint" id="hintULTG">(pilih Unit Pelaksana dulu)</span></span>
+          <span class="filter-label">ULTG <span class="filter-hint" id="hintULTG">(pilih UPT)</span></span>
           <select class="filter-select is-disabled" id="filterULTG" disabled>
             <option value="Semua">Semua</option>
           </select>
         </div>
 
         <div class="filter-select-wrapper">
-          <span class="filter-label">GI <span class="filter-hint" id="hintGI">(pilih ULTG dulu)</span></span>
+          <span class="filter-label">GI <span class="filter-hint" id="hintGI">(pilih ULTG)</span></span>
           <select class="filter-select is-disabled" id="filterGI" disabled>
             <option value="Semua">Semua</option>
           </select>
         </div>
 
         <div class="filter-select-wrapper">
-          <span class="filter-label">Bay <span class="filter-hint" id="hintBay">(pilih GI dulu)</span></span>
+          <span class="filter-label">Bay <span class="filter-hint" id="hintBay">(pilih GI)</span></span>
           <select class="filter-select is-disabled" id="filterBay" disabled>
             <option value="Semua">Semua</option>
           </select>
         </div>
-
-        <button type="button" class="btn-reset-filter" id="btnResetFilter" title="Kembalikan semua filter ke awal">
-          <i data-lucide="rotate-ccw"></i>
-          <span>Reset Filter</span>
-        </button>
       </div>
     </div>
   </section>
@@ -260,39 +241,38 @@
        ====================================================================== -->
   <main class="dashboard-main">
 
-    <!-- Description Bar -->
-    <div style="margin-bottom: 12px;">
-      <p id="subHeaderDesc" style="font-size: 13.5px; color: var(--text-muted);">
-        Analisis kondisi aset berdasarkan lokasi, jenis aset, merk, umur, dan Health Index.
-      </p>
+    <!-- Description Bar (hidden in simplified layout) -->
+    <div style="display: none;">
+      <p id="subHeaderDesc"></p>
     </div>
 
     <!-- ====================================================================
-         DASHBOARD ANALYTICS DIRECTION & QUICK NAV BAR (4 Core Pillars + Map)
+         DASHBOARD ANALYTICS DIRECTION & QUICK NAV BAR (Minimalist Slim Bar)
          ==================================================================== -->
-    <div class="dashboard-analytics-nav" id="dashboardAnalyticsNav">
-      <div class="analytics-nav-title">
-        <i data-lucide="compass" style="width:16px;height:16px;color:var(--brand-primary);"></i>
-        <span>Navigasi Profil Aset:</span>
-      </div>
+    <div class="dashboard-analytics-nav dashboard-analytics-nav-clean" id="dashboardAnalyticsNav">
       <div class="analytics-nav-pills">
-        <button type="button" class="analytics-pill-btn active" data-nav-target="peta-transmisi" onclick="scrollToDashboardSection('mainMapViewport')">
+        <button type="button" class="analytics-pill-btn active" data-nav-target="peta-transmisi"
+          onclick="scrollToDashboardSection('mainMapViewport')">
           <i data-lucide="map" style="width:15px;height:15px;"></i>
           <span>Peta Transmisi</span>
         </button>
-        <button type="button" class="analytics-pill-btn" data-nav-target="sebaran-aset" onclick="activateAndScrollToTab('sebaran-aset')">
+        <button type="button" class="analytics-pill-btn" data-nav-target="sebaran-aset"
+          onclick="activateAndScrollToTab('sebaran-aset')">
           <i data-lucide="layers" style="width:15px;height:15px;"></i>
           <span>Sebaran Aset</span>
         </button>
-        <button type="button" class="analytics-pill-btn" data-nav-target="profil-merk" onclick="activateAndScrollToTab('profil-merk')">
+        <button type="button" class="analytics-pill-btn" data-nav-target="profil-merk"
+          onclick="activateAndScrollToTab('profil-merk')">
           <i data-lucide="award" style="width:15px;height:15px;"></i>
           <span>Profil Merk</span>
         </button>
-        <button type="button" class="analytics-pill-btn" data-nav-target="profil-jenis" onclick="activateAndScrollToTab('profil-jenis')">
+        <button type="button" class="analytics-pill-btn" data-nav-target="profil-jenis"
+          onclick="activateAndScrollToTab('profil-jenis')">
           <i data-lucide="package" style="width:15px;height:15px;"></i>
           <span>Profil Jenis Aset</span>
         </button>
-        <button type="button" class="analytics-pill-btn" data-nav-target="umur-aset" onclick="activateAndScrollToTab('umur-aset')">
+        <button type="button" class="analytics-pill-btn" data-nav-target="umur-aset"
+          onclick="activateAndScrollToTab('umur-aset')">
           <i data-lucide="calendar" style="width:15px;height:15px;"></i>
           <span>Umur Aset</span>
         </button>
@@ -313,13 +293,15 @@
             </div>
             <div>
               <h1 class="view-main-title" id="regionalTitle">Profil Aset — Jawa</h1>
-              <p class="view-sub-title">Peta melakukan zoom ke wilayah terpilih dan menampilkan ringkasan aset di wilayah tersebut.</p>
+              <p class="view-sub-title">Peta melakukan zoom ke wilayah terpilih dan menampilkan ringkasan aset di
+                wilayah tersebut.</p>
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
             <!-- Quick asset type indicator on Level 2 -->
             <div style="display: flex; align-items: center; gap: 8px;">
-              <span class="badge" id="l2ActiveAssetBadge" style="background:#e0f2fe;color:#0056b3;border:1px solid #bfdbfe;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;">
+              <span class="badge" id="l2ActiveAssetBadge"
+                style="background:#e0f2fe;color:#0056b3;border:1px solid #bfdbfe;padding:6px 12px;border-radius:6px;font-size:12px;font-weight:600;display:inline-flex;align-items:center;gap:6px;">
                 <i data-lucide="cpu" style="width:14px;height:14px;"></i>
                 <span id="l2ActiveAssetText">Jenis Aset: Power Transformer</span>
               </span>
@@ -400,14 +382,16 @@
         <div id="mainLeafletMap"></div>
 
         <!-- Kontrol ukuran peta (hanya di level 2) -->
-        <button type="button" class="map-size-toggle" id="mapSizeToggle" onclick="toggleMapSize()" style="display: none;">
+        <button type="button" class="map-size-toggle" id="mapSizeToggle" onclick="toggleMapSize()"
+          style="display: none;">
           <i data-lucide="maximize-2" id="mapSizeToggleIcon"></i>
           <span id="mapSizeToggleLabel">Perbesar Peta</span>
         </button>
 
         <!-- Floating Navigation & Back Button on Map (Active on drill-down) -->
         <div class="map-floating-nav" id="mapFloatingNav" style="display: none;">
-          <button type="button" class="btn-map-back" id="btnMapBack" onclick="handleMapBackNavigation()" title="Kembali ke level sebelumnya">
+          <button type="button" class="btn-map-back" id="btnMapBack" onclick="handleMapBackNavigation()"
+            title="Kembali ke level sebelumnya">
             <i data-lucide="arrow-left"></i>
             <span id="mapBackLabel">Kembali ke Nasional</span>
           </button>
@@ -416,40 +400,62 @@
         </div>
 
         <!-- Top-Left Statistics Pill (Visible on Level 1) -->
-        <div class="map-overlay-stat-pill" id="nationalStatPill">
-          <div class="overlay-pill-header">
-            <div class="overlay-pill-icon">
-              <i data-lucide="bar-chart-2"></i>
+        <div class="map-overlay-stat-pill is-compact" id="nationalStatPill">
+          <!-- Compact Pill View (Clean Initial View, matches existing MANTAPS) -->
+          <div class="overlay-pill-compact" id="nationalStatPillCompact" onclick="handleStatPillCompactClick()"
+            title="Lihat statistik nasional sistem transmisi">
+            <div class="overlay-pill-compact-icon">
+              <i data-lucide="activity"></i>
             </div>
-            <div>
+            <div class="overlay-pill-compact-text">
               <div class="overlay-pill-title">Statistik Nasional Sistem Transmisi</div>
-              <div class="overlay-pill-subtitle">Pantau kondisi Sistem Transmisi Nasional</div>
+              <div class="overlay-pill-subtitle">Pantau kondisi Sistem Transmisi Nasional secara real time.</div>
             </div>
+            <button type="button" class="overlay-pill-expand-btn" aria-label="Buka Statistik & Analitik">
+              <i data-lucide="arrow-up-right"></i>
+            </button>
           </div>
-          <div class="overlay-stat-grid">
-            <div class="overlay-stat-item">
-              <span class="overlay-stat-label">Unit Induk</span>
-              <span class="overlay-stat-val" id="pillUnitInduk">6</span>
+
+          <!-- Expanded Stat Card (Interactive Analytics Mode) -->
+          <div class="overlay-pill-expanded" id="nationalStatPillExpanded" style="display: none;">
+            <div class="overlay-pill-header">
+              <div class="overlay-pill-icon">
+                <i data-lucide="bar-chart-2"></i>
+              </div>
+              <div style="flex: 1; min-width: 0;">
+                <div class="overlay-pill-title">Statistik Nasional Sistem Transmisi</div>
+                <div class="overlay-pill-subtitle">Pantau kondisi Sistem Transmisi Nasional</div>
+              </div>
+              <button type="button" class="overlay-pill-collapse-btn" onclick="collapseStatPillCard()"
+                title="Ringkas kartu statistik" aria-label="Ringkas kartu statistik">
+                <i data-lucide="minimize-2"></i>
+              </button>
             </div>
-            <div class="overlay-stat-item">
-              <span class="overlay-stat-label">UPT</span>
-              <span class="overlay-stat-val">38</span>
-            </div>
-            <div class="overlay-stat-item">
-              <span class="overlay-stat-label">ULTG</span>
-              <span class="overlay-stat-val">84</span>
-            </div>
-            <div class="overlay-stat-item">
-              <span class="overlay-stat-label">GI</span>
-              <span class="overlay-stat-val">290</span>
-            </div>
-            <div class="overlay-stat-item" style="grid-column: span 2;">
-              <span class="overlay-stat-label">Total Aset</span>
-              <span class="overlay-stat-val" id="pillTotalAset">—</span>
-            </div>
-            <div class="overlay-stat-item" style="grid-column: span 2;">
-              <span class="overlay-stat-label">Kapasitas (MVA)</span>
-              <span class="overlay-stat-val">31.137</span>
+            <div class="overlay-stat-grid">
+              <div class="overlay-stat-item">
+                <span class="overlay-stat-label">Unit Induk</span>
+                <span class="overlay-stat-val" id="pillUnitInduk">6</span>
+              </div>
+              <div class="overlay-stat-item">
+                <span class="overlay-stat-label">UPT</span>
+                <span class="overlay-stat-val">38</span>
+              </div>
+              <div class="overlay-stat-item">
+                <span class="overlay-stat-label">ULTG</span>
+                <span class="overlay-stat-val">84</span>
+              </div>
+              <div class="overlay-stat-item">
+                <span class="overlay-stat-label">GI</span>
+                <span class="overlay-stat-val">290</span>
+              </div>
+              <div class="overlay-stat-item" style="grid-column: span 2;">
+                <span class="overlay-stat-label">Total Aset</span>
+                <span class="overlay-stat-val" id="pillTotalAset">—</span>
+              </div>
+              <div class="overlay-stat-item" style="grid-column: span 2;">
+                <span class="overlay-stat-label">Kapasitas (MVA)</span>
+                <span class="overlay-stat-val">31.137</span>
+              </div>
             </div>
           </div>
         </div>
@@ -516,19 +522,25 @@
 
         <!-- Tab 1 Content: Sebaran Aset -->
         <div id="l2tab-sebaran-aset" class="level2-tab-panel active">
-          <div class="content-card" style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #ffffff; flex-wrap: wrap;">
+          <div class="content-card"
+            style="display: flex; justify-content: space-between; align-items: center; gap: 16px; background: #ffffff; flex-wrap: wrap;">
             <div style="min-width: 260px; flex: 1;">
-              <h3 id="sebaranAsetTitle" style="font-size: 15px; font-weight: 700; color: var(--text-main);">Sebaran Wilayah: Nasional (Seluruh Unit Induk)</h3>
+              <h3 id="sebaranAsetTitle" style="font-size: 15px; font-weight: 700; color: var(--text-main);">Sebaran
+                Wilayah: Nasional (Seluruh Unit Induk)</h3>
               <p id="sebaranAsetDesc" style="font-size: 12.5px; color: var(--text-muted); margin-top: 2px;">
-                Total 30.784 aset tersebar di seluruh Indonesia (6 Unit Induk Transmisi). Klik salah satu unit pada peta atau tabel untuk melihat rincian wilayah.
+                Total 30.784 aset tersebar di seluruh Indonesia (6 Unit Induk Transmisi). Klik salah satu unit pada peta
+                atau tabel untuk melihat rincian wilayah.
               </p>
             </div>
             <div style="display: flex; gap: 8px;">
-              <button class="btn-action-secondary" style="white-space: nowrap;" onclick="switchLevel2Tab('profil-jenis')">
+              <button class="btn-action-secondary" style="white-space: nowrap;"
+                onclick="switchLevel2Tab('profil-jenis')">
                 <i data-lucide="package" style="width:16px;height:16px;"></i>
                 <span>Detail Jenis Aset</span>
               </button>
-              <button id="sebaranAsetBtn" class="btn-action-primary" style="width: auto; padding: 0 20px; white-space: nowrap;" onclick="navigateTo(3, { assetType: 'Power Transformer' })">
+              <button id="sebaranAsetBtn" class="btn-action-primary"
+                style="width: auto; padding: 0 20px; white-space: nowrap;"
+                onclick="navigateTo(3, { assetType: 'Power Transformer' })">
                 <span id="sebaranAsetBtnLabel">Eksplorasi Power Transformer</span>
                 <i data-lucide="arrow-right" style="width:16px;height:16px;"></i>
               </button>
@@ -584,7 +596,8 @@
                 <i data-lucide="table-2" style="color: var(--brand-primary); width:18px;height:18px;"></i>
                 <span id="tableProvTitle">Ringkasan Per Wilayah / Unit</span>
               </h3>
-              <span class="card-subtitle" id="tableProvSubtitle">Klik baris atau peta untuk memfokuskan wilayah / unit</span>
+              <span class="card-subtitle" id="tableProvSubtitle">Klik baris atau peta untuk memfokuskan wilayah /
+                unit</span>
             </div>
             <div style="overflow-x: auto;">
               <table class="data-table">
@@ -604,7 +617,8 @@
                 <tbody id="l2ProvTableBody"></tbody>
               </table>
               <p style="font-size: 11px; color: var(--text-subtle); margin-top: 8px;" id="tableProvFootnote">
-                ¹ Rata-rata HI dan Unit HI 4–5 pada tabel ini mencakup seluruh aset di wilayah tersebut, sedangkan kolom di samping mencerminkan rincian jenis aset terpilih.
+                ¹ Rata-rata HI dan Unit HI 4–5 pada tabel ini mencakup seluruh aset di wilayah tersebut, sedangkan kolom
+                di samping mencerminkan rincian jenis aset terpilih.
               </p>
             </div>
           </div>
@@ -673,14 +687,21 @@
             <div class="content-card" style="border-top: 4px solid var(--brand-primary);">
               <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 10px;">
                 <div>
-                  <h4 style="font-size: 16px; font-weight: 800; color: var(--text-main);" id="l2PtCardTitle">Power Transformer</h4>
-                  <span style="font-size: 12px; color: var(--text-muted);" id="l2PtSubtitle">Transformator Daya 150/500 kV</span>
+                  <h4 style="font-size: 16px; font-weight: 800; color: var(--text-main);" id="l2PtCardTitle">Power
+                    Transformer</h4>
+                  <span style="font-size: 12px; color: var(--text-muted);" id="l2PtSubtitle">Transformator Daya 150/500
+                    kV</span>
                 </div>
-                <div class="kpi-icon-small" style="background: var(--brand-primary-light); color: var(--brand-primary);"><i data-lucide="zap"></i></div>
+                <div class="kpi-icon-small"
+                  style="background: var(--brand-primary-light); color: var(--brand-primary);"><i data-lucide="zap"></i>
+                </div>
               </div>
               <div style="margin: 12px 0;">
-                <div style="font-size: 24px; font-weight: 800; font-family: var(--font-mono); color: var(--text-main);"><span id="l2PtCount">842</span> <span style="font-size: 13px; font-weight: 500; color: var(--text-muted);">unit</span></div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;" id="l2PtMeta">Rata-rata HI: 2,74 • 12 Merk</div>
+                <div style="font-size: 24px; font-weight: 800; font-family: var(--font-mono); color: var(--text-main);">
+                  <span id="l2PtCount">842</span> <span
+                    style="font-size: 13px; font-weight: 500; color: var(--text-muted);">unit</span></div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;" id="l2PtMeta">Rata-rata HI:
+                  2,74 • 12 Merk</div>
               </div>
               <div class="metric-list" id="l2PtSpecList"></div>
               <button class="btn-action-primary" id="l2PtCardBtn" style="margin-top: 12px;" onclick="navigateTo(3)">
@@ -739,7 +760,8 @@
                     <i data-lucide="calendar" style="color: var(--brand-primary); width:18px;height:18px;"></i>
                     <span id="l2UmurTitle">Sebaran Umur Aset Power Transformer</span>
                   </h3>
-                  <span class="card-subtitle" id="l2UmurSubtitle">Distribusi kelompok umur Power Transformer di wilayah Jawa</span>
+                  <span class="card-subtitle" id="l2UmurSubtitle">Distribusi kelompok umur Power Transformer di wilayah
+                    Jawa</span>
                 </div>
               </div>
               <div class="l2-chart-box">
@@ -895,7 +917,8 @@
             <div class="card-title-bar">
               <div>
                 <h2 class="card-title">
-                  <i data-lucide="bar-chart-horizontal" style="color: var(--brand-primary); width:18px;height:18px;"></i>
+                  <i data-lucide="bar-chart-horizontal"
+                    style="color: var(--brand-primary); width:18px;height:18px;"></i>
                   Jumlah Aset per Merk
                 </h2>
                 <span class="card-subtitle">Klik merk untuk eksplorasi profil mendalam (Drill-Down)</span>
@@ -917,11 +940,16 @@
                 <span class="card-subtitle">Diagram batang horizontal bertumpuk 100% (HI 1 s.d HI 5)</span>
               </div>
               <div style="display: flex; gap: 8px; font-size: 11px;">
-                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-1"></span>HI 1</span>
-                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-2"></span>HI 2</span>
-                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-3"></span>HI 3</span>
-                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-4"></span>HI 4</span>
-                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-5"></span>HI 5</span>
+                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-1"></span>HI
+                  1</span>
+                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-2"></span>HI
+                  2</span>
+                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-3"></span>HI
+                  3</span>
+                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-4"></span>HI
+                  4</span>
+                <span style="display: flex; align-items:center; gap:3px;"><span class="hi-dot hi-dot-5"></span>HI
+                  5</span>
               </div>
             </div>
             <div id="stackedHIContainer" style="display: flex; flex-direction: column; gap: 10px;">
@@ -940,9 +968,12 @@
                 <i data-lucide="activity" style="color: var(--brand-primary); width:18px;height:18px;"></i>
                 Rincian Evaluasi Health Index (Power Transformer)
               </h2>
-              <span class="card-subtitle" id="l3HITableSubtitle">Tabel analisis kondisi per merk di wilayah Jawa Barat</span>
+              <span class="card-subtitle" id="l3HITableSubtitle">Tabel analisis kondisi per merk di wilayah Jawa
+                Barat</span>
             </div>
-            <span id="l3ScopeBadge" style="font-size: 11px; font-weight:700; color: var(--brand-primary); background:var(--brand-primary-light); padding:2px 8px; border-radius:4px;">Jawa Barat</span>
+            <span id="l3ScopeBadge"
+              style="font-size: 11px; font-weight:700; color: var(--brand-primary); background:var(--brand-primary-light); padding:2px 8px; border-radius:4px;">Jawa
+              Barat</span>
           </div>
           <table class="data-table">
             <thead>
@@ -973,7 +1004,8 @@
                 <i data-lucide="calendar" style="color: var(--brand-primary); width:18px;height:18px;"></i>
                 Sebaran Umur Aset per Merk
               </h2>
-              <span class="card-subtitle">Pengelompokan umur 0–5 thn, 6–10 thn, 11–20 thn, 21–30 thn, dan &gt;30 thn</span>
+              <span class="card-subtitle">Pengelompokan umur 0–5 thn, 6–10 thn, 11–20 thn, 21–30 thn, dan &gt;30
+                thn</span>
             </div>
           </div>
           <div style="height: 280px; width: 100%;">
@@ -1155,7 +1187,8 @@
                 <div class="donut-center-sub">ASET</div>
               </div>
             </div>
-            <div id="donutLegendList" style="margin-top: 14px; border-top: 1px dashed var(--border-color); padding-top: 10px;">
+            <div id="donutLegendList"
+              style="margin-top: 14px; border-top: 1px dashed var(--border-color); padding-top: 10px;">
               <!-- Rendered by JS -->
             </div>
           </div>
@@ -1186,7 +1219,9 @@
                 </h2>
                 <span class="card-subtitle" id="l4MiniMapSubtitle">Peta GIS Gardu Induk Trafo ABB (Jawa Barat)</span>
               </div>
-              <span id="l4ScopeBadge" style="font-size: 11px; font-weight:700; color: var(--brand-primary); background:var(--brand-primary-light); padding:2px 8px; border-radius:4px;">Jawa Barat</span>
+              <span id="l4ScopeBadge"
+                style="font-size: 11px; font-weight:700; color: var(--brand-primary); background:var(--brand-primary-light); padding:2px 8px; border-radius:4px;">Jawa
+                Barat</span>
             </div>
             <div style="height: 250px; border-radius: 8px; overflow: hidden; border: 1px solid var(--border-color);">
               <div id="miniMapJabar" style="height: 100%; width: 100%;"></div>
@@ -1202,10 +1237,13 @@
                 <i data-lucide="trending-up" style="color: var(--brand-primary); width:18px;height:18px;"></i>
                 Tren Health Index dari Tahun ke Tahun
               </h2>
-              <span class="card-subtitle" id="l4TrenSubtitle">Perkembangan rata-rata kondisi degradasi aset ABB periode 2021 s.d 2026</span>
+              <span class="card-subtitle" id="l4TrenSubtitle">Perkembangan rata-rata kondisi degradasi aset ABB periode
+                2021 s.d 2026</span>
             </div>
-            <span style="font-size: 12px; color: #ea580c; font-weight: 700; background: #fff7ed; padding: 4px 10px; border-radius: 20px; border: 1px solid #fed7aa;">
-              <i data-lucide="arrow-up-right" style="width:14px;height:14px;display:inline-block;vertical-align:-2px;"></i>
+            <span
+              style="font-size: 12px; color: #ea580c; font-weight: 700; background: #fff7ed; padding: 4px 10px; border-radius: 20px; border: 1px solid #fed7aa;">
+              <i data-lucide="arrow-up-right"
+                style="width:14px;height:14px;display:inline-block;vertical-align:-2px;"></i>
               Tren Meningkat (Degradasi Akumulatif)
             </span>
           </div>
@@ -1315,14 +1353,18 @@
       </div>
 
       <!-- Bottom Banner: Buka Daftar Aset -->
-      <div class="content-card mt-4" style="background: linear-gradient(135deg, #f0f7ff, #ffffff); border-color: #bfdbfe; display: flex; justify-content: space-between; align-items: center;">
+      <div class="content-card mt-4"
+        style="background: linear-gradient(135deg, #f0f7ff, #ffffff); border-color: #bfdbfe; display: flex; justify-content: space-between; align-items: center;">
         <div style="display: flex; align-items: center; gap: 14px;">
-          <div style="width: 44px; height: 44px; border-radius: 10px; background: #0056b3; color: white; display: flex; align-items: center; justify-content: center;">
+          <div
+            style="width: 44px; height: 44px; border-radius: 10px; background: #0056b3; color: white; display: flex; align-items: center; justify-content: center;">
             <i data-lucide="table"></i>
           </div>
           <div>
-            <h3 style="font-size: 15px; font-weight: 800; color: #003d82;" id="l4ListHeading">Ingin melihat rincian setiap unit trafo ABB?</h3>
-            <p style="font-size: 12.5px; color: var(--text-muted);" id="l4ListDesc">Jelajahi daftar 182 aset trafo lengkap dengan lokasi GI, tegangan operasi, status, dan riwayat pemeliharaan.</p>
+            <h3 style="font-size: 15px; font-weight: 800; color: #003d82;" id="l4ListHeading">Ingin melihat rincian
+              setiap unit trafo ABB?</h3>
+            <p style="font-size: 12.5px; color: var(--text-muted);" id="l4ListDesc">Jelajahi daftar 182 aset trafo
+              lengkap dengan lokasi GI, tegangan operasi, status, dan riwayat pemeliharaan.</p>
           </div>
         </div>
         <button class="btn-action-primary" style="width: auto; padding: 0 20px;" onclick="navigateTo(5)">
@@ -1344,7 +1386,8 @@
           </div>
           <div>
             <h1 class="view-main-title" id="l5Title">Daftar Aset — ABB</h1>
-            <p class="view-sub-title" id="l5Subtitle">Daftar aset dari merk terpilih, lengkap dengan lokasi, umur, Health Index, dan status.</p>
+            <p class="view-sub-title" id="l5Subtitle">Daftar aset dari merk terpilih, lengkap dengan lokasi, umur,
+              Health Index, dan status.</p>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -1361,11 +1404,13 @@
           <div style="display: flex; align-items: center; gap: 12px; flex: 1; max-width: 420px;">
             <div class="search-input-wrapper" style="width: 100%;">
               <i data-lucide="search"></i>
-              <input type="text" id="tableSearchInput" class="search-input" placeholder="Cari asset, GI, atau lokasi...">
+              <input type="text" id="tableSearchInput" class="search-input"
+                placeholder="Cari asset, GI, atau lokasi...">
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
-            <span id="assetTableCount" style="font-size: 12.5px; color: var(--text-muted); font-weight: 600;">Menampilkan 12 aset</span>
+            <span id="assetTableCount"
+              style="font-size: 12.5px; color: var(--text-muted); font-weight: 600;">Menampilkan 12 aset</span>
             <button class="btn-action-secondary" onclick="openAssetFilterInfo()">
               <i data-lucide="filter" style="width:14px;height:14px;"></i>
               <span>Filter</span>
@@ -1415,7 +1460,8 @@
           </div>
           <div>
             <h1 class="view-main-title">Detail Asset</h1>
-            <p class="view-sub-title">Informasi detail aset, histori health index, hasil inspeksi, dan rekomendasi tindakan.</p>
+            <p class="view-sub-title">Informasi detail aset, histori health index, hasil inspeksi, dan rekomendasi
+              tindakan.</p>
           </div>
         </div>
         <div style="display: flex; align-items: center; gap: 10px;">
@@ -1615,10 +1661,12 @@
           <div>
             <div style="display:flex; align-items:center; gap:8px;">
               <i data-lucide="shield-alert" style="color:#ea580c; width:20px;height:20px;"></i>
-              <h2 style="font-size: 16px; font-weight: 800; color: #7c2d12;">Dukungan Keputusan (Decision Support Analysis)</h2>
+              <h2 style="font-size: 16px; font-weight: 800; color: #7c2d12;">Dukungan Keputusan (Decision Support
+                Analysis)</h2>
             </div>
             <p class="decision-disclaimer">
-              Informasi tersebut merupakan dukungan analisis berbasis tren degradasi kondisi aset, bukan keputusan otomatis sistem.
+              Informasi tersebut merupakan dukungan analisis berbasis tren degradasi kondisi aset, bukan keputusan
+              otomatis sistem.
             </p>
           </div>
           <span class="decision-badge-alert">
@@ -1629,7 +1677,8 @@
 
         <div class="decision-recommendation-box">
           <strong>Rekomendasi Tindakan:</strong>
-          Lakukan inspeksi lanjutan (analisis gas terlarut DGA berkala 3 bulanan & uji degradasi kertas isolasi Furan) dan evaluasi rencana penggantian dalam 3 tahun (Target RKAP 2027–2028).
+          Lakukan inspeksi lanjutan (analisis gas terlarut DGA berkala 3 bulanan & uji degradasi kertas isolasi Furan)
+          dan evaluasi rencana penggantian dalam 3 tahun (Target RKAP 2027–2028).
         </div>
 
         <div class="decision-actions-grid">
@@ -1637,35 +1686,40 @@
             <i data-lucide="check-circle" class="decision-check-icon"></i>
             <div>
               <strong>1. Monitoring Rutin</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Frekuensi thermovisi ditingkatkan dari 6 bulan ke 1 bulan sekali.</div>
+              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Frekuensi thermovisi ditingkatkan
+                dari 6 bulan ke 1 bulan sekali.</div>
             </div>
           </div>
           <div class="decision-action-item checked">
             <i data-lucide="check-circle" class="decision-check-icon"></i>
             <div>
               <strong>2. Inspeksi Lanjutan</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Uji acoustic partial discharge & Sweep Frequency Response (SFRA).</div>
+              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Uji acoustic partial discharge &
+                Sweep Frequency Response (SFRA).</div>
             </div>
           </div>
           <div class="decision-action-item checked">
             <i data-lucide="check-circle" class="decision-check-icon"></i>
             <div>
               <strong>3. Pemeliharaan Preventif</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Penggantian silica gel & degasifikasi total sebelum beban puncak musim kemarau.</div>
+              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Penggantian silica gel &
+                degasifikasi total sebelum beban puncak musim kemarau.</div>
             </div>
           </div>
           <div class="decision-action-item checked">
             <i data-lucide="check-circle" class="decision-check-icon"></i>
             <div>
               <strong>4. Evaluasi Penggantian</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Masuk dalam daftar longlist peremajaan aset PLN UIT JBT (Umur 28 thn).</div>
+              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Masuk dalam daftar longlist
+                peremajaan aset PLN UIT JBT (Umur 28 thn).</div>
             </div>
           </div>
           <div class="decision-action-item">
             <i data-lucide="clock" style="color: var(--text-subtle); flex-shrink: 0; margin-top:1px;"></i>
             <div>
               <strong>5. Prioritas Perencanaan</strong>
-              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Siapkan rencana kontinjensi trafo mobile (Mobile Substation) cadangan.</div>
+              <div style="color:var(--text-muted); font-size:11px; margin-top:2px;">Siapkan rencana kontinjensi trafo
+                mobile (Mobile Substation) cadangan.</div>
             </div>
           </div>
         </div>
@@ -1682,7 +1736,8 @@
       <div class="modal-header">
         <div>
           <h2 class="modal-title" id="compareModalTitle">Perbandingan Merk — Power Transformer (Jawa Barat)</h2>
-          <span style="font-size: 12.5px; color: var(--text-muted);">Komparasi obyektif metrik teknis ABB, Siemens, dan Toshiba</span>
+          <span style="font-size: 12.5px; color: var(--text-muted);">Komparasi obyektif metrik teknis ABB, Siemens, dan
+            Toshiba</span>
         </div>
         <button class="modal-close-btn" onclick="closeBrandComparisonModal()">
           <i data-lucide="x"></i>
@@ -1706,7 +1761,8 @@
 
       <!-- Radar Chart -->
       <div class="content-card">
-        <h3 style="font-size: 13.5px; font-weight: 700; margin-bottom: 10px;">Radar Evaluasi Kinerja Multi-Indikator</h3>
+        <h3 style="font-size: 13.5px; font-weight: 700; margin-bottom: 10px;">Radar Evaluasi Kinerja Multi-Indikator
+        </h3>
         <div style="height: 280px; width: 100%;">
           <canvas id="canvasCompareRadar"></canvas>
         </div>
@@ -1743,5 +1799,7 @@
 
   <!-- Application Controller Script -->
   <script src="js/app.js?v=20260929b"></script>
+  <script src="js/introducing.js"></script>
 </body>
+
 </html>

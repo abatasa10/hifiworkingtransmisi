@@ -10,6 +10,7 @@ import { SubsystemSLDView } from './components/views/SubsystemSLDView';
 import { IBTListView } from './components/views/IBTListView';
 import { ReportView } from './components/views/ReportView';
 import { SystemRiskModal } from './components/views/SystemRiskModal';
+import { IntroducingModal } from './components/views/IntroducingModal';
 import { UploadSLDView } from './components/views/UploadSLDView';
 import { ServerSLDView } from './components/views/ServerSLDView';
 
@@ -20,6 +21,22 @@ export const App: React.FC = () => {
   const [selectedSubsystemId, setSelectedSubsystemId] = useState<string>('sub-bogor');
   const [selectedRiskId, setSelectedRiskId] = useState<number | undefined>(7); // Default to Risk #7
   const [isRiskModalOpen, setIsRiskModalOpen] = useState(false);
+  const [isIntroOpen, setIsIntroOpen] = useState(() => {
+    try {
+      return localStorage.getItem('mantaps_intro_peta_risiko_v1') !== '1';
+    } catch {
+      return true;
+    }
+  });
+
+  const handleCloseIntro = () => {
+    setIsIntroOpen(false);
+    try {
+      localStorage.setItem('mantaps_intro_peta_risiko_v1', '1');
+    } catch {
+      // ignore storage errors
+    }
+  };
 
   const [jamaliMode, setJamaliMode] = useState<'maps' | 'list-kerawanan'>('maps');
 
@@ -67,6 +84,7 @@ export const App: React.FC = () => {
           currentView={currentView}
           onNavigate={setCurrentView}
           onOpenSystemRiskSummary={() => setIsRiskModalOpen(true)}
+          onOpenIntroducing={() => setIsIntroOpen(true)}
         />
 
         {/* Main View Container */}
@@ -154,6 +172,12 @@ export const App: React.FC = () => {
         isOpen={isRiskModalOpen}
         onClose={() => setIsRiskModalOpen(false)}
         onSelectRisk={handleSelectRiskFromModal}
+      />
+
+      {/* Introducing New Features Modal */}
+      <IntroducingModal
+        isOpen={isIntroOpen}
+        onClose={handleCloseIntro}
       />
     </div>
   );
