@@ -2594,3 +2594,361 @@ body {
   line-height: 1.45;
 }
 
+
+
+/* ==========================================================================
+   KERAWANAN MODULE STYLES (POPUP SUMMARY, GI INFO BANNER, DETAIL DRAWER)
+   ========================================================================== */
+.kw-popup-box {
+  margin-top: 8px;
+  padding: 9px 10px;
+  background: #f8fafc;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.kw-popup-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin-bottom: 6px;
+  color: #0f172a;
+}
+
+.kw-source-pill {
+  padding: 2px 7px;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.kw-source-pill.is-gi {
+  background: #eff6ff;
+  color: #1d4ed8;
+  border: 1px solid #bfdbfe;
+}
+
+.kw-source-pill.is-bay {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+.kw-popup-row {
+  margin-top: 5px;
+  padding-top: 5px;
+  border-top: 1px dashed #e2e8f0;
+}
+
+.kw-popup-row-title {
+  font-weight: 700;
+  color: #334155;
+  margin-bottom: 2px;
+}
+
+.kw-popup-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  color: #475569;
+  line-height: 1.35;
+  margin-top: 2px;
+}
+
+.kw-popup-item em {
+  color: #64748b;
+  font-style: normal;
+  font-weight: 600;
+}
+
+.kw-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.kw-sev-summary {
+  display: flex;
+  gap: 10px;
+  font-weight: 700;
+  font-size: 10.5px;
+  margin-bottom: 4px;
+}
+
+.btn-kw-all {
+  margin-top: 8px;
+  width: 100%;
+  padding: 6px 10px;
+  border-radius: 6px;
+  border: 1px solid #1d4ed8;
+  background: #eff6ff;
+  color: #1d4ed8;
+  font-weight: 700;
+  font-size: 11px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  cursor: pointer;
+  transition: all 150ms ease;
+}
+
+.btn-kw-all:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+/* Info Banner di Level Bay */
+.kw-gi-info-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 12px;
+  margin-bottom: 10px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  border-radius: 8px;
+  font-size: 11.5px;
+  color: #1e3a8a;
+}
+
+.kw-gi-banner-btn {
+  padding: 4px 10px;
+  border-radius: 6px;
+  border: 1px solid #1d4ed8;
+  background: #ffffff;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.kw-gi-banner-btn:hover {
+  background: #1d4ed8;
+  color: #ffffff;
+}
+
+/* Slide-over Drawer Detail Kerawanan */
+.kw-drawer-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  background: rgba(15, 23, 42, 0.55);
+  backdrop-filter: blur(3px);
+  display: none;
+  justify-content: flex-end;
+}
+
+.kw-drawer-backdrop.is-open {
+  display: flex;
+}
+
+.kw-drawer {
+  width: min(520px, 100vw);
+  height: 100vh;
+  background: #ffffff;
+  box-shadow: -12px 0 40px rgba(15, 23, 42, 0.22);
+  display: flex;
+  flex-direction: column;
+  animation: kwSlideIn 200ms ease-out;
+}
+
+@keyframes kwSlideIn {
+  from { transform: translateX(32px); opacity: 0; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.kw-drawer-header {
+  padding: 18px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  background: #f8fafc;
+}
+
+.kw-drawer-eyebrow {
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: 0.06em;
+  color: #1d4ed8;
+  margin-bottom: 4px;
+}
+
+.kw-drawer-title {
+  font-size: 17px;
+  font-weight: 800;
+  color: #0f172a;
+  margin: 0;
+}
+
+.kw-drawer-sub {
+  font-size: 12px;
+  color: #64748b;
+  margin: 4px 0 0;
+}
+
+.kw-drawer-close {
+  width: 32px;
+  height: 32px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 14px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.kw-drawer-close:hover {
+  background: #f1f5f9;
+  color: #0f172a;
+}
+
+.kw-drawer-controls {
+  padding: 12px 20px;
+  border-bottom: 1px solid #e2e8f0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.kw-chip-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.kw-chip {
+  padding: 5px 10px;
+  border-radius: 9999px;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #475569;
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.kw-chip.active {
+  background: #1d4ed8;
+  border-color: #1d4ed8;
+  color: #ffffff;
+}
+
+.kw-drawer-search {
+  height: 34px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  font-size: 12.5px;
+  outline: none;
+}
+
+.kw-drawer-search:focus {
+  border-color: #1d4ed8;
+}
+
+.kw-drawer-list {
+  flex: 1;
+  overflow-y: auto;
+  padding: 14px 20px 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.kw-item-card {
+  padding: 12px 14px;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+  background: #ffffff;
+}
+
+.kw-item-card.is-max {
+  border-color: #fca5a5;
+  background: #fffafa;
+}
+
+.kw-item-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 6px;
+}
+
+.kw-item-badges {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  flex-wrap: wrap;
+}
+
+.kw-badge-max {
+  padding: 2px 6px;
+  border-radius: 4px;
+  background: #dc2626;
+  color: #ffffff;
+  font-size: 9.5px;
+  font-weight: 800;
+}
+
+.kw-badge-scope {
+  padding: 2px 7px;
+  border-radius: 4px;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.kw-badge-scope.is-gi {
+  background: #eff6ff;
+  color: #1d4ed8;
+}
+
+.kw-badge-scope.is-bay {
+  background: #f1f5f9;
+  color: #334155;
+}
+
+.kw-badge-cat {
+  font-size: 10.5px;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.kw-score-pill {
+  padding: 2px 8px;
+  border-radius: 9999px;
+  border: 1px solid;
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.kw-item-title {
+  font-size: 13px;
+  font-weight: 700;
+  color: #0f172a;
+  line-height: 1.4;
+}
+
+.kw-item-foot {
+  margin-top: 6px;
+  font-size: 11px;
+  color: #64748b;
+}
+
+.kw-empty {
+  text-align: center;
+  padding: 36px 16px;
+  color: #64748b;
+  font-size: 13px;
+}

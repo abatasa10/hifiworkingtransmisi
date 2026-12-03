@@ -1315,12 +1315,17 @@ function showSubstationTooltip(sub, event) {
       </button>
     `;
 
+    const kerawananBoxHtml = (state.activeDimension === 'kerawanan' && typeof renderKerawananPopupBox === 'function')
+      ? renderKerawananPopupBox(sub, 'gi')
+      : '';
+
     kvContainer.innerHTML = `
       <div class="hover-kv-row"><span class="k">Unit Induk :</span><span class="v">${sub.unit || state.selectedUnit}</span></div>
       <div class="hover-kv-row"><span class="k">UPT :</span><span class="v">${sub.upt || '-'}</span></div>
       <div class="hover-kv-row"><span class="k">ULTG :</span><span class="v">${sub.ultg || '-'}</span></div>
       <div class="hover-kv-row"><span class="k">Tegangan :</span><span class="v">${teganganVal}</span></div>
       <div class="hover-kv-row"><span class="k">${dimKey}</span><span class="v" title="${descText || dimVal}">${dimVal}</span></div>
+      ${kerawananBoxHtml}
       ${extraDescHtml}
       ${historyBoxHtml}
       ${auditBtnHtml}
@@ -1453,6 +1458,10 @@ function showBayTooltip(bay, event) {
       </button>
     `;
 
+    const kerawananBoxHtml = (state.activeDimension === 'kerawanan' && typeof renderKerawananPopupBox === 'function')
+      ? renderKerawananPopupBox(bay, 'bay')
+      : '';
+
     kvContainer.innerHTML = `
       <div class="hover-kv-row"><span class="k">Unit Induk :</span><span class="v">${bay.unit || state.selectedUnit}</span></div>
       <div class="hover-kv-row"><span class="k">UPT :</span><span class="v">${bay.upt || '-'}</span></div>
@@ -1460,6 +1469,7 @@ function showBayTooltip(bay, event) {
       <div class="hover-kv-row"><span class="k">Gardu Induk :</span><span class="v">${bay.giName || (state.selectedGI ? state.selectedGI.name : '-')}</span></div>
       <div class="hover-kv-row"><span class="k">Tegangan :</span><span class="v">${teganganVal}</span></div>
       <div class="hover-kv-row"><span class="k">${dimKey}</span><span class="v" title="${descText || dimVal}">${dimVal}</span></div>
+      ${kerawananBoxHtml}
       ${extraDescHtml}
       ${historyBoxHtml}
       ${auditBtnHtml}
@@ -1973,6 +1983,10 @@ function showBayFloatingPopup(bay, evt) {
       </button>
     `;
 
+    const kerawananBoxHtml = (state.activeDimension === 'kerawanan' && typeof renderKerawananPopupBox === 'function')
+      ? renderKerawananPopupBox(bay, 'bay')
+      : '';
+
     kvContainer.innerHTML = `
       <div class="hover-kv-row"><span class="k">Unit Induk :</span><span class="v">${bay.unit || state.selectedUnit}</span></div>
       <div class="hover-kv-row"><span class="k">UPT :</span><span class="v">${bay.upt || '-'}</span></div>
@@ -1980,6 +1994,7 @@ function showBayFloatingPopup(bay, evt) {
       <div class="hover-kv-row"><span class="k">Gardu Induk :</span><span class="v">${bay.giName || (state.selectedGI ? state.selectedGI.name : '-')}</span></div>
       <div class="hover-kv-row"><span class="k">Tegangan :</span><span class="v">${teganganVal}</span></div>
       <div class="hover-kv-row"><span class="k">${dimKey}</span><span class="v" title="${descText || dimVal}">${dimVal}</span></div>
+      ${kerawananBoxHtml}
       ${extraDescHtml}
       ${historyBoxHtml}
       ${auditBtnHtml}
@@ -2035,6 +2050,7 @@ function updateDetailViewUI() {
 
   renderTableRows(items);
   updateSummaryCard(items);
+  if (typeof updateBayLevelGIBanner === 'function') updateBayLevelGIBanner();
 }
 
 function updateSummaryCard(items) {
