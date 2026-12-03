@@ -1,25 +1,73 @@
 /**
  * KERAWANAN MODULE FOR PETA RISIKO PLN MANTAPS
  * Memisahkan Kerawanan Tingkat GI vs Kerawanan Tingkat Bay,
- * menghitung MAX gabungan beserta sumbernya, dan menyediakan
- * Drawer Detail Keseluruhan Kerawanan.
+ * menghitung MAX gabungan beserta sumbernya, dan menampilkan
+ * Modal Tabel Multi-Kolom (Line/Segmen, UIT, Kondisi, Dampak, Mitigasi, Usulan/Solusi).
  */
 (function () {
   const GI_VULNERABILITIES = [
-    { title: 'Potensi Banjir Area Switchyard & Parit Kabel', cat: 'Alam / Banjir', mitigation: 'Dalam Penanganan' },
-    { title: 'Degradasi Sistem DC & Baterai 110V Gardu', cat: 'Peralatan GI', mitigation: 'Belum Mitigasi' },
-    { title: 'Kerawanan Longsor Talud Perimeter GI', cat: 'Alam / Longsor', mitigation: 'Belum Mitigasi' },
-    { title: 'Zona Seismik / Patahan Aktif Dekat Pondasi', cat: 'Alam / Gempa', mitigation: 'Monitoring' },
-    { title: 'Keterbatasan Akses Evakuasi & Drainase', cat: 'Site / Lingkungan', mitigation: 'Termitigasi' }
+    {
+      segmenSuffix: 'Switchyard & Sistem DC GI',
+      kondisi: 'Potensi banjir area switchyard & parit kabel saat curah hujan ekstrem melebihi kapasitas drainase perimeter.',
+      dampak: ['1. Risiko gangguan busbar / relay proteksi akibat genangan.', '2. Pemeliharaan peralatan primer terhambat.'],
+      mitigasi: ['1. Pemasangan pompa dewatering otomatis & normalisasi saluran.', '2. Peninggian marshalling kiosk di area rawan.'],
+      usulanPendek: ['1. Peninggian pondasi panel proteksi & drainase (Target 2026).'],
+      usulanPanjang: ['1. Pembangunan sistem polder & tanggul permanen GI (RKAP 2027).']
+    },
+    {
+      segmenSuffix: 'Sistem Suplai DC 110V/220V GI',
+      kondisi: 'Kapasitas baterai bank & rectifier GI mengalami penurunan performa pada beban puncak switching proteksi.',
+      dampak: ['1. Risiko kegagalan trip PMT saat terjadi gangguan sistem.', '2. Hilangnya telemetri SCADA lokal sementara.'],
+      mitigasi: ['1. Pengujian kapasitas & equalizing charge berkala.', '2. Penyiapan unit charger cadangan portabel.'],
+      usulanPendek: ['1. Penggantian sel baterai kritis & rectifier (COD 2026).'],
+      usulanPanjang: ['1. Modernisasi sistem DC redundant dual-bank (2027).']
+    },
+    {
+      segmenSuffix: 'Talud & Pondasi Area GI',
+      kondisi: 'Kerawanan pergerakan tanah / longsor pada talud perimeter sisi utara GI saat musim hujan.',
+      dampak: ['1. Ancaman pergeseran pondasi gantry & portal SUTT.', '2. Potensi gangguan mekanis struktur serandang.'],
+      mitigasi: ['1. Pemasangan inklinometer & inspeksi geoteknik bulanan.', '2. Proteksi terpal & saluran pengarah air permukaan.'],
+      usulanPendek: ['1. Perkuatan sheet pile darurat & bronjong (2026).'],
+      usulanPanjang: ['1. Pembangunan dinding penahan tanah beton bertulang (2028).']
+    }
   ];
 
   const BAY_VULNERABILITIES = [
-    { title: 'Rawan Sambaran Petir & Impedansi Grounding Tinggi', cat: 'Cuaca / Petir', mitigation: 'Belum Mitigasi' },
-    { title: 'Vegetasi / Pohon Mendekati Ruang Bebas (ROW)', cat: 'ROW / Lingkungan', mitigation: 'Dalam Penanganan' },
-    { title: 'Anomali DGA & Kenaikan Suhu Minyak Operasi', cat: 'Peralatan Bay', mitigation: 'Belum Mitigasi' },
-    { title: 'Pembebanan Puncak Mendekati Batas Termal (N-1)', cat: 'Operasi / Beban', mitigation: 'Monitoring' },
-    { title: 'Korosi Struktur Gantry & Isolator Terkontaminasi', cat: 'Lingkungan / Korosi', mitigation: 'Dalam Penanganan' },
-    { title: 'Anomali Waktu Buka PMT / Mekanik Penggerak', cat: 'Peralatan Bay', mitigation: 'Belum Mitigasi' }
+    {
+      kondisi: 'Pembebanan pada penghantar akan overload apabila terjadi N-2 pada koridor utama saat pembangkitan beroperasi maksimum.',
+      dampak: ['1. Terjadi overload pada penghantar terkait.', '2. Penurunan keandalan penyaluran beban puncak subsistem.'],
+      mitigasi: ['1. Sudah terpasang skema OGS / OLS pada koridor terdampak.', '2. Usulan penyesuaian setting defense scheme (OFGS).'],
+      usulanPendek: ['1. Rekonduktoring / uprating konduktor koridor padat (COD 2026).', '2. Percepatan penyelesaian SUTET paralel RUPTL 2025–2034.'],
+      usulanPanjang: ['1. Pembangunan sirkit ke-2 penghantar interkoneksi (COD 2030).']
+    },
+    {
+      kondisi: 'Pembebanan IBT / Trafo tidak memenuhi kriteria N-1 saat salah satu unit pembangkit atau IBT pasangan tidak beroperasi.',
+      dampak: ['1. Pemeliharaan unit menjadi sulit dilakukan.', '2. Pertumbuhan beban subsistem terhambat.', '3. Risiko pemadaman apabila terjadi trip salah satu unit.'],
+      mitigasi: ['1. Sudah terpasang DS OLS dengan target pelepasan beban 102 MW.', '2. Rencana penambahan target DS OLS menjadi 137 MW.'],
+      usulanPendek: ['1. Uprating kapasitas trafo 250 MVA menjadi 500 MVA (RUPTL 2025–2034, COD 2026).'],
+      usulanPanjang: ['1. Penambahan unit IBT baru / GITET penyangga (COD 2029).']
+    },
+    {
+      kondisi: 'Tingkat kerawanan sambaran petir tinggi (IKL > 120) dengan nilai impedansi grounding tower/bay di atas standar.',
+      dampak: ['1. Trip berulang akibat backflashover saat cuaca ekstrem.', '2. Stres isolasi pada arrester dan bushing trafo.'],
+      mitigasi: ['1. Pemasangan Transmission Line Arrester (TLA) pada tower kritis.', '2. Perbaikan nilai tahanan pentanahan tower.'],
+      usulanPendek: ['1. Penambahan TLA fase kritis & counter petir (2026).'],
+      usulanPanjang: ['1. Upgrade sistem kawat tanah ganda & counterpoise menyeluruh (2028).']
+    },
+    {
+      kondisi: 'Anomali DGA (peningkatan gas C2H2/H2) dan kenaikan suhu hotspot bushing pada beban operasi tinggi.',
+      dampak: ['1. Risiko kegagalan isolasi internal peralatan primer.', '2. Pembatasan pembebanan unit untuk menjaga keselamatan aset.'],
+      mitigasi: ['1. Monitoring DGA online & uji minyak tiap 3 bulan.', '2. Thermovisi intensif mingguan pada klem & bushing.'],
+      usulanPendek: ['1. Purifikasi minyak & perbaikan koneksi terminal (2026).'],
+      usulanPanjang: ['1. Evaluasi penggantian unit melalui program RKAP (2028).']
+    },
+    {
+      kondisi: 'Vegetasi / pohon di luar batas ROW berpotensi menyentuh konduktor saat andongan maksimum di siang hari.',
+      dampak: ['1. Gangguan hubung singkat fasa-tanah temporer hingga permanen.', '2. Potensi penurunan kualitas tegangan subsistem.'],
+      mitigasi: ['1. Pemangkasan intensif ROW oleh tim har jaringan.', '2. Sosialisasi & kompensasi tanam tumbuh bersama warga.'],
+      usulanPendek: ['1. Patroli drone LiDAR & pembersihan koridor prioritas (2026).'],
+      usulanPanjang: ['1. Peninggian tower kritis & konduktor suhu tinggi HTLS (2028).']
+    }
   ];
 
   function hashStr(str) {
@@ -51,19 +99,28 @@
     const seed = hashStr(bay.id || bay.name);
     const count = 2 + (seed % 3); // 2-4 items per Bay
     const baseLvl = bay.levelKerawanan || (gi && gi.levelKerawanan) || 3;
+    const uitCode = ((bay.unit || (gi && gi.unit) || 'UITJBB')).replace('UIT', '');
+    const voltage = bay.tegangan || (gi && gi.tegangan) || '150 kV';
+    const giName = (gi && gi.name) || bay.giName || 'Gardu Induk';
     const items = [];
 
     for (let i = 0; i < count; i++) {
-      const tpl = BAY_VULNERABILITIES[(seed + i * 3) % BAY_VULNERABILITIES.length];
+      const tpl = BAY_VULNERABILITIES[(seed + i * 2) % BAY_VULNERABILITIES.length];
       const score = buildScoreFromLevel(baseLvl, seed, i);
       const sev = scoreToSeverity(score);
       items.push({
         id: `${bay.id}-kw-${i}`,
         scope: 'bay',
         scopeLabel: bay.name,
-        title: tpl.title,
-        category: tpl.cat,
-        mitigation: tpl.mitigation,
+        segmen: `${bay.name} (${giName})`,
+        subsistem: giName,
+        voltage,
+        uit: uitCode,
+        kondisi: tpl.kondisi,
+        dampak: tpl.dampak,
+        mitigasi: tpl.mitigasi,
+        usulanPendek: tpl.usulanPendek,
+        usulanPanjang: tpl.usulanPanjang,
         score,
         sev
       });
@@ -84,13 +141,14 @@
   function getKerawananForGI(gi) {
     if (!gi) return null;
     const seed = hashStr(gi.id || gi.name);
-    const giCount = 2 + (seed % 2); // 2-3 site-level GI items
+    const giCount = 2 + (seed % 2);
     const baseLvl = gi.levelKerawanan || 3;
+    const uitCode = (gi.unit || 'UITJBB').replace('UIT', '');
+    const voltage = gi.tegangan || '150 kV';
     const giItems = [];
 
     for (let i = 0; i < giCount; i++) {
-      const tpl = GI_VULNERABILITIES[(seed + i * 2) % GI_VULNERABILITIES.length];
-      // Make some GIs have MAX at GI level, and others have MAX at Bay level
+      const tpl = GI_VULNERABILITIES[(seed + i) % GI_VULNERABILITIES.length];
       const boost = (seed % 2 === 0 && i === 0) ? 0 : -1;
       const score = buildScoreFromLevel(Math.max(1, baseLvl + boost), seed, i);
       const sev = scoreToSeverity(score);
@@ -98,9 +156,15 @@
         id: `${gi.id}-gi-kw-${i}`,
         scope: 'gi',
         scopeLabel: 'Lingkup GI',
-        title: tpl.title,
-        category: tpl.cat,
-        mitigation: tpl.mitigation,
+        segmen: `${gi.name} — ${tpl.segmenSuffix}`,
+        subsistem: `${gi.ultg || 'ULTG'} • ${gi.upt || 'UPT'}`,
+        voltage,
+        uit: uitCode,
+        kondisi: tpl.kondisi,
+        dampak: tpl.dampak,
+        mitigasi: tpl.mitigasi,
+        usulanPendek: tpl.usulanPendek,
+        usulanPanjang: tpl.usulanPanjang,
         score,
         sev
       });
@@ -140,6 +204,11 @@
     };
   }
 
+  function truncateText(text, maxLen = 74) {
+    if (!text) return '';
+    return text.length > maxLen ? text.slice(0, maxLen).trim() + '...' : text;
+  }
+
   function renderKerawananPopupBox(item, level) {
     if (level === 'gi') {
       const data = getKerawananForGI(item);
@@ -154,14 +223,14 @@
           </div>
           <div class="kw-popup-row">
             <div class="kw-popup-row-title">🏢 Tingkat GI (${data.giItems.length} item &bull; MAX: ${data.giMaxScore})</div>
-            ${topGI ? `<div class="kw-popup-item"><span class="kw-dot" style="background:${topGI.sev.color}"></span><span>${topGI.title}</span></div>` : ''}
+            ${topGI ? `<div class="kw-popup-item"><span class="kw-dot" style="background:${topGI.sev.color}"></span><span>${truncateText(topGI.kondisi)}</span></div>` : ''}
           </div>
           <div class="kw-popup-row">
             <div class="kw-popup-row-title">⚡ Tingkat Bay (${data.bayItems.length} item di ${data.bayCount} Bay &bull; MAX: ${data.bayMaxScore})</div>
-            ${topBay ? `<div class="kw-popup-item"><span class="kw-dot" style="background:${topBay.sev.color}"></span><span>${topBay.title} <em>(${topBay.scopeLabel})</em></span></div>` : ''}
+            ${topBay ? `<div class="kw-popup-item"><span class="kw-dot" style="background:${topBay.sev.color}"></span><span><em>${topBay.scopeLabel}:</em> ${truncateText(topBay.kondisi, 62)}</span></div>` : ''}
           </div>
           <button type="button" class="btn-kw-all" onclick="event.stopPropagation(); openKerawananDrawer('${item.id}', 'gi')">
-            <span>Lihat Semua Kerawanan (${data.allItems.length})</span>
+            <span>Lihat Tabel Kerawanan (${data.allItems.length})</span>
             <span>&rarr;</span>
           </button>
         </div>
@@ -184,10 +253,10 @@
             <span style="color:#16a34a;">&#9679; ${data.counts.rendah} Rendah</span>
           </div>
           <div class="kw-popup-row" style="margin-top:4px;">
-            ${topItems.map(it => `<div class="kw-popup-item"><span class="kw-dot" style="background:${it.sev.color}"></span><span>${it.title}</span></div>`).join('')}
+            ${topItems.map(it => `<div class="kw-popup-item"><span class="kw-dot" style="background:${it.sev.color}"></span><span>${truncateText(it.kondisi)}</span></div>`).join('')}
           </div>
           <button type="button" class="btn-kw-all" onclick="event.stopPropagation(); openKerawananDrawer('${item.id}', 'bay')">
-            <span>Lihat Semua Kerawanan Bay (${data.items.length})</span>
+            <span>Lihat Tabel Kerawanan Bay (${data.items.length})</span>
             <span>&rarr;</span>
           </button>
         </div>
@@ -223,7 +292,7 @@
     banner.style.display = 'flex';
     banner.innerHTML = `
       <div class="kw-gi-banner-text">
-        <span>&#8505;&#65039; <strong>${state.selectedGI.name}</strong> juga memiliki <strong>${data.giItems.length} kerawanan tingkat GI</strong> (MAX: ${data.giMaxScore} &mdash; ${topGI.title})</span>
+        <span>&#8505;&#65039; <strong>${state.selectedGI.name}</strong> juga memiliki <strong>${data.giItems.length} kerawanan tingkat GI</strong> (MAX: ${data.giMaxScore} &mdash; ${truncateText(topGI.kondisi, 65)})</span>
       </div>
       <button type="button" class="kw-gi-banner-btn" onclick="openKerawananDrawer('${state.selectedGI.id}', 'gi', 'gi')">
         Lihat Kerawanan GI &rarr;
@@ -231,7 +300,6 @@
     `;
   }
 
-  // Drawer state
   let drawerState = {
     level: 'gi',
     title: '',
@@ -250,7 +318,7 @@
     el.id = 'kerawananDrawerBackdrop';
     el.className = 'kw-drawer-backdrop';
     el.innerHTML = `
-      <div class="kw-drawer" role="dialog" aria-modal="true" aria-label="Daftar Keseluruhan Kerawanan">
+      <div class="kw-modal-wide" role="dialog" aria-modal="true" aria-label="Tabel Keseluruhan Kerawanan">
         <div class="kw-drawer-header">
           <div>
             <div class="kw-drawer-eyebrow" id="kwDrawerEyebrow">DETAIL KERAWANAN</div>
@@ -260,13 +328,30 @@
           <button type="button" class="kw-drawer-close" onclick="closeKerawananDrawer()" aria-label="Tutup">&#10005;</button>
         </div>
 
-        <div class="kw-drawer-controls">
-          <div class="kw-chip-row" id="kwSourceChips"></div>
-          <div class="kw-chip-row" id="kwSevChips"></div>
-          <input type="text" id="kwDrawerSearch" class="kw-drawer-search" placeholder="Cari kerawanan, kategori, atau bay...">
+        <div class="kw-drawer-controls kw-controls-bar">
+          <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;flex:1;">
+            <div class="kw-chip-row" id="kwSourceChips"></div>
+            <div class="kw-chip-row" id="kwSevChips"></div>
+          </div>
+          <input type="text" id="kwDrawerSearch" class="kw-drawer-search" placeholder="Cari segmen, permasalahan, dampak, mitigasi, usulan...">
         </div>
 
-        <div class="kw-drawer-list" id="kwDrawerList"></div>
+        <div class="kw-table-scroll">
+          <table class="kw-multi-table">
+            <thead>
+              <tr>
+                <th style="width:44px;">No</th>
+                <th style="width:190px;">Line / Segmen GI</th>
+                <th style="width:68px;text-align:center;">UIT</th>
+                <th style="min-width:210px;">Kondisi / Permasalahan</th>
+                <th style="min-width:190px;">Dampak</th>
+                <th style="min-width:200px;">Mitigasi</th>
+                <th style="min-width:220px;">Usulan / Solusi</th>
+              </tr>
+            </thead>
+            <tbody id="kwTableBody"></tbody>
+          </table>
+        </div>
       </div>
     `;
     document.body.appendChild(el);
@@ -283,8 +368,8 @@
   function renderDrawerBody() {
     const srcEl = document.getElementById('kwSourceChips');
     const sevEl = document.getElementById('kwSevChips');
-    const listEl = document.getElementById('kwDrawerList');
-    if (!srcEl || !sevEl || !listEl) return;
+    const tbody = document.getElementById('kwTableBody');
+    if (!srcEl || !sevEl || !tbody) return;
 
     const giCount = drawerState.items.filter(i => i.scope === 'gi').length;
     const bayCount = drawerState.items.filter(i => i.scope === 'bay').length;
@@ -316,38 +401,53 @@
     const visible = baseFiltered.filter(i => {
       if (drawerState.sevFilter !== 'all' && i.sev.key !== drawerState.sevFilter) return false;
       if (!q) return true;
-      return (
-        i.title.toLowerCase().includes(q) ||
-        i.category.toLowerCase().includes(q) ||
-        i.scopeLabel.toLowerCase().includes(q) ||
-        i.mitigation.toLowerCase().includes(q)
-      );
+      const blob = [
+        i.segmen, i.subsistem, i.uit, i.kondisi,
+        i.dampak.join(' '), i.mitigasi.join(' '),
+        i.usulanPendek.join(' '), i.usulanPanjang.join(' ')
+      ].join(' ').toLowerCase();
+      return blob.includes(q);
     });
 
     if (!visible.length) {
-      listEl.innerHTML = `<div class="kw-empty">Tidak ada item kerawanan yang sesuai filter.</div>`;
+      tbody.innerHTML = `<tr><td colspan="7" class="kw-empty">Tidak ada data kerawanan yang sesuai filter.</td></tr>`;
       return;
     }
 
-    listEl.innerHTML = visible.map((it, idx) => {
+    tbody.innerHTML = visible.map((it, idx) => {
       const isMax = it.score === drawerState.maxScore && idx === 0;
       return `
-        <div class="kw-item-card ${isMax ? 'is-max' : ''}">
-          <div class="kw-item-top">
-            <div class="kw-item-badges">
-              ${isMax ? '<span class="kw-badge-max">MAX PENENTU SKOR</span>' : ''}
-              <span class="kw-badge-scope ${it.scope === 'gi' ? 'is-gi' : 'is-bay'}">${it.scopeLabel}</span>
-              <span class="kw-badge-cat">${it.category}</span>
+        <tr class="${isMax ? 'is-max-row' : ''}">
+          <td style="text-align:center;color:#64748b;font-weight:600;">${idx + 1}</td>
+          <td>
+            <div class="kw-segmen-title">${it.segmen}</div>
+            <div class="kw-segmen-badges">
+              <span class="kw-volt-pill">${it.voltage}</span>
+              <span class="kw-badge-scope ${it.scope === 'gi' ? 'is-gi' : 'is-bay'}">${it.scope === 'gi' ? 'Tingkat GI' : 'Tingkat Bay'}</span>
+              ${isMax ? '<span class="kw-badge-max">MAX</span>' : ''}
             </div>
-            <span class="kw-score-pill" style="color:${it.sev.color};background:${it.sev.bg};border-color:${it.sev.border};">
+            <div class="kw-segmen-sub">${it.subsistem}</div>
+            <span class="kw-score-pill" style="margin-top:5px;display:inline-block;color:${it.sev.color};background:${it.sev.bg};border-color:${it.sev.border};">
               Skor ${it.score} &bull; ${it.sev.label}
             </span>
-          </div>
-          <div class="kw-item-title">${it.title}</div>
-          <div class="kw-item-foot">
-            <span>Status Mitigasi: <strong>${it.mitigation}</strong></span>
-          </div>
-        </div>
+          </td>
+          <td style="text-align:center;">
+            <span class="kw-uit-pill">${it.uit}</span>
+          </td>
+          <td>${it.kondisi}</td>
+          <td>
+            ${it.dampak.map(d => `<div class="kw-list-line">${d}</div>`).join('')}
+          </td>
+          <td>
+            ${it.mitigasi.map(m => `<div class="kw-list-line">${m}</div>`).join('')}
+          </td>
+          <td>
+            <div class="kw-usulan-lbl">Jangka Pendek :</div>
+            ${it.usulanPendek.map(u => `<div class="kw-list-line">${u}</div>`).join('')}
+            <div class="kw-usulan-lbl" style="margin-top:6px;">Jangka Panjang :</div>
+            ${it.usulanPanjang.map(u => `<div class="kw-list-line">${u}</div>`).join('')}
+          </td>
+        </tr>
       `;
     }).join('');
   }
@@ -362,8 +462,8 @@
       if (!data) return;
       drawerState = {
         level: 'gi',
-        title: gi.name,
-        subtitle: `Skor Gabungan MAX: ${data.combinedMaxScore} (Sumber: ${data.maxSourceLabel}) • ${data.allItems.length} Kerawanan`,
+        title: `Tabel Kerawanan — ${gi.name}`,
+        subtitle: `Skor Gabungan MAX: ${data.combinedMaxScore} (Sumber: ${data.maxSourceLabel}) • ${data.allItems.length} Item Kerawanan`,
         items: data.allItems,
         maxScore: data.combinedMaxScore,
         maxSourceLabel: data.maxSourceLabel,
@@ -379,8 +479,8 @@
       if (!bay) return;
       drawerState = {
         level: 'bay',
-        title: bay.name,
-        subtitle: `${gi ? gi.name + ' • ' : ''}Skor MAX Bay: ${data.maxScore} • ${data.items.length} Kerawanan`,
+        title: `Tabel Kerawanan — ${bay.name}`,
+        subtitle: `${gi ? gi.name + ' • ' : ''}Skor MAX Bay: ${data.maxScore} • ${data.items.length} Item Kerawanan`,
         items: data.items,
         maxScore: data.maxScore,
         maxSourceLabel: bay.name,
@@ -390,7 +490,7 @@
       };
     }
 
-    document.getElementById('kwDrawerEyebrow').textContent = level === 'gi' ? 'KERAWANAN GABUNGAN (GI + BAY)' : 'KERAWANAN TINGKAT BAY';
+    document.getElementById('kwDrawerEyebrow').textContent = level === 'gi' ? 'KERAWANAN GABUNGAN (TINGKAT GI + TINGKAT BAY)' : 'KERAWANAN TINGKAT BAY';
     document.getElementById('kwDrawerTitle').textContent = drawerState.title;
     document.getElementById('kwDrawerSub').textContent = drawerState.subtitle;
     document.getElementById('kwDrawerSearch').value = '';
