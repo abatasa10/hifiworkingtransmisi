@@ -1270,10 +1270,14 @@ function showSubstationTooltip(sub, event) {
       `;
     }
 
-    // Previous Move history box (-1) with Toggle Button
-    const moveInfo = (typeof getPreviousMove === 'function') ? getPreviousMove(sub, state.activeDimension) : { hasMoved: false };
+    // Previous Move history box (-1) with Toggle Button (disembunyikan pada dimensi Kerawanan)
+    const moveInfo = (state.activeDimension !== 'kerawanan' && typeof getPreviousMove === 'function')
+      ? getPreviousMove(sub, state.activeDimension)
+      : { hasMoved: false };
     let historyBoxHtml = '';
-    if (moveInfo && moveInfo.hasMoved) {
+    if (state.activeDimension === 'kerawanan') {
+      historyBoxHtml = '';
+    } else if (moveInfo && moveInfo.hasMoved) {
       const arrowSym = moveInfo.direction === 'improve' ? '▼ Membaik' : '▲ Meningkat';
       const arrowColor = moveInfo.direction === 'improve' ? '#16a34a' : '#dc2626';
       const isTrajectoryActive = (state.selectedTrajectoryItemId === sub.id);
@@ -1419,10 +1423,12 @@ function showBayTooltip(bay, event) {
       `;
     }
 
-    // Previous Move history box (-1) with Toggle Button
-    const moveInfo = (typeof getPreviousMove === 'function') ? getPreviousMove(bay, state.activeDimension) : { hasMoved: false };
+    // Previous Move history box (-1) with Toggle Button (disembunyikan pada dimensi Kerawanan)
+    const moveInfo = (state.activeDimension !== 'kerawanan' && typeof getPreviousMove === 'function')
+      ? getPreviousMove(bay, state.activeDimension)
+      : { hasMoved: false };
     let historyBoxHtml = '';
-    if (moveInfo && moveInfo.hasMoved) {
+    if (state.activeDimension !== 'kerawanan' && moveInfo && moveInfo.hasMoved) {
       const arrowSym = moveInfo.direction === 'improve' ? '▼ Membaik' : '▲ Meningkat';
       const arrowColor = moveInfo.direction === 'improve' ? '#16a34a' : '#dc2626';
       const isTrajectoryActive = (state.selectedTrajectoryItemId === bay.id);
@@ -1944,10 +1950,12 @@ function showBayFloatingPopup(bay, evt) {
       `;
     }
 
-    // Previous Move history box (-1) with Toggle Button
-    const moveInfo = (typeof getPreviousMove === 'function') ? getPreviousMove(bay, state.activeDimension) : { hasMoved: false };
+    // Previous Move history box (-1) with Toggle Button (disembunyikan pada dimensi Kerawanan)
+    const moveInfo = (state.activeDimension !== 'kerawanan' && typeof getPreviousMove === 'function')
+      ? getPreviousMove(bay, state.activeDimension)
+      : { hasMoved: false };
     let historyBoxHtml = '';
-    if (moveInfo && moveInfo.hasMoved) {
+    if (state.activeDimension !== 'kerawanan' && moveInfo && moveInfo.hasMoved) {
       const arrowSym = moveInfo.direction === 'improve' ? '▼ Membaik' : '▲ Meningkat';
       const arrowColor = moveInfo.direction === 'improve' ? '#16a34a' : '#dc2626';
       const isTrajectoryActive = (state.selectedTrajectoryItemId === bay.id);
