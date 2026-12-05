@@ -2350,20 +2350,30 @@ function toggleContextCard(forceCollapsed = null) {
 }
 
 function enterFullAnalyticsView(targetUnitIndukCode = null) {
+  if (targetUnitIndukCode && typeof openRegisterSplitView === 'function') {
+    appState.cleanView = false;
+    openRegisterSplitView(targetUnitIndukCode);
+    return;
+  }
+
   appState.cleanView = false;
   syncCleanInitialViewUI();
   renderNationalUnitIndukMarkers();
 
-  if (targetUnitIndukCode) {
-    selectUnitIndukFromMap(targetUnitIndukCode);
-  } else {
-    applyOrgFilterToMap();
-    updateAnalyticsViews();
-  }
+  applyOrgFilterToMap();
+  updateAnalyticsViews();
   initLucide();
 }
 
 function returnToCleanInitialView() {
+  document.body.classList.remove('is-register-split-view');
+  const regLeft = document.getElementById('registerSplitLeftPanel');
+  const regKpi = document.getElementById('registerMapKpiBar');
+  const regBottom = document.getElementById('registerBottomTableWrap');
+  if (regLeft) regLeft.style.display = 'none';
+  if (regKpi) regKpi.style.display = 'none';
+  if (regBottom) regBottom.style.display = 'none';
+
   const uiSelect = document.getElementById('filterUnitInduk');
   if (uiSelect && uiSelect.value !== 'Semua') {
     if (typeof resetOrgFilter === 'function') {

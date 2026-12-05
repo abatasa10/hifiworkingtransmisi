@@ -393,9 +393,111 @@
         </div>
       </div>
 
-      <!-- MAIN LEAFLET MAP VIEWPORT (Permanently retained & smoothly zoomed) -->
-      <div class="map-viewport-wrapper" id="mainMapViewport">
-        <div id="mainLeafletMap"></div>
+      <!-- REGISTER ASET SPLIT CONTAINER (Left Detail + Right Map) -->
+      <div class="register-split-container">
+        <!-- LEFT PANEL: DETAIL REGISTER ASET TRANSMISI (with Tabs: Daftar Unit & Stacking Bar AHI Bulanan) -->
+        <aside class="register-split-left" id="registerSplitLeftPanel" style="display: none;">
+          <div class="reg-panel-header">
+            <span class="reg-panel-title">Detail Register Aset Transmisi</span>
+            <button type="button" class="reg-panel-close" onclick="closeRegisterSplitView()" title="Kembali ke Peta Nasional" aria-label="Tutup">&times;</button>
+          </div>
+
+          <div class="reg-filter-row">
+            <div class="reg-filter-box">
+              <span class="reg-filter-lbl">Kategori:</span>
+              <select id="regFilterKategori" class="reg-filter-sel" onchange="onRegisterFiltersChange()">
+                <option value="Gardu Induk" selected>Gardu Induk</option>
+                <option value="Saluran Transmisi">Saluran Transmisi</option>
+                <option value="FASOP">FASOP</option>
+              </select>
+            </div>
+            <div class="reg-filter-box">
+              <span class="reg-filter-lbl">Jenis Aset:</span>
+              <select id="regFilterJenis" class="reg-filter-sel" onchange="onRegisterFiltersChange()">
+                <option value="Power Transformer" selected>Power Transformer</option>
+                <option value="PMT">PMT</option>
+                <option value="PMS">PMS</option>
+                <option value="CT">CT</option>
+                <option value="PT">PT / CVT</option>
+                <option value="GIS">GIS</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- 2 TABS: Daftar Unit & Stacking Bar AHI Bulanan -->
+          <div class="reg-tab-bar">
+            <button type="button" class="reg-tab-btn active" data-reg-tab="unit-list" onclick="switchRegisterLeftTab('unit-list')">
+              <i data-lucide="building-2" style="width:14px;height:14px;"></i>
+              <span>Gardu Induk / UPT</span>
+            </button>
+            <button type="button" class="reg-tab-btn" data-reg-tab="ahi-monthly" onclick="switchRegisterLeftTab('ahi-monthly')">
+              <i data-lucide="bar-chart-3" style="width:14px;height:14px;"></i>
+              <span>Stacking Bar AHI Bulanan</span>
+            </button>
+          </div>
+
+          <!-- TAB 1: Daftar UPT -->
+          <div id="regTabUnitList" class="reg-tab-pane" style="display: flex;">
+            <div class="reg-upt-grid" id="regUptCardsGrid"></div>
+            <div class="reg-panel-footer">
+              <div class="reg-footer-item">
+                <span class="reg-footer-icon is-blue"><i data-lucide="arrow-left" style="width:12px;height:12px;"></i></span>
+                <span class="reg-footer-lbl" id="regFooterTrafoLbl">Power Transformer Operasi</span>
+                <strong class="reg-footer-val" id="regFooterTrafoVal">547</strong>
+              </div>
+              <div class="reg-footer-item">
+                <span class="reg-footer-icon is-muted"><i data-lucide="arrow-left" style="width:12px;height:12px;"></i></span>
+                <span class="reg-footer-lbl">Gardu Induk Operasi</span>
+                <strong class="reg-footer-val" id="regFooterGiVal">247</strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: Stacking Bar AHI Bulanan -->
+          <div id="regTabAhiMonthly" class="reg-tab-pane" style="display: none;">
+            <div class="reg-ahi-header">
+              <div>
+                <div class="reg-ahi-title">Tren Kondisi Aset (Stacking Bar AHI Bulanan)</div>
+                <div class="reg-ahi-sub" id="regAhiChartSubtitle">P3BS &bull; Power Transformer (547 unit)</div>
+              </div>
+            </div>
+            <div class="reg-ahi-chart-wrap">
+              <canvas id="canvasRegMonthlyAHI"></canvas>
+            </div>
+          </div>
+        </aside>
+
+        <!-- MAIN LEAFLET MAP VIEWPORT (Permanently retained & smoothly zoomed) -->
+        <div class="map-viewport-wrapper" id="mainMapViewport">
+          <div id="mainLeafletMap"></div>
+
+          <!-- Floating KPI Cards Top of Map (Visible in Register Split View) -->
+          <div class="reg-map-kpi-bar" id="registerMapKpiBar" style="display: none;">
+            <div class="reg-kpi-card">
+              <div class="reg-kpi-code-col">
+                <strong id="regKpiCode">P3BS</strong>
+                <span>ASET TRANSMISI</span>
+              </div>
+              <div class="reg-kpi-stats">
+                <div><strong id="regKpiUpt">11</strong><span>UPT</span></div>
+                <div><strong id="regKpiUltg">40</strong><span>ULTG</span></div>
+                <div><strong id="regKpiGi">247</strong><span>GI</span></div>
+                <div><strong id="regKpiBay">3.030</strong><span>BAY</span></div>
+              </div>
+            </div>
+            <div class="reg-kpi-card">
+              <div class="reg-kpi-single">
+                <strong id="regKpiSaltrans">22.779,49</strong>
+                <span>Saltrans (KMS)</span>
+              </div>
+            </div>
+            <div class="reg-kpi-card">
+              <div class="reg-kpi-single">
+                <strong id="regKpiMva">33.185</strong>
+                <span>Kapasitas (MVA)</span>
+              </div>
+            </div>
+          </div>
 
         <!-- Kontrol ukuran peta (hanya di level 2) -->
         <button type="button" class="map-size-toggle" id="mapSizeToggle" onclick="toggleMapSize()"
@@ -509,6 +611,22 @@
         <!-- Right Floating Context Card (Indonesia at Level 1, Jawa Barat at Level 2) -->
         <div class="map-context-card" id="mapContextCard">
           <!-- Rendered dynamically by JS -->
+        </div>
+      </div>
+      </div>
+
+      <!-- BOTTOM SUMMARY TABLE (Visible in Register Split View) -->
+      <div class="reg-bottom-table-wrap" id="registerBottomTableWrap" style="display: none;">
+        <button type="button" class="reg-table-fs-btn" onclick="toggleRegisterTableFullscreen()" title="Perbesar / Perkecil Tabel">
+          <i data-lucide="maximize-2" style="width:14px;height:14px;"></i>
+        </button>
+        <div class="reg-bottom-table-scroll">
+          <table class="reg-bottom-table">
+            <thead>
+              <tr id="regBottomHeadRow"></tr>
+            </thead>
+            <tbody id="regBottomTableBody"></tbody>
+          </table>
         </div>
       </div>
 
@@ -1642,6 +1760,7 @@
 
   <!-- Application Controller Script -->
   <script src="js/app.js?v=20260929b"></script>
+  <script src="js/register-aset.js"></script>
 </body>
 
 </html>
