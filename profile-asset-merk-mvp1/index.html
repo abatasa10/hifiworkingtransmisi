@@ -45,12 +45,27 @@
 
     <!-- Center Navigation Links -->
     <nav class="nav-links">
-      <a href="#" class="nav-item">
+      <a href="../peta-resiko/index.html" class="nav-item">
         <span>Peta Risiko</span>
       </a>
-      <a href="#" class="nav-item active" onclick="returnToCleanInitialView(); return false;">
-        <span>Profil Aset</span>
-        <i data-lucide="chevron-down" style="width:14px;height:14px;"></i>
+      <div class="nav-dropdown">
+        <a href="#" class="nav-item active" onclick="returnToCleanInitialView(); return false;">
+          <span>Profil Aset</span>
+          <i data-lucide="chevron-down" style="width:14px;height:14px;"></i>
+        </a>
+        <div class="nav-dropdown-menu">
+          <a href="../profile-asset/index.html" class="nav-dropdown-item">
+            <i data-lucide="layers" style="width:14px;height:14px;"></i>
+            <span>Profil Aset</span>
+          </a>
+          <a href="index.html" class="nav-dropdown-item active">
+            <i data-lucide="award" style="width:14px;height:14px;"></i>
+            <span>Profil Merk</span>
+          </a>
+        </div>
+      </div>
+      <a href="../peta-kerawanan/dist/index.html" class="nav-item">
+        <span>Peta Kerawanan</span>
       </a>
     </nav>
 

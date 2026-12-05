@@ -3,6 +3,7 @@ import {
   Server,
   ShieldAlert,
   ChevronRight,
+  ChevronDown,
   RefreshCw,
   Mail,
   ShieldCheck,
@@ -146,6 +147,44 @@ export const Header: React.FC<HeaderProps> = ({
           </nav>
         </div>
       </div>
+
+      {/* Center: Unified MANTAPS App Navigation */}
+      <nav className="hidden xl:flex items-center gap-1 text-xs font-semibold">
+        <a
+          href="../../peta-resiko/index.html"
+          className="px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#00529C] hover:bg-slate-100 transition-colors"
+        >
+          Peta Risiko
+        </a>
+        <div className="relative group">
+          <button
+            type="button"
+            className="flex items-center gap-1 px-3 py-1.5 rounded-lg text-slate-600 hover:text-[#00529C] hover:bg-slate-100 transition-colors cursor-pointer"
+          >
+            <span>Profil Aset</span>
+            <ChevronDown className="w-3.5 h-3.5" />
+          </button>
+          <div className="hidden group-hover:flex group-focus-within:flex flex-col absolute left-0 top-full pt-1 min-w-[160px] z-50">
+            <div className="bg-white border border-slate-200 rounded-lg shadow-lg p-1.5 flex flex-col gap-0.5">
+              <a
+                href="../../profile-asset/index.html"
+                className="px-3 py-1.5 rounded-md text-slate-700 hover:bg-blue-50 hover:text-[#00529C] transition-colors"
+              >
+                Profil Aset
+              </a>
+              <a
+                href="../../profile-asset-merk-mvp1/index.html"
+                className="px-3 py-1.5 rounded-md text-slate-700 hover:bg-blue-50 hover:text-[#00529C] transition-colors"
+              >
+                Profil Merk
+              </a>
+            </div>
+          </div>
+        </div>
+        <span className="px-3 py-1.5 rounded-lg bg-blue-50 text-[#00529C] font-bold">
+          Peta Kerawanan
+        </span>
+      </nav>
 
       {/* Right: Contact Support Notice + Time + Risk Action Button */}
       <div className="flex items-center gap-4">
