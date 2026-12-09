@@ -4122,3 +4122,27 @@ body.is-register-split-view #mainMapViewport {
 .reg-row-total {
   background: #fafbfc;
 }
+
+/* Bottom table tabs (Span: Aset vs Span grouping) */
+.reg-bottom-tabs{
+  display:flex;
+  gap:8px;
+  padding:10px 12px;
+  border-bottom:1px solid #e2e8f0;
+  background:#f8fafc;
+}
+.reg-bottom-tab-btn{
+  border:1px solid #cbd5e1;
+  background:#fff;
+  color:#475569;
+  font-size:11.5px;
+  font-weight:600;
+  padding:6px 10px;
+  border-radius:8px;
+  cursor:pointer;
+}
+.reg-bottom-tab-btn.active{
+  background:#eef6ff;
+  border-color:#93c5fd;
+  color:#1d4ed8;
+}

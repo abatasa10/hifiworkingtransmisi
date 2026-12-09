@@ -5,12 +5,71 @@
 (function () {
   let regChartMonthlyAHI = null;
   let activeLeftTab = 'unit-list'; // 'unit-list' | 'ahi-monthly'
-  let activeUnitCode = 'UIP3B SUM';
+  let activeUnitCode = 'NASIONAL';
   let activeKategori = 'Gardu Induk';
   let activeJenis = 'Power Transformer';
+  let activeBottomTab = 'asset'; // khusus saluran transmisi: 'asset' (overhead conductor) | 'span'
   let isBottomTableFullscreen = false;
 
-  const UNIT_REGISTER_DATA = {
+  const KATEGORI_JENIS_MAP = {
+    'Gardu Induk': [
+      { value: 'Power Transformer', label: 'Power Transformer' },
+      { value: 'PMT', label: 'PMT (Circuit Breaker)' },
+      { value: 'PMS', label: 'PMS (Disconnector)' },
+      { value: 'CT', label: 'CT (Current Transformer)' },
+      { value: 'PT', label: 'PT / CVT' },
+      { value: 'GIS', label: 'GIS' }
+    ],
+    'Saluran Transmisi': [
+      { value: 'Tower', label: 'Tower' },
+      { value: 'Span', label: 'Span (Overhead Conductor)' }
+    ],
+    'FASOP': [
+      { value: 'RTU SCADA', label: 'RTU & Gateway SCADATEL' },
+      { value: 'Rele Proteksi', label: 'Rele Proteksi & IED' },
+      { value: 'Baterai', label: 'Baterai & Rectifier' }
+    ]
+  };
+
+  function buildNationalRegisterData(raw) {
+    // agregasi sederhana dari seluruh Unit Induk yang ada (scope: 1 Indonesia)
+    const unitCodes = ['UIT JBB','UIT JBT','UIT JBM','UIP3B SUM','UIP3B KAL','UIP3B SUL'];
+    const units = unitCodes.map(c => ({ code: c, ...(raw[c]||{}) })).filter(u => u.name);
+    const sum = (k) => units.reduce((a,u)=> a + (Number(u[k])||0), 0);
+    const parseNum = (v) => parseFloat(String(v||'0').replace(/\./g,'').replace(',','.')) || 0;
+    const fmt = (n) => n.toLocaleString('id-ID', {minimumFractionDigits:2, maximumFractionDigits:2});
+    const fmtInt = (n) => Math.round(n).toLocaleString('id-ID');
+    const totalMva = units.reduce((a,u)=> a + parseNum(u.kapasitasMva), 0);
+    const totalKms = units.reduce((a,u)=> a + parseNum(u.saltransKms), 0);
+    return {
+      displayCode: 'NASIONAL',
+      name: 'Statistik Nasional Sistem Transmisi',
+      upt: sum('upt'), ultg: sum('ultg'), gi: sum('gi'), bay: sum('bay'),
+      saltransKms: fmt(totalKms),
+      kapasitasMva: fmt(totalMva),
+      totalTrafoOp: sum('totalTrafoOp'),
+      totalGiOp: sum('totalGiOp'),
+      // untuk scope nasional, daftar yang ditampilkan adalah daftar Unit Induk
+      unitIndukList: units.map(u => ({
+        code: u.code,
+        name: u.name,
+        ops: u.totalTrafoOp || 0,
+        gi: u.totalGiOp || u.gi || 0,
+        uptCount: u.upt || 0
+      })),
+      // tabel bawah nasional: kolom per Unit Induk
+      uptList: units.map(u => ({
+        name: u.displayCode || u.code,
+        ops: u.totalTrafoOp || 0,
+        bank500: 0,
+        mva500: 0,
+        total: u.totalTrafoOp || 0,
+        mvaTotal: Math.round(parseNum(u.kapasitasMva))
+      }))
+    };
+  }
+
+  const UNIT_REGISTER_DATA_RAW = {
     'UIP3B SUM': {
       displayCode: 'P3BS',
       name: 'PLN UIP3B Sumatera',
@@ -121,13 +180,31 @@
     }
   };
 
+  const UNIT_REGISTER_DATA = { NASIONAL: buildNationalRegisterData(UNIT_REGISTER_DATA_RAW), ...UNIT_REGISTER_DATA_RAW };
+
   const MONTHS_12 = ['Sep 25', 'Okt 25', 'Nov 25', 'Des 25', 'Jan 26', 'Feb 26', 'Mar 26', 'Apr 26', 'Mei 26', 'Jun 26', 'Jul 26', 'Agu 26'];
 
+  function getJenisFactor(jenis) {
+    const map = {
+      'Power Transformer': 1,
+      'PMT': 1.45,
+      'PMS': 1.8,
+      'CT': 2.1,
+      'PT': 1.6,
+      'GIS': 0.55,
+      'Tower': 3.2,
+      'Span': 2.6,
+      'RTU SCADA': 0.7,
+      'Rele Proteksi': 1.2,
+      'Baterai': 0.5
+    };
+    return map[jenis] || 1;
+  }
+
   function getMonthlyAHISeries(unitCode, jenis) {
-    const unit = UNIT_REGISTER_DATA[unitCode] || UNIT_REGISTER_DATA['UIP3B SUM'];
+    const unit = UNIT_REGISTER_DATA[unitCode] || UNIT_REGISTER_DATA['NASIONAL'];
     const baseTotal = unit.totalTrafoOp || 400;
-    const jenisFactor = jenis === 'Power Transformer' ? 1 : jenis === 'PMT' ? 1.45 : jenis === 'PMS' ? 1.8 : 0.85;
-    const total = Math.round(baseTotal * jenisFactor);
+    const total = Math.round(baseTotal * getJenisFactor(jenis));
 
     // Slight monthly progression toward Aug 2026
     const hi1 = [], hi2 = [], hi3 = [], hi4 = [], hi5 = [];
@@ -151,8 +228,28 @@
     return { total, hi1, hi2, hi3, hi4, hi5 };
   }
 
+  function getActiveUnit() {
+    return UNIT_REGISTER_DATA[activeUnitCode] || UNIT_REGISTER_DATA['NASIONAL'];
+  }
+
+  function syncJenisOptions() {
+    const sel = document.getElementById('regFilterJenis');
+    if (!sel) return;
+    const options = KATEGORI_JENIS_MAP[activeKategori] || KATEGORI_JENIS_MAP['Gardu Induk'];
+    const allowed = options.map(o => o.value);
+    if (!allowed.includes(activeJenis)) activeJenis = options[0].value;
+    sel.innerHTML = options.map(o => `<option value="${o.value}" ${o.value===activeJenis?'selected':''}>${o.label}</option>`).join('');
+  }
+
+  function getScopeLabel() {
+    const unit = getActiveUnit();
+    if (activeUnitCode === 'NASIONAL') return 'Nasional (Seluruh Indonesia)';
+    return `${unit.displayCode || activeUnitCode} • ${unit.name || ''}`.trim();
+  }
+
   function openRegisterSplitView(unitCode) {
-    activeUnitCode = UNIT_REGISTER_DATA[unitCode] ? unitCode : 'UIP3B SUM';
+    activeUnitCode = UNIT_REGISTER_DATA[unitCode] ? unitCode : 'NASIONAL';
+    activeBottomTab = 'asset';
     document.body.classList.add('is-register-split-view');
     document.body.classList.remove('is-clean-initial-view');
 
@@ -163,16 +260,28 @@
     if (kpiBar) kpiBar.style.display = 'flex';
     if (bottomTable) bottomTable.style.display = 'block';
 
+    // sync kategori/jenis dropdown
+    const kat = document.getElementById('regFilterKategori');
+    if (kat) kat.value = activeKategori;
+    syncJenisOptions();
+
     renderRegisterLeftPanel();
     renderRegisterKpiBar();
     renderRegisterBottomTable();
 
-    // Zoom map & show UPT dots on the right map
-    if (typeof selectUnitIndukFromMap === 'function') {
-      selectUnitIndukFromMap(activeUnitCode);
-    }
-    if (typeof mainMap !== 'undefined' && mainMap) {
-      setTimeout(() => mainMap.invalidateSize(), 150);
+    // Scope nasional: tampilkan peta nasional. Scope unit induk: zoom ke unit induk.
+    if (activeUnitCode === 'NASIONAL') {
+      if (typeof resetOrgFilter === 'function') resetOrgFilter();
+      if (typeof mainMap !== 'undefined' && mainMap) {
+        setTimeout(() => { mainMap.invalidateSize(); mainMap.flyTo([-1.2, 118.0], 5, {duration:0.8}); }, 150);
+      }
+    } else {
+      if (typeof selectUnitIndukFromMap === 'function') {
+        selectUnitIndukFromMap(activeUnitCode);
+      }
+      if (typeof mainMap !== 'undefined' && mainMap) {
+        setTimeout(() => mainMap.invalidateSize(), 150);
+      }
     }
     if (typeof initLucide === 'function') initLucide();
   }
@@ -207,29 +316,58 @@
   }
 
   function renderRegisterLeftPanel() {
-    const unit = UNIT_REGISTER_DATA[activeUnitCode] || UNIT_REGISTER_DATA['UIP3B SUM'];
+    const unit = getActiveUnit();
     const uptGrid = document.getElementById('regUptCardsGrid');
+    const isNasional = activeUnitCode === 'NASIONAL';
+    const isSaltrans = activeKategori === 'Saluran Transmisi';
+
+    // Update tab label kiri agar sesuai konteks
+    const tabBtn = document.querySelector('[data-reg-tab="unit-list"] span');
+    if (tabBtn) tabBtn.textContent = isNasional ? 'Unit Induk' : (isSaltrans ? 'Daftar UPT (Saltrans)' : 'Gardu Induk / UPT');
+
     if (uptGrid) {
-      uptGrid.innerHTML = unit.uptList.slice(0, 8).map(u => `
-        <div class="reg-upt-card" onclick="selectUptFromMap && selectUptFromMap('${u.name}')" title="Klik untuk fokus ${u.name}">
-          <div class="reg-upt-left">
-            <span class="reg-upt-dot"></span>
-            <span class="reg-upt-name">${u.name}</span>
+      if (isNasional) {
+        const list = unit.unitIndukList || [];
+        uptGrid.innerHTML = list.map(u => `
+          <div class="reg-upt-card" onclick="window.openRegisterSplitView && window.openRegisterSplitView('${u.code}')" title="Klik untuk fokus ${u.code}">
+            <div class="reg-upt-left">
+              <span class="reg-upt-dot"></span>
+              <span class="reg-upt-name">${u.code}</span>
+            </div>
+            <div class="reg-upt-right">
+              <div class="reg-upt-val">${(u.ops||0).toLocaleString('id-ID')}</div>
+              <div class="reg-upt-sub">aset</div>
+            </div>
           </div>
-          <div class="reg-upt-right">
-            <div class="reg-upt-val">${u.ops}</div>
-            <div class="reg-upt-sub">operasi</div>
+        `).join('');
+      } else {
+        uptGrid.innerHTML = (unit.uptList || []).slice(0, 8).map(u => `
+          <div class="reg-upt-card" onclick="selectUptFromMap && selectUptFromMap('${u.name}')" title="Klik untuk fokus ${u.name}">
+            <div class="reg-upt-left">
+              <span class="reg-upt-dot"></span>
+              <span class="reg-upt-name">${u.name}</span>
+            </div>
+            <div class="reg-upt-right">
+              <div class="reg-upt-val">${u.ops}</div>
+              <div class="reg-upt-sub">${isSaltrans ? (activeJenis === 'Span' ? 'span' : 'tower') : 'operasi'}</div>
+            </div>
           </div>
-        </div>
-      `).join('');
+        `).join('');
+      }
     }
 
     const totalTrafoEl = document.getElementById('regFooterTrafoVal');
     const totalGiEl = document.getElementById('regFooterGiVal');
     const totalTrafoLbl = document.getElementById('regFooterTrafoLbl');
-    if (totalTrafoEl) totalTrafoEl.textContent = unit.totalTrafoOp;
-    if (totalGiEl) totalGiEl.textContent = unit.totalGiOp;
-    if (totalTrafoLbl) totalTrafoLbl.textContent = `${activeJenis} Operasi`;
+    const totalGiLbl = document.querySelector('#regFooterGiVal')?.closest('.reg-footer-item')?.querySelector('.reg-footer-lbl');
+    if (totalTrafoEl) totalTrafoEl.textContent = (unit.totalTrafoOp || 0).toLocaleString('id-ID');
+    if (totalGiEl) totalGiEl.textContent = (unit.totalGiOp || 0).toLocaleString('id-ID');
+    if (totalTrafoLbl) totalTrafoLbl.textContent = isSaltrans ? `${activeJenis} (Total)` : `${activeJenis} Operasi`;
+    if (totalGiLbl) totalGiLbl.textContent = isSaltrans ? 'Panjang Saltrans (kms)' : 'Gardu Induk Operasi';
+    if (isSaltrans && totalGiEl) totalGiEl.textContent = unit.saltransKms || '-';
+
+    // footer label pertama untuk nasional
+    if (isNasional && totalTrafoLbl) totalTrafoLbl.textContent = `Total ${activeJenis} (Nasional)`;
 
     if (activeLeftTab === 'ahi-monthly') {
       renderMonthlyAHIStackedChart();
@@ -241,10 +379,10 @@
     if (!canvas || typeof Chart === 'undefined') return;
     if (regChartMonthlyAHI) regChartMonthlyAHI.destroy();
 
-    const unit = UNIT_REGISTER_DATA[activeUnitCode] || UNIT_REGISTER_DATA['UIP3B SUM'];
+    const unit = getActiveUnit();
     const series = getMonthlyAHISeries(activeUnitCode, activeJenis);
     const subEl = document.getElementById('regAhiChartSubtitle');
-    if (subEl) subEl.textContent = `${unit.displayCode} • ${activeJenis} (${series.total} unit)`;
+    if (subEl) subEl.textContent = `${getScopeLabel()} • ${activeJenis} (${series.total.toLocaleString('id-ID')} unit)`;
 
     regChartMonthlyAHI = new Chart(canvas, {
       type: 'bar',
@@ -263,18 +401,8 @@
         maintainAspectRatio: false,
         interaction: { mode: 'index', intersect: false },
         plugins: {
-          legend: {
-            position: 'bottom',
-            labels: { boxWidth: 10, padding: 10, font: { family: 'Plus Jakarta Sans', size: 11 } }
-          },
-          tooltip: {
-            callbacks: {
-              footer: (items) => {
-                const sum = items.reduce((a, b) => a + (b.parsed.y || 0), 0);
-                return `Total: ${sum} unit`;
-              }
-            }
-          }
+          legend: { position: 'bottom', labels: { boxWidth: 10, padding: 10, font: { family: 'Plus Jakarta Sans', size: 11 } } },
+          tooltip: { callbacks: { footer: (items) => { const sum = items.reduce((a, b) => a + (b.parsed.y || 0), 0); return `Total: ${sum.toLocaleString('id-ID')} unit`; } } }
         },
         scales: {
           x: { stacked: true, grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 10 } } },
@@ -285,49 +413,117 @@
   }
 
   function renderRegisterKpiBar() {
-    const unit = UNIT_REGISTER_DATA[activeUnitCode] || UNIT_REGISTER_DATA['UIP3B SUM'];
+    const unit = getActiveUnit();
     const set = (id, v) => { const el = document.getElementById(id); if (el) el.textContent = v; };
-    set('regKpiCode', unit.displayCode);
-    set('regKpiUpt', unit.upt);
-    set('regKpiUltg', unit.ultg);
-    set('regKpiGi', unit.gi);
-    set('regKpiBay', unit.bay.toLocaleString('id-ID'));
-    set('regKpiSaltrans', unit.saltransKms);
-    set('regKpiMva', unit.kapasitasMva);
+    set('regKpiCode', unit.displayCode || activeUnitCode);
+    set('regKpiUpt', unit.upt ?? '-');
+    set('regKpiUltg', unit.ultg ?? '-');
+    set('regKpiGi', unit.gi ?? '-');
+    set('regKpiBay', (unit.bay || 0).toLocaleString('id-ID'));
+    set('regKpiSaltrans', unit.saltransKms ?? '-');
+    set('regKpiMva', unit.kapasitasMva ?? '-');
+
+    // Label kecil di kartu nasional
+    const codeSub = document.querySelector('.reg-kpi-code-col span');
+    if (codeSub) codeSub.textContent = activeUnitCode === 'NASIONAL' ? 'SELURUH INDONESIA' : 'ASET TRANSMISI';
   }
 
   function renderRegisterBottomTable() {
-    const unit = UNIT_REGISTER_DATA[activeUnitCode] || UNIT_REGISTER_DATA['UIP3B SUM'];
+    const unit = getActiveUnit();
     const headRow = document.getElementById('regBottomHeadRow');
     const bodyEl = document.getElementById('regBottomTableBody');
+    const tabsWrap = document.getElementById('regBottomTableTabs');
     if (!headRow || !bodyEl) return;
 
+    const isSaltrans = activeKategori === 'Saluran Transmisi';
+    const isSpan = isSaltrans && activeJenis === 'Span';
+    const showSpanTabs = isSpan;
+    if (tabsWrap) {
+      tabsWrap.style.display = showSpanTabs ? 'flex' : 'none';
+      tabsWrap.querySelectorAll('[data-reg-bottom-tab]').forEach(btn => {
+        btn.classList.toggle('active', btn.getAttribute('data-reg-bottom-tab') === activeBottomTab);
+      });
+    }
+    if (!showSpanTabs) activeBottomTab = 'asset';
+
+    const cols = unit.uptList || [];
     headRow.innerHTML = `
-      <th colspan="2" style="min-width:190px;">Aset</th>
-      ${unit.uptList.map(u => `<th style="text-align:center;">${u.name}</th>`).join('')}
+      <th colspan="2" style="min-width:190px;">${isSaltrans ? (isSpan ? (activeBottomTab === 'span' ? 'Span (Grouping Overhead Conductor)' : 'Overhead Conductor (Aset)') : 'Tower / Line') : 'Aset'}</th>
+      ${cols.map(u => `<th style="text-align:center;">${u.name}</th>`).join('')}
     `;
 
+    if (isSaltrans) {
+      // Untuk saluran transmisi: Tower & Span (overhead conductor). Span punya 2 mode tab.
+      const isSpanMode = isSpan && activeBottomTab === 'span';
+      const labelA = isSpan ? (isSpanMode ? 'Jumlah Span (Grouping)' : 'Overhead Conductor') : 'Tower';
+      const labelB = isSpan ? (isSpanMode ? 'Rata-rata Kms / Span' : 'Kms Konduktor') : 'Tinggi Rata-rata (m)';
+      const valA = (u) => isSpan ? (isSpanMode ? Math.round((u.total||0) * 0.62) : Math.round((u.total||0) * 1.8)) : (u.total || 0);
+      const valB = (u) => isSpan ? (isSpanMode ? (1.2 + ((u.ops||0)%5)*0.1).toFixed(2) : (u.mvaTotal ? (u.mvaTotal/10).toLocaleString('id-ID') : '')) : (u.mvaTotal ? Math.round(u.mvaTotal/100) : '');
+      const totalA = cols.reduce((s,u)=>s+Number(valA(u)||0),0);
+      const unitA = isSpan ? (isSpanMode ? 'Span' : 'Conductor') : 'Tower';
+      const unitB = isSpan ? (isSpanMode ? 'Kms/Span' : 'Kms') : 'm';
+      bodyEl.innerHTML = `
+        <tr>
+          <td rowspan="2" style="font-weight:600;color:#1e293b;">${labelA} 150 kV</td>
+          <td style="color:#64748b;font-size:11.5px;">${unitA}</td>
+          ${cols.map(u => `<td style="text-align:center;">${Number(valA(u)||0).toLocaleString('id-ID')}</td>`).join('')}
+        </tr>
+        <tr>
+          <td style="color:#64748b;font-size:11.5px;">${unitB}</td>
+          ${cols.map(u => `<td style="text-align:center;">${valB(u)}</td>`).join('')}
+        </tr>
+        <tr class="reg-row-total">
+          <td style="font-weight:700;">Total ${labelA}</td>
+          <td style="color:#64748b;font-size:11.5px;">${unitA}</td>
+          ${cols.map(u => `<td style="text-align:center;font-weight:700;">${Number(valA(u)||0).toLocaleString('id-ID')}</td>`).join('')}
+        </tr>
+        <tr class="reg-row-total">
+          <td style="font-weight:700;">${isSpanMode ? 'Total Span' : 'Total Panjang'}</td>
+          <td style="color:#64748b;font-size:11.5px;">${isSpanMode ? 'Span' : 'Kms'}</td>
+          ${cols.map(u => `<td style="text-align:center;font-weight:700;">${isSpanMode ? Number(valA(u)||0).toLocaleString('id-ID') : (u.mvaTotal ? (u.mvaTotal/10).toLocaleString('id-ID') : '-')}</td>`).join('')}
+        </tr>
+        ${isSpan ? `<tr><td colspan="${2+cols.length}" style="font-size:11px;color:#64748b;background:#f8fafc;padding:10px 12px;">
+          <strong>Catatan Span:</strong> <em>Span</em> adalah pengelompokan (grouping) dari aset <em>Overhead Conductor</em> berdasarkan bentang antar tower. Satu span dapat terdiri dari beberapa segmen konduktor. Gunakan tab <strong>Aset (Overhead Conductor)</strong> untuk melihat per aset, dan tab <strong>Span (Grouping)</strong> untuk melihat rekap per bentang.
+        </td></tr>` : ''}
+      `;
+      return;
+    }
+
+    // default (Gardu Induk / FASOP)
     bodyEl.innerHTML = `
       <tr>
         <td rowspan="2" style="font-weight:600;color:#1e293b;">${activeJenis} 500 kV</td>
         <td style="color:#64748b;font-size:11.5px;">Bank</td>
-        ${unit.uptList.map(u => `<td style="text-align:center;">${u.bank500 || ''}</td>`).join('')}
+        ${cols.map(u => `<td style="text-align:center;">${u.bank500 || ''}</td>`).join('')}
       </tr>
       <tr>
         <td style="color:#64748b;font-size:11.5px;">MVA</td>
-        ${unit.uptList.map(u => `<td style="text-align:center;">${u.mva500 ? u.mva500.toLocaleString('id-ID') : ''}</td>`).join('')}
+        ${cols.map(u => `<td style="text-align:center;">${u.mva500 ? u.mva500.toLocaleString('id-ID') : ''}</td>`).join('')}
       </tr>
       <tr class="reg-row-total">
         <td style="font-weight:700;">Total Aset</td>
         <td style="color:#64748b;font-size:11.5px;">Unit</td>
-        ${unit.uptList.map(u => `<td style="text-align:center;font-weight:700;">${u.total}</td>`).join('')}
+        ${cols.map(u => `<td style="text-align:center;font-weight:700;">${(u.total||0).toLocaleString('id-ID')}</td>`).join('')}
       </tr>
       <tr class="reg-row-total">
         <td style="font-weight:700;">Total MVA</td>
         <td style="color:#64748b;font-size:11.5px;">MVA</td>
-        ${unit.uptList.map(u => `<td style="text-align:center;font-weight:700;">${u.mvaTotal.toLocaleString('id-ID')}</td>`).join('')}
+        ${cols.map(u => `<td style="text-align:center;font-weight:700;">${(u.mvaTotal||0).toLocaleString('id-ID')}</td>`).join('')}
       </tr>
     `;
+  }
+
+  function onRegisterKategoriChange() {
+    const kat = document.getElementById('regFilterKategori');
+    if (kat) activeKategori = kat.value;
+    // reset jenis sesuai kategori
+    const options = KATEGORI_JENIS_MAP[activeKategori] || KATEGORI_JENIS_MAP['Gardu Induk'];
+    activeJenis = options[0].value;
+    activeBottomTab = 'asset';
+    syncJenisOptions();
+    renderRegisterLeftPanel();
+    renderRegisterBottomTable();
+    if (activeLeftTab === 'ahi-monthly') renderMonthlyAHIStackedChart();
   }
 
   function onRegisterFiltersChange() {
@@ -335,7 +531,14 @@
     const jen = document.getElementById('regFilterJenis');
     if (kat) activeKategori = kat.value;
     if (jen) activeJenis = jen.value;
+    if (activeJenis !== 'Span') activeBottomTab = 'asset';
     renderRegisterLeftPanel();
+    renderRegisterBottomTable();
+    if (activeLeftTab === 'ahi-monthly') renderMonthlyAHIStackedChart();
+  }
+
+  function switchRegisterBottomTab(tab) {
+    activeBottomTab = tab;
     renderRegisterBottomTable();
   }
 
@@ -349,5 +552,7 @@
   window.closeRegisterSplitView = closeRegisterSplitView;
   window.switchRegisterLeftTab = switchRegisterLeftTab;
   window.onRegisterFiltersChange = onRegisterFiltersChange;
+  window.onRegisterKategoriChange = onRegisterKategoriChange;
+  window.switchRegisterBottomTab = switchRegisterBottomTab;
   window.toggleRegisterTableFullscreen = toggleRegisterTableFullscreen;
 })();

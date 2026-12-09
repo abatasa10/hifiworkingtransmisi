@@ -2350,9 +2350,10 @@ function toggleContextCard(forceCollapsed = null) {
 }
 
 function enterFullAnalyticsView(targetUnitIndukCode = null) {
-  if (targetUnitIndukCode && typeof openRegisterSplitView === 'function') {
+  if (typeof openRegisterSplitView === 'function') {
     appState.cleanView = false;
-    openRegisterSplitView(targetUnitIndukCode);
+    // null/undefined => scope Nasional (seluruh Indonesia)
+    openRegisterSplitView(targetUnitIndukCode || 'NASIONAL');
     return;
   }
 

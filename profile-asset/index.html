@@ -400,7 +400,7 @@
           <div class="reg-filter-row">
             <div class="reg-filter-box">
               <span class="reg-filter-lbl">Kategori:</span>
-              <select id="regFilterKategori" class="reg-filter-sel" onchange="onRegisterFiltersChange()">
+              <select id="regFilterKategori" class="reg-filter-sel" onchange="onRegisterKategoriChange()">
                 <option value="Gardu Induk" selected>Gardu Induk</option>
                 <option value="Saluran Transmisi">Saluran Transmisi</option>
                 <option value="FASOP">FASOP</option>
@@ -615,6 +615,10 @@
         <button type="button" class="reg-table-fs-btn" onclick="toggleRegisterTableFullscreen()" title="Perbesar / Perkecil Tabel">
           <i data-lucide="maximize-2" style="width:14px;height:14px;"></i>
         </button>
+        <div class="reg-bottom-tabs" id="regBottomTableTabs" style="display:none;">
+          <button type="button" class="reg-bottom-tab-btn active" data-reg-bottom-tab="asset" onclick="switchRegisterBottomTab('asset')">Aset (Overhead Conductor)</button>
+          <button type="button" class="reg-bottom-tab-btn" data-reg-bottom-tab="span" onclick="switchRegisterBottomTab('span')">Span (Grouping)</button>
+        </div>
         <div class="reg-bottom-table-scroll">
           <table class="reg-bottom-table">
             <thead>
