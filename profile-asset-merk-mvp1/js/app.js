@@ -3223,11 +3223,11 @@ function renderL2BrandTable() {
   const tbody = document.getElementById('l2BrandTableBody');
   if (!tbody) return;
   const stats = getAssetTypeStats();
-  const activeBrand = document.getElementById('filterMerk')?.value || 'Semua';
+  const activeBrands = getMultiSelectValues('filterMerk');
 
   tbody.innerHTML = stats.brandsGrouped.map(b => {
     const dominant = b.hi.indexOf(Math.max(...b.hi)) + 1;
-    const isSelected = activeBrand !== 'Semua' && b.name.toLowerCase() === activeBrand.toLowerCase();
+    const isSelected = activeBrands.length > 0 && activeBrands.some(ab => b.name.toLowerCase() === ab.toLowerCase());
     const action = b.isGroup
       ? `<button class="table-btn-link" onclick="openOtherBrandsModal()">
            Lihat ${b.memberCount} merk <i data-lucide="list" style="width:14px;height:14px;"></i>
@@ -3257,7 +3257,7 @@ function renderL2BrandTable() {
   if (bar) {
     const maxCount = Math.max(...stats.brandsGrouped.map(b => b.count));
     bar.innerHTML = stats.brandsGrouped.map(b => {
-      const isSelected = activeBrand !== 'Semua' && b.name.toLowerCase() === activeBrand.toLowerCase();
+      const isSelected = activeBrands.length > 0 && activeBrands.some(ab => b.name.toLowerCase() === ab.toLowerCase());
       return `
         <div class="brand-bar-item${b.isGroup ? ' is-group' : ''}${isSelected ? ' is-active-brand' : ''}"
 onclick="${b.isGroup ? 'openOtherBrandsModal()' : `openBrandProfileNational('${b.name}')`}"
@@ -3282,7 +3282,7 @@ function renderL2BrandRiskBars() {
   if (!container) return;
 
   const stats = getAssetTypeStats();
-  const activeBrand = document.getElementById('filterMerk')?.value || 'Semua';
+  const activeBrands = getMultiSelectValues('filterMerk');
 
   // Ambil 5 merk dengan jumlah unit HI 4-5 terbanyak (bukan dari 5 besar populasi)
   const sorted = (stats.brands || []).map(b => ({
@@ -3307,7 +3307,7 @@ function renderL2BrandRiskBars() {
   const maxHi45 = Math.max(...rows.map(r => r.hi45), 1);
 
   container.innerHTML = rows.map(r => {
-    const isSelected = activeBrand !== 'Semua' && !r.isGroup && r.name.toLowerCase() === activeBrand.toLowerCase();
+    const isSelected = activeBrands.length > 0 && !r.isGroup && activeBrands.some(ab => r.name.toLowerCase() === ab.toLowerCase());
     const totalBrandCount = r.count || 1;
     const pctOfBrand = (r.hi45 / totalBrandCount) * 100;
     const widthPct = Math.round((r.hi45 / maxHi45) * 100);
@@ -5863,21 +5863,213 @@ function setupFilterListeners() {
   if (tSelect) {
     tSelect.addEventListener('change', onAssetFiltersChanged);
   }
+
+  initMultiSelectFilters();
+}
+
+const MULTI_SELECT_FILTER_IDS = [
+  'filterMerk',
+  'filterHI',
+  'filterUnitInduk',
+  'filterTegangan',
+  'filterUPT',
+  'filterULTG',
+  'filterGI',
+  'filterBay'
+];
+
+function getMultiSelectValues(selectId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return [];
+  if (sel.dataset.multiValues) {
+    try {
+      const parsed = JSON.parse(sel.dataset.multiValues);
+      if (Array.isArray(parsed)) return parsed.filter(v => v && v !== 'Semua');
+    } catch (e) {}
+  }
+  return (sel.value && sel.value !== 'Semua') ? [sel.value] : [];
+}
+window.getMultiSelectValues = getMultiSelectValues;
+
+function syncMultiSelectUI(selectId) {
+  const sel = document.getElementById(selectId);
+  if (!sel) return;
+  const wrap = document.querySelector(`.ms-dropdown[data-select-id="${selectId}"]`);
+  if (!wrap) return;
+
+  const trigger = wrap.querySelector('.ms-trigger');
+  const textEl = wrap.querySelector('.ms-trigger-text');
+  const badgeEl = wrap.querySelector('.ms-count-badge');
+  const listEl = wrap.querySelector('.ms-options-list');
+  const searchInput = wrap.querySelector('.ms-search-input');
+
+  if (trigger) trigger.disabled = !!sel.disabled;
+
+  let selected = getMultiSelectValues(selectId);
+  const validValues = Array.from(sel.options).map(o => o.value).filter(v => v !== 'Semua');
+  selected = selected.filter(v => validValues.includes(v));
+  sel.dataset.multiValues = JSON.stringify(selected);
+
+  const allOpt = Array.from(sel.options).find(o => o.value === 'Semua');
+  const defaultLabel = allOpt ? allOpt.textContent.trim() : 'Semua';
+
+  if (selected.length === 0) {
+    if (textEl) textEl.textContent = defaultLabel;
+    if (badgeEl) badgeEl.hidden = true;
+  } else if (selected.length === 1) {
+    const matchedOpt = Array.from(sel.options).find(o => o.value === selected[0]);
+    if (textEl) textEl.textContent = matchedOpt ? matchedOpt.textContent.trim() : selected[0];
+    if (badgeEl) badgeEl.hidden = true;
+  } else {
+    if (textEl) textEl.textContent = `${selected.length} dipilih`;
+    if (badgeEl) {
+      badgeEl.textContent = String(selected.length);
+      badgeEl.hidden = false;
+    }
+  }
+
+  if (!listEl) return;
+  const query = (searchInput?.value || '').trim().toLowerCase();
+  let html = '';
+
+  const renderOption = (opt) => {
+    const val = opt.value;
+    const label = opt.textContent.trim();
+    if (query && val !== 'Semua' && !label.toLowerCase().includes(query)) return '';
+    const isChecked = val === 'Semua' ? selected.length === 0 : selected.includes(val);
+    return `
+      <label class="ms-option">
+        <input type="checkbox" value="${val.replace(/"/g, '&quot;')}" ${isChecked ? 'checked' : ''} />
+        <span>${label}</span>
+      </label>
+    `;
+  };
+
+  Array.from(sel.children).forEach(child => {
+    if (child.tagName === 'OPTGROUP') {
+      const inner = Array.from(child.children).map(renderOption).join('');
+      if (inner) {
+        html += `<div class="ms-optgroup-label">${child.label}</div>${inner}`;
+      }
+    } else if (child.tagName === 'OPTION') {
+      html += renderOption(child);
+    }
+  });
+
+  listEl.innerHTML = html || `<div style="padding:10px;font-size:12px;color:#64748b;text-align:center;">Tidak ditemukan</div>`;
+
+  listEl.querySelectorAll('input[type="checkbox"]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      const val = cb.value;
+      let next = getMultiSelectValues(selectId);
+      if (val === 'Semua') {
+        next = [];
+      } else if (cb.checked) {
+        if (!next.includes(val)) next.push(val);
+      } else {
+        next = next.filter(v => v !== val);
+      }
+      sel.dataset.multiValues = JSON.stringify(next);
+      sel.value = next.length === 0 ? 'Semua' : next[0];
+      syncMultiSelectUI(selectId);
+      sel.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+  });
+}
+
+function initMultiSelectFilters() {
+  MULTI_SELECT_FILTER_IDS.forEach(selectId => {
+    const sel = document.getElementById(selectId);
+    if (!sel || sel.dataset.msEnhanced === 'true') return;
+    sel.dataset.msEnhanced = 'true';
+    sel.style.display = 'none';
+
+    const wrap = document.createElement('div');
+    wrap.className = 'ms-dropdown';
+    wrap.dataset.selectId = selectId;
+    wrap.innerHTML = `
+      <button type="button" class="ms-trigger" aria-haspopup="listbox" aria-expanded="false">
+        <span class="ms-trigger-text">Semua</span>
+        <span class="ms-trigger-right">
+          <span class="ms-count-badge" hidden>0</span>
+          <svg class="ms-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="6 9 12 15 18 9"></polyline></svg>
+        </span>
+      </button>
+      <div class="ms-menu" role="listbox">
+        <div class="ms-search-wrap">
+          <input type="text" class="ms-search-input" placeholder="Cari opsi..." />
+        </div>
+        <div class="ms-options-list"></div>
+      </div>
+    `;
+    sel.insertAdjacentElement('afterend', wrap);
+
+    const trigger = wrap.querySelector('.ms-trigger');
+    const searchInput = wrap.querySelector('.ms-search-input');
+
+    trigger.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const willOpen = !wrap.classList.contains('is-open');
+      document.querySelectorAll('.ms-dropdown.is-open').forEach(el => {
+        el.classList.remove('is-open');
+        el.querySelector('.ms-trigger')?.setAttribute('aria-expanded', 'false');
+      });
+      if (willOpen) {
+        wrap.classList.add('is-open');
+        trigger.setAttribute('aria-expanded', 'true');
+        if (searchInput) {
+          searchInput.value = '';
+          syncMultiSelectUI(selectId);
+          setTimeout(() => searchInput.focus(), 10);
+        }
+      }
+    });
+
+    wrap.querySelector('.ms-menu').addEventListener('click', (e) => e.stopPropagation());
+    if (searchInput) {
+      searchInput.addEventListener('input', () => syncMultiSelectUI(selectId));
+    }
+
+    const observer = new MutationObserver(() => syncMultiSelectUI(selectId));
+    observer.observe(sel, { childList: true, subtree: true, attributes: true, attributeFilter: ['disabled'] });
+
+    sel.addEventListener('change', () => {
+      if (sel.value === 'Semua' && getMultiSelectValues(selectId).length > 0) {
+        sel.dataset.multiValues = '[]';
+      }
+      syncMultiSelectUI(selectId);
+    });
+
+    syncMultiSelectUI(selectId);
+  });
+
+  if (!window.__msOutsideClickBound) {
+    window.__msOutsideClickBound = true;
+    document.addEventListener('click', () => {
+      document.querySelectorAll('.ms-dropdown.is-open').forEach(el => {
+        el.classList.remove('is-open');
+        el.querySelector('.ms-trigger')?.setAttribute('aria-expanded', 'false');
+      });
+    });
+  }
 }
 
 function onAssetFiltersChanged() {
-  const brand = document.getElementById('filterMerk')?.value || 'Semua';
-  const hi = document.getElementById('filterHI')?.value || 'Semua';
+  const brands = getMultiSelectValues('filterMerk');
+  const his = getMultiSelectValues('filterHI');
+  const brand = brands.length === 0 ? 'Semua' : brands.join(', ');
+  const hi = his.length === 0 ? 'Semua' : his.join(', ');
   const jenis = document.getElementById('filterJenisAset')?.value || 'Power Transformer';
-  const tegangan = document.getElementById('filterTegangan')?.value || 'Semua';
+  const tegangans = getMultiSelectValues('filterTegangan');
+  const tegangan = tegangans.length === 0 ? 'Semua' : tegangans.join(', ');
 
   appState.filters.merk = brand;
   appState.filters.healthIndex = hi;
   appState.filters.jenisAset = jenis;
   appState.filters.tegangan = tegangan;
 
-  if (brand !== 'Semua') {
-    appState.brand = brand;
+  if (brands.length === 1) {
+    appState.brand = brands[0];
   }
   if (jenis) {
     appState.assetType = jenis;
@@ -5887,9 +6079,9 @@ function onAssetFiltersChanged() {
   const summaryEl = document.getElementById('filterActiveSummaryText');
   if (summaryEl) {
     let text = `Fokus: ${jenis}`;
-    if (brand !== 'Semua') text += ` • Merk: ${brand}`;
-    if (hi !== 'Semua') text += ` • ${hi}`;
-    if (tegangan !== 'Semua') text += ` • ${tegangan}`;
+    if (brands.length > 0) text += ` • Merk: ${brand}`;
+    if (his.length > 0) text += ` • ${hi}`;
+    if (tegangans.length > 0) text += ` • ${tegangan}`;
     summaryEl.textContent = text;
   }
 
