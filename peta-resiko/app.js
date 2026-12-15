@@ -2513,7 +2513,7 @@ function setupEventListeners() {
 const REGION_VOLT_CONFIG = {
   JAMALI: {
     name: 'JAMALI (Jawa, Madura, Bali)',
-    unitNames: 'UITJBB, UITJBT, UITJBM',
+    unitNames: 'JBT, JBM, JBB',
     volts: ['500', '275', '150', '70', '30'],
     cells: {
       'Tier-1': { '500': 5, '275': null, '150': 4, '70': 4, '30': 4 },
@@ -2527,7 +2527,7 @@ const REGION_VOLT_CONFIG = {
   },
   SUMATERA: {
     name: 'SUMATERA',
-    unitNames: 'P3BS, BABEL',
+    unitNames: 'P3BS',
     volts: ['500', '275', '150', '70', '30'],
     cells: {
       'Tier-1': { '500': 5, '275': 5, '150': 4, '70': 3, '30': null },
@@ -2554,8 +2554,8 @@ const REGION_VOLT_CONFIG = {
     }
   },
   SULAWESI: {
-    name: 'SULAWESI & INDONESIA TIMUR',
-    unitNames: 'P3BSUL, NTB, NTT, MMU, PPB',
+    name: 'SULAWESI',
+    unitNames: 'P3BSUL',
     volts: ['500', '275', '150', '70', '30'],
     cells: {
       'Tier-1': { '500': null, '275': 5, '150': 5, '70': 4, '30': 4 },
@@ -2566,6 +2566,34 @@ const REGION_VOLT_CONFIG = {
       'Tier-6': { '500': null, '275': null, '150': 2, '70': 2, '30': 2 },
       'Tier-7': { '500': null, '275': null, '150': 2, '70': 2, '30': 2 }
     }
+  },
+  NTB: {
+    name: 'NTB (Nusa Tenggara Barat)',
+    unitNames: 'Dikosongkan sementara',
+    isEmpty: true,
+    volts: ['500', '275', '150', '70', '30'],
+    cells: {}
+  },
+  NTT: {
+    name: 'NTT (Nusa Tenggara Timur)',
+    unitNames: 'Dikosongkan sementara',
+    isEmpty: true,
+    volts: ['500', '275', '150', '70', '30'],
+    cells: {}
+  },
+  MMU: {
+    name: 'MMU (Maluku & Maluku Utara)',
+    unitNames: 'Dikosongkan sementara',
+    isEmpty: true,
+    volts: ['500', '275', '150', '70', '30'],
+    cells: {}
+  },
+  PPB: {
+    name: 'PPB (Papua & Papua Barat)',
+    unitNames: 'Dikosongkan sementara',
+    isEmpty: true,
+    volts: ['500', '275', '150', '70', '30'],
+    cells: {}
   }
 };
 
@@ -2775,7 +2803,7 @@ function openDimensionGuideModal(forceDim) {
 
   // Auto-detect region from current active unit
   const activeUnit = state.selectedUnit || 'UITJBB';
-  guideActiveRegion = (typeof getRegionForUnit === 'function') ? getRegionForUnit(activeUnit) : 'JAMALI';
+  guideActiveRegion = getSubSistemForUnit(activeUnit);
 
   switchGuideDimensionTab(dim);
 
@@ -2905,7 +2933,9 @@ function switchGuideRegion(reg) {
   const cfg = REGION_VOLT_CONFIG[reg] || REGION_VOLT_CONFIG.JAMALI;
   const indText = document.getElementById('guide-unit-indicator-text');
   if (indText) {
-    indText.textContent = `Wilayah Aktif: ${state.selectedUnit || 'UITJBB'} • Region: ${cfg.name} (Unit: ${cfg.unitNames})`;
+    indText.textContent = cfg.isEmpty
+      ? `Wilayah Aktif: ${state.selectedUnit || 'UITJBB'} • Region: ${cfg.name} (Data Point Tier belum diisi / dikosongkan)`
+      : `Wilayah Aktif: ${state.selectedUnit || 'UITJBB'} • Region: ${cfg.name} (Unit: ${cfg.unitNames})`;
   }
 
   renderGuideTierTable(reg);
@@ -2926,6 +2956,27 @@ function renderGuideTierTable(reg) {
       </tr>
     </thead>
   `;
+
+  if (cfg.isEmpty) {
+    const emptyRowsHtml = tiers.map(t => `
+      <tr>
+        <td class="td-tier">${t}</td>
+        ${cfg.volts.map(() => `<td><span class="cell-empty-dash">-</span></td>`).join('')}
+      </tr>
+    `).join('');
+
+    table.innerHTML = headerHtml + `
+      <tbody>
+        ${emptyRowsHtml}
+        <tr>
+          <td colspan="${cfg.volts.length + 1}" class="guide-empty-notice">
+            Data <strong>Point Tier (GI)</strong> untuk wilayah <strong>${reg}</strong> sementara masih dikosongkan.
+          </td>
+        </tr>
+      </tbody>
+    `;
+    return;
+  }
 
   let rowsHtml = tiers.map(t => {
     const cells = cfg.cells[t] || {};
