@@ -481,19 +481,13 @@
 
       <!-- BEBAN GUIDE CONTENT (POINT PEMBEBANAN JAN 2026) -->
       <div id="guide-content-beban" class="modal-guide-content" style="display: none;">
-        <div class="guide-unit-indicator" id="guide-beban-indicator">
-          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>
-          <span id="guide-beban-indicator-text">Wilayah aktif: UITJBB (Sub Sistem JAMALI)</span>
-        </div>
-
-        <!-- Table Container Beban -->
-        <div class="guide-table-scroll">
+        <!-- Table 1 (Atas): Bay Trafo Tenaga -->
+        <div class="guide-table-scroll" style="margin-bottom: 14px;">
           <table class="guide-matrix-table guide-beban-table">
             <thead>
               <tr>
                 <th rowspan="2" class="th-subsistem">Sub Sistem</th>
                 <th colspan="5" class="th-section th-trafo">Bay Trafo Tenaga</th>
-                <th colspan="5" class="th-section th-saluran">Bay Saluran Transmisi</th>
               </tr>
               <tr class="tr-point-cols">
                 <th class="th-pt">1</th>
@@ -501,6 +495,23 @@
                 <th class="th-pt">3</th>
                 <th class="th-pt">4</th>
                 <th class="th-pt">5</th>
+              </tr>
+            </thead>
+            <tbody id="guide-beban-trafo-body">
+              <!-- Rendered dynamically by app.js -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Table 2 (Bawah): Bay Saluran Transmisi / Penghantar -->
+        <div class="guide-table-scroll">
+          <table class="guide-matrix-table guide-beban-table">
+            <thead>
+              <tr>
+                <th rowspan="2" class="th-subsistem">Sub Sistem</th>
+                <th colspan="5" class="th-section th-saluran">Bay Saluran Transmisi / Penghantar</th>
+              </tr>
+              <tr class="tr-point-cols">
                 <th class="th-pt">1</th>
                 <th class="th-pt">2</th>
                 <th class="th-pt">3</th>
@@ -508,12 +519,9 @@
                 <th class="th-pt">5</th>
               </tr>
             </thead>
-            <tbody id="guide-beban-table-body">
+            <tbody id="guide-beban-saluran-body">
               <!-- Rendered dynamically by app.js -->
             </tbody>
-            <tfoot id="guide-beban-table-foot">
-              <!-- Batas bawah rendered by app.js -->
-            </tfoot>
           </table>
         </div>
 
@@ -529,8 +537,7 @@
           </div>
           <ul class="guide-tech-list">
             <li><strong>Pemetaan Kolom Matriks:</strong> Nilai <strong>Point 1 s.d. Point 5</strong> menentukan posisi horizontal (Sumbu X) pada Matriks Risiko (Kolom 1 = Point 1, Kolom 5 = Point 5).</li>
-            <li><strong>Karakteristik Kapasitas Peralatan:</strong> Ambang batas kapasitas pembebanan (MW) dibedakan secara terpisah antara <em>Bay Trafo Tenaga</em> dan <em>Bay Saluran Transmisi</em> sesuai batas kontingensi sistem.</li>
-            <li><strong>Batas Bawah:</strong> Ambang batas bawah per sub sistem menjadi patokan minimal untuk naik ke level point pembebanan berikutnya.</li>
+            <li><strong>Karakteristik Kapasitas Peralatan:</strong> Ambang batas kapasitas pembebanan (MW) dibedakan secara terpisah antara <em>Bay Trafo Tenaga</em> dan <em>Bay Saluran Transmisi / Penghantar</em> sesuai batas kontingensi sistem.</li>
           </ul>
         </div>
       </div>

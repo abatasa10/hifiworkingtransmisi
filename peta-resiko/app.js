@@ -2858,36 +2858,31 @@ function switchGuideDimensionTab(dim) {
 }
 
 function renderGuideBebanTable() {
-  const tbody = document.getElementById('guide-beban-table-body');
-  const tfoot = document.getElementById('guide-beban-table-foot');
-  if (!tbody) return;
-
-  const activeUnit = state.selectedUnit || 'UITJBB';
-  const activeSubSistem = getSubSistemForUnit(activeUnit);
-
-  const indText = document.getElementById('guide-beban-indicator-text');
-  if (indText) {
-    indText.textContent = `Wilayah Aktif: ${activeUnit} • Sub Sistem Terpilih: ${activeSubSistem}`;
-  }
+  const trafoBody = document.getElementById('guide-beban-trafo-body');
+  const saluranBody = document.getElementById('guide-beban-saluran-body');
+  if (!trafoBody || !saluranBody) return;
 
   const subSistems = ['JAMALI', 'SUMATERA', 'KALIMANTAN', 'SULAWESI', 'NTB', 'NTT', 'MMU', 'PPB'];
 
-  tbody.innerHTML = subSistems.map(subKey => {
+  trafoBody.innerHTML = subSistems.map(subKey => {
     const cfg = BEBAN_SUBSISTEM_CONFIG[subKey];
-    const isActive = (subKey === activeSubSistem);
-    const rowClass = isActive ? 'active-subsistem-row' : '';
-    const badge = isActive ? '<span class="badge-active-sub">Aktif</span>' : '';
-
     return `
-      <tr class="${rowClass}">
-        <td class="td-tier td-subsistem-name" style="text-align:left; font-weight:700;">
-          ${subKey} ${badge}
-        </td>
+      <tr>
+        <td class="td-tier td-subsistem-name" style="text-align:left; font-weight:700;">${subKey}</td>
         <td style="color:#0369a1;">${cfg.trafo[1]}</td>
         <td style="color:#0369a1;">${cfg.trafo[2]}</td>
         <td style="color:#0369a1;">${cfg.trafo[3]}</td>
         <td style="color:#0369a1;">${cfg.trafo[4]}</td>
         <td style="color:#0369a1; font-weight:700;">${cfg.trafo[5]}</td>
+      </tr>
+    `;
+  }).join('');
+
+  saluranBody.innerHTML = subSistems.map(subKey => {
+    const cfg = BEBAN_SUBSISTEM_CONFIG[subKey];
+    return `
+      <tr>
+        <td class="td-tier td-subsistem-name" style="text-align:left; font-weight:700;">${subKey}</td>
         <td style="color:#4338ca;">${cfg.transmisi[1]}</td>
         <td style="color:#4338ca;">${cfg.transmisi[2]}</td>
         <td style="color:#4338ca;">${cfg.transmisi[3]}</td>
@@ -2896,31 +2891,6 @@ function renderGuideBebanTable() {
       </tr>
     `;
   }).join('');
-
-  if (tfoot) {
-    tfoot.innerHTML = `
-      <tr style="border-top: 2px solid #cbd5e1; background: #f1f5f9;">
-        <td colspan="11" style="text-align:left; font-weight:700; color:#1e293b; padding: 8px 12px;">
-          Batas Bawah
-        </td>
-      </tr>
-      ${subSistems.map(subKey => {
-        const cfg = BEBAN_SUBSISTEM_CONFIG[subKey];
-        const isActive = (subKey === activeSubSistem);
-        const rowClass = isActive ? 'active-subsistem-row' : '';
-        const badge = isActive ? '<span class="badge-active-sub">Aktif</span>' : '';
-        return `
-          <tr class="${rowClass}">
-            <td class="td-tier td-subsistem-name" style="text-align:left; font-weight:700;">
-              ${subKey} ${badge}
-            </td>
-            ${cfg.batasBawah.trafo.map(v => `<td style="color:#0284c7; font-weight:600;">${v}</td>`).join('')}
-            ${cfg.batasBawah.transmisi.map(v => `<td style="color:#4f46e5; font-weight:600;">${v}</td>`).join('')}
-          </tr>
-        `;
-      }).join('')}
-    `;
-  }
 }
 
 function closeDimensionGuideModal(event) {
