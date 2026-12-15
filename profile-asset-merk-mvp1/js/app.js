@@ -1977,6 +1977,7 @@ window.openBrandAssetListScoped = openBrandAssetListScoped;
 
 function openLevel4AssetListFiltered(hiGroup = 'Semua') {
   appState.l4AssetHiFilter = hiGroup;
+  appState.assetPage = 1;
   switchLevel4Tab('daftar-aset');
 }
 window.openLevel4AssetListFiltered = openLevel4AssetListFiltered;
@@ -4255,7 +4256,16 @@ function filterAndRenderAssetTable() {
     return true;
   });
 
-  const countText = `Menampilkan ${filtered.length} dari ${assets.length} aset`;
+  const pageSize = appState.assetPageSize || 10;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const currentPage = Math.min(Math.max(1, appState.assetPage || 1), totalPages);
+  appState.assetPage = currentPage;
+  const startIdx = (currentPage - 1) * pageSize;
+  const pageItems = filtered.slice(startIdx, startIdx + pageSize);
+
+  const countText = filtered.length === 0
+    ? 'Menampilkan 0 aset'
+    : `Menampilkan ${startIdx + 1}–${Math.min(startIdx + pageSize, filtered.length)} dari ${filtered.length} aset`;
   const countL5 = document.getElementById('assetTableCount');
   const countL4 = document.getElementById('l4AssetTableCount');
   if (countL5) countL5.textContent = countText;
@@ -4277,9 +4287,9 @@ function filterAndRenderAssetTable() {
     }
   }
 
-  const rowsHtml = filtered.length === 0
+  const rowsHtml = pageItems.length === 0
     ? `<tr><td colspan="11" class="text-center" style="padding: 30px; color: var(--text-muted);">Tidak ditemukan aset sesuai filter/kata kunci.</td></tr>`
-    : filtered.map((a, idx) => {
+    : pageItems.map((a, idx) => {
         let hiBadgeClass = `hi-${a.hi}`;
         const ahiMeta = HI_META[Math.max(0, Math.min(4, (a.hi || 2) - 1))];
         const opStatus = a.opStatus || (a.hi === 5 ? 'Tidak Operasi' : 'Operasi');
@@ -4287,7 +4297,7 @@ function filterAndRenderAssetTable() {
 
         return `
           <tr onclick="navigateTo(6, { assetId: '${a.id}' })">
-            <td style="color:var(--text-muted);">${idx + 1}</td>
+            <td style="color:var(--text-muted);">${startIdx + idx + 1}</td>
             <td><strong class="font-mono text-brand-600">${a.id}</strong></td>
             <td><strong>${a.name}</strong></td>
             <td>${a.gi}</td>
@@ -4314,8 +4324,51 @@ function filterAndRenderAssetTable() {
   if (tbodyL5) tbodyL5.innerHTML = rowsHtml;
   if (tbodyL4) tbodyL4.innerHTML = rowsHtml;
 
+  const pagHtml = buildAssetPaginationHtml(filtered.length, currentPage, pageSize, totalPages);
+  const pagL4 = document.getElementById('l4AssetPagination');
+  const pagL5 = document.getElementById('l5AssetPagination');
+  if (pagL4) pagL4.innerHTML = pagHtml;
+  if (pagL5) pagL5.innerHTML = pagHtml;
+
   initLucide();
 }
+
+function buildAssetPaginationHtml(totalItems, currentPage, pageSize, totalPages) {
+  if (totalItems === 0) return '';
+  let pageButtons = '';
+  for (let p = 1; p <= totalPages; p++) {
+    pageButtons += `<button type="button" class="pagination-btn ${p === currentPage ? 'active' : ''}" onclick="setAssetPage(${p})">${p}</button>`;
+  }
+  return `
+    <div class="pagination-info">
+      <span>Baris per halaman:</span>
+      <select class="pagination-size-select" onchange="setAssetPageSize(this.value)">
+        <option value="5" ${pageSize === 5 ? 'selected' : ''}>5</option>
+        <option value="10" ${pageSize === 10 ? 'selected' : ''}>10</option>
+        <option value="25" ${pageSize === 25 ? 'selected' : ''}>25</option>
+      </select>
+      <span>Halaman ${currentPage} dari ${totalPages}</span>
+    </div>
+    <div class="pagination-controls">
+      <button type="button" class="pagination-btn" onclick="setAssetPage(${currentPage - 1})" ${currentPage <= 1 ? 'disabled' : ''}>&lsaquo; Prev</button>
+      ${pageButtons}
+      <button type="button" class="pagination-btn" onclick="setAssetPage(${currentPage + 1})" ${currentPage >= totalPages ? 'disabled' : ''}>Next &rsaquo;</button>
+    </div>
+  `;
+}
+
+function setAssetPage(page) {
+  appState.assetPage = Math.max(1, Number(page) || 1);
+  filterAndRenderAssetTable();
+}
+window.setAssetPage = setAssetPage;
+
+function setAssetPageSize(size) {
+  appState.assetPageSize = Number(size) || 10;
+  appState.assetPage = 1;
+  filterAndRenderAssetTable();
+}
+window.setAssetPageSize = setAssetPageSize;
 
 function openAssetFilterInfo() {
   alert(`Filter diterapkan: Tegangan 150 kV, Wilayah ${getScopeLabel() || 'Nasional (Seluruh Unit Induk)'}`);
@@ -5718,6 +5771,7 @@ function setupFilterListeners() {
       if (clearBtn) clearBtn.hidden = !e.target.value;
 
       if (appState.currentLevel === 5) {
+        appState.assetPage = 1;
         filterAndRenderAssetTable();
         return;
       }
@@ -5758,6 +5812,7 @@ function setupFilterListeners() {
   if (tableSearchInput) {
     tableSearchInput.addEventListener('input', (e) => {
       appState.filters.searchQuery = e.target.value;
+      appState.assetPage = 1;
       filterAndRenderAssetTable();
     });
   }
@@ -5766,6 +5821,7 @@ function setupFilterListeners() {
   if (l4TableSearchInput) {
     l4TableSearchInput.addEventListener('input', (e) => {
       appState.filters.searchQuery = e.target.value;
+      appState.assetPage = 1;
       filterAndRenderAssetTable();
     });
   }
