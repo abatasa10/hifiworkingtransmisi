@@ -3299,28 +3299,32 @@ function renderL2BrandRiskBars() {
       isGroup: true,
       memberCount: rest.length,
       members: rest,
+      count: rest.reduce((s, r) => s + (r.count || 0), 0),
       hi45: rest.reduce((s, r) => s + r.hi45, 0)
     });
   }
 
-  const totalHi45 = sorted.reduce((s, r) => s + r.hi45, 0) || 1;
   const maxHi45 = Math.max(...rows.map(r => r.hi45), 1);
 
   container.innerHTML = rows.map(r => {
     const isSelected = activeBrand !== 'Semua' && !r.isGroup && r.name.toLowerCase() === activeBrand.toLowerCase();
-    const pctOfHi45 = (r.hi45 / totalHi45) * 100;
+    const totalBrandCount = r.count || 1;
+    const pctOfBrand = (r.hi45 / totalBrandCount) * 100;
     const widthPct = Math.round((r.hi45 / maxHi45) * 100);
+    const tooltipText = r.isGroup
+      ? `${fmtInt(r.hi45)} unit HI 4–5 dari ${fmtInt(totalBrandCount)} total aset ${r.memberCount} merk lainnya (${fmtPct(pctOfBrand)}) • Klik untuk lihat rincian`
+      : `${r.name}: ${fmtInt(r.hi45)} unit HI 4–5 dari ${fmtInt(totalBrandCount)} total aset (${fmtPct(pctOfBrand)}) • Klik untuk lihat daftar aset HI 4–5`;
     return `
       <div class="brand-bar-item${r.isGroup ? ' is-group' : ''}${isSelected ? ' is-active-brand' : ''}"
            onclick="${r.isGroup ? 'openOtherBrandsRiskModal()' : `openBrandAssetListScoped('${r.name}', 'HI45')`}"
            style="${isSelected ? 'background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; padding: 4px 8px;' : ''}"
-           title="${r.isGroup ? `Klik untuk lihat daftar ${r.memberCount} merk lainnya (HI 4–5)` : `Klik untuk lihat daftar aset HI 4–5 merk ${r.name}`}">
+           title="${tooltipText}">
         <div class="brand-bar-name">${r.name}${r.isGroup ? ` <span class="brand-bar-badge">${r.memberCount}</span>` : ''}${isSelected ? ' 🏷️' : ''}</div>
         <div class="brand-bar-track">
           <div class="brand-bar-fill" style="width: ${widthPct}%; background: ${isSelected ? '#c2410c' : '#ea580c'};"></div>
         </div>
-        <div class="brand-bar-metric">
-          ${fmtInt(r.hi45)} <span style="font-size:11px;color:var(--text-muted);font-weight:normal;">(${fmtPct(pctOfHi45)})</span>
+        <div class="brand-bar-metric" title="Persentase terhadap total aset ${r.name}: ${fmtInt(r.hi45)} / ${fmtInt(totalBrandCount)} unit (${fmtPct(pctOfBrand)})">
+          ${fmtInt(r.hi45)} <span style="font-size:11px;color:var(--text-muted);font-weight:normal;">(${fmtPct(pctOfBrand)})</span>
         </div>
       </div>
     `;
