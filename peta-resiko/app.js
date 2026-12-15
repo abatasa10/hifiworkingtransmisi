@@ -2605,7 +2605,7 @@ let guideActiveRegion = 'JAMALI';
 const BEBAN_SUBSISTEM_CONFIG = {
   JAMALI: {
     name: 'JAMALI (Jawa, Madura, Bali)',
-    unitNames: 'UITJBB, UITJBT, UITJBM',
+    unitNames: 'JBT, JBM, JBB',
     trafo: {
       1: '<80',
       2: '80 s.d <160',
@@ -2627,7 +2627,7 @@ const BEBAN_SUBSISTEM_CONFIG = {
   },
   SUMATERA: {
     name: 'SUMATERA',
-    unitNames: 'P3BS, BABEL',
+    unitNames: 'P3BS',
     trafo: {
       1: '<70',
       2: '70 s.d <140',
@@ -2898,15 +2898,27 @@ function renderGuideBebanTable() {
   }).join('');
 
   if (tfoot) {
-    const activeCfg = BEBAN_SUBSISTEM_CONFIG[activeSubSistem] || BEBAN_SUBSISTEM_CONFIG.JAMALI;
     tfoot.innerHTML = `
-      <tr style="border-top: 2px solid #cbd5e1; background: #f8fafc;">
-        <td style="text-align:left; font-weight:700; color:#1e293b; padding-left:12px;">
-          Batas Bawah (${activeSubSistem})
+      <tr style="border-top: 2px solid #cbd5e1; background: #f1f5f9;">
+        <td colspan="11" style="text-align:left; font-weight:700; color:#1e293b; padding: 8px 12px;">
+          Batas Bawah
         </td>
-        ${activeCfg.batasBawah.trafo.map(v => `<td style="color:#0284c7; font-weight:700;">${v}</td>`).join('')}
-        ${activeCfg.batasBawah.transmisi.map(v => `<td style="color:#4f46e5; font-weight:700;">${v}</td>`).join('')}
       </tr>
+      ${subSistems.map(subKey => {
+        const cfg = BEBAN_SUBSISTEM_CONFIG[subKey];
+        const isActive = (subKey === activeSubSistem);
+        const rowClass = isActive ? 'active-subsistem-row' : '';
+        const badge = isActive ? '<span class="badge-active-sub">Aktif</span>' : '';
+        return `
+          <tr class="${rowClass}">
+            <td class="td-tier td-subsistem-name" style="text-align:left; font-weight:700;">
+              ${subKey} ${badge}
+            </td>
+            ${cfg.batasBawah.trafo.map(v => `<td style="color:#0284c7; font-weight:600;">${v}</td>`).join('')}
+            ${cfg.batasBawah.transmisi.map(v => `<td style="color:#4f46e5; font-weight:600;">${v}</td>`).join('')}
+          </tr>
+        `;
+      }).join('')}
     `;
   }
 }
