@@ -3063,79 +3063,7 @@ function renderL2ChartForTab(tabId) {
   }
 
   if (tabId === 'profil-merk') {
-    const riskCanvas = document.getElementById('canvasL2BrandRisk');
-    if (!riskCanvas) return;
-    if (chartL2BrandRisk) chartL2BrandRisk.destroy();
-    const rows = stats.brandsGrouped.map(b => ({
-      name: b.name,
-      displayName: b.isGroup ? `${b.name} (${b.memberCount} merk)` : b.name,
-      hi45: b.hiCounts[3] + b.hiCounts[4],
-      pct: b.hi[3] + b.hi[4],
-      isGroup: b.isGroup,
-      memberCount: b.memberCount || 0,
-      members: b.members || []
-    })).sort((a, b) => b.hi45 - a.hi45);
-
-    chartL2BrandRisk = new Chart(riskCanvas, {
-      type: 'bar',
-      data: {
-        labels: rows.map(r => r.displayName),
-        datasets: [{
-          label: `Unit HI 4–5 — ${scope.label}`,
-          data: rows.map(r => r.hi45),
-          backgroundColor: rows.map(r => r.isGroup ? '#ea580c' : '#f97316'),
-          borderRadius: 4
-        }]
-      },
-      options: {
-        indexAxis: 'y',
-        responsive: true,
-        maintainAspectRatio: false,
-        onHover: (event, elements) => {
-          if (event?.native?.target) {
-            event.native.target.style.cursor = elements.length ? 'pointer' : 'default';
-          }
-        },
-        onClick: (event, elements) => {
-          if (!elements.length) return;
-          const row = rows[elements[0].index];
-          if (!row) return;
-          if (row.isGroup) {
-            openOtherBrandsModal();
-          } else {
-            openBrandAssetListScoped(row.name, 'HI45');
-          }
-        },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            callbacks: {
-              label: (item) => `${fmtInt(item.parsed.x)} unit HI 4–5 (${fmtPct(rows[item.dataIndex].pct)})`,
-              afterLabel: (item) => {
-                const row = rows[item.dataIndex];
-                if (!row.isGroup || !row.members.length) {
-                  return 'Klik batang untuk langsung buka daftar aset';
-                }
-                const topNames = row.members
-                  .slice()
-                  .sort((a, b) => (b.hiCounts[3] + b.hiCounts[4]) - (a.hiCounts[3] + a.hiCounts[4]))
-                  .slice(0, 5)
-                  .map(m => `${m.name} (${fmtInt(m.hiCounts[3] + m.hiCounts[4])})`);
-                const rest = row.memberCount - topNames.length;
-                return [
-                  `Termasuk: ${topNames.join(', ')}${rest > 0 ? `, +${rest} merk lainnya` : ''}`,
-                  'Klik batang untuk rincian semua merk'
-                ];
-              }
-            }
-          }
-        },
-        scales: {
-          x: { grid: { color: '#f1f5f9' }, beginAtZero: true, ticks: { font } },
-          y: { grid: { display: false }, ticks: { font } }
-        }
-      }
-    });
+    renderL2BrandRiskBars();
     return;
   }
 
@@ -3346,7 +3274,92 @@ onclick="${b.isGroup ? 'openOtherBrandsModal()' : `openBrandProfileNational('${b
       `;
     }).join('');
   }
+  renderL2BrandRiskBars();
 }
+
+function renderL2BrandRiskBars() {
+  const container = document.getElementById('l2BrandRiskBarContainer');
+  if (!container) return;
+
+  const stats = getAssetTypeStats();
+  const activeBrand = document.getElementById('filterMerk')?.value || 'Semua';
+
+  // Ambil 5 merk dengan jumlah unit HI 4-5 terbanyak (bukan dari 5 besar populasi)
+  const sorted = (stats.brands || []).map(b => ({
+    ...b,
+    hi45: (b.hiCounts?.[3] || 0) + (b.hiCounts?.[4] || 0)
+  })).sort((a, b) => b.hi45 - a.hi45);
+
+  const top5 = sorted.slice(0, 5);
+  const rest = sorted.slice(5);
+  const rows = [...top5];
+  if (rest.length > 0) {
+    rows.push({
+      name: 'Lainnya',
+      isGroup: true,
+      memberCount: rest.length,
+      members: rest,
+      hi45: rest.reduce((s, r) => s + r.hi45, 0)
+    });
+  }
+
+  const totalHi45 = sorted.reduce((s, r) => s + r.hi45, 0) || 1;
+  const maxHi45 = Math.max(...rows.map(r => r.hi45), 1);
+
+  container.innerHTML = rows.map(r => {
+    const isSelected = activeBrand !== 'Semua' && !r.isGroup && r.name.toLowerCase() === activeBrand.toLowerCase();
+    const pctOfHi45 = (r.hi45 / totalHi45) * 100;
+    const widthPct = Math.round((r.hi45 / maxHi45) * 100);
+    return `
+      <div class="brand-bar-item${r.isGroup ? ' is-group' : ''}${isSelected ? ' is-active-brand' : ''}"
+           onclick="${r.isGroup ? 'openOtherBrandsRiskModal()' : `openBrandAssetListScoped('${r.name}', 'HI45')`}"
+           style="${isSelected ? 'background: #fff7ed; border: 1px solid #fed7aa; border-radius: 6px; padding: 4px 8px;' : ''}"
+           title="${r.isGroup ? `Klik untuk lihat daftar ${r.memberCount} merk lainnya (HI 4–5)` : `Klik untuk lihat daftar aset HI 4–5 merk ${r.name}`}">
+        <div class="brand-bar-name">${r.name}${r.isGroup ? ` <span class="brand-bar-badge">${r.memberCount}</span>` : ''}${isSelected ? ' 🏷️' : ''}</div>
+        <div class="brand-bar-track">
+          <div class="brand-bar-fill" style="width: ${widthPct}%; background: ${isSelected ? '#c2410c' : '#ea580c'};"></div>
+        </div>
+        <div class="brand-bar-metric">
+          ${fmtInt(r.hi45)} <span style="font-size:11px;color:var(--text-muted);font-weight:normal;">(${fmtPct(pctOfHi45)})</span>
+        </div>
+      </div>
+    `;
+  }).join('');
+}
+
+function openOtherBrandsRiskModal() {
+  const stats = getAssetTypeStats();
+  const scope = getScopeStats();
+  const sorted = (stats.brands || []).map(b => ({
+    ...b,
+    hi45: (b.hiCounts?.[3] || 0) + (b.hiCounts?.[4] || 0)
+  })).sort((a, b) => b.hi45 - a.hi45);
+  const rest = sorted.slice(5);
+  if (!rest.length) return;
+
+  openBrandModal({
+    eyebrow: `Kategori Lainnya • ${rest.length} merk`,
+    title: 'Rincian Unit HI 4–5 Merk Lainnya',
+    subtitle: `Diurutkan berdasarkan jumlah unit HI 4–5 terbanyak di luar 5 merk teratas — ${scope.label}.`,
+    head: ['Merk', 'Total Unit', 'Unit HI 4–5', '% dari Merk', 'Umur', ''],
+    rows: rest.map(m => `
+      <tr class="row-clickable" onclick="closeBrandModal(); openBrandAssetListScoped('${m.name}', 'HI45');" title="Klik untuk melihat daftar aset HI 4–5 ${m.name}">
+        <td><strong class="text-brand-600">${m.name}</strong></td>
+        <td style="text-align:right;" class="font-mono">${fmtInt(m.count)}</td>
+        <td style="text-align:right;color:#ea580c;font-weight:700;" class="font-mono">${fmtInt(m.hi45)}</td>
+        <td style="text-align:right;" class="font-mono">${fmtPct((m.hi45 / (m.count || 1)) * 100)}</td>
+        <td style="text-align:right;" class="font-mono">${fmtNum(m.avgAge, 1)} thn</td>
+        <td style="text-align:right;">
+          <button class="table-btn-link" onclick="event.stopPropagation(); closeBrandModal(); openBrandAssetListScoped('${m.name}', 'HI45');">
+            Detail <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
+          </button>
+        </td>
+      </tr>
+    `).join(''),
+    footer: `${rest.length} merk lainnya menyumbang ${fmtInt(rest.reduce((s, r) => s + r.hi45, 0))} unit HI 4–5 di ${scope.label}.`
+  });
+}
+window.openOtherBrandsRiskModal = openOtherBrandsRiskModal;
 
 // Modal daftar merk di dalam kategori "Lainnya" (19 merk, scope-aware).
 function openOtherBrandsModal() {
