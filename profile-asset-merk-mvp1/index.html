@@ -179,11 +179,11 @@
 
         <select class="filter-select filter-select-clean" id="filterHI" onchange="onAssetFiltersChanged()" title="Health Index (AHI)">
           <option value="Semua">Semua AHI (1–5)</option>
-          <option value="HI 1">HI 1 — Sangat Baik</option>
-          <option value="HI 2">HI 2 — Baik</option>
-          <option value="HI 3">HI 3 — Cukup</option>
-          <option value="HI 4">HI 4 — Perlu Perhatian</option>
-          <option value="HI 5">HI 5 — Buruk</option>
+          <option value="HI 1">1 - Very Good</option>
+          <option value="HI 2">2 - Good</option>
+          <option value="HI 3">3 - Fair</option>
+          <option value="HI 4">4 - Poor</option>
+          <option value="HI 5">5 - Critical</option>
           <option value="HI 4-5">Prioritas: HI 4 & 5</option>
         </select>
 
@@ -351,16 +351,6 @@
           </div>
           <div class="kpi-card">
             <div class="kpi-card-top">
-              <span class="kpi-label">Rata-rata Health Index</span>
-              <div class="kpi-icon-small"><i data-lucide="activity"></i></div>
-            </div>
-            <div class="kpi-value-row">
-              <span class="kpi-value" id="l2KpiAvgHI">2,74</span>
-              <span class="kpi-badge brand" id="l2KpiAvgHIBadge">Cukup</span>
-            </div>
-          </div>
-          <div class="kpi-card">
-            <div class="kpi-card-top">
               <span class="kpi-label">Unit HI 4–5</span>
               <div class="kpi-icon-small"><i data-lucide="alert-triangle"></i></div>
             </div>
@@ -481,23 +471,23 @@
           <div class="legend-items">
             <div class="legend-row">
               <span class="hi-dot hi-dot-1"></span>
-              <span>HI 1 — Sangat Baik</span>
+              <span>1 - Very Good</span>
             </div>
             <div class="legend-row">
               <span class="hi-dot hi-dot-2"></span>
-              <span>HI 2 — Baik</span>
+              <span>2 - Good</span>
             </div>
             <div class="legend-row">
               <span class="hi-dot hi-dot-3"></span>
-              <span>HI 3 — Cukup</span>
+              <span>3 - Fair</span>
             </div>
             <div class="legend-row">
               <span class="hi-dot hi-dot-4"></span>
-              <span>HI 4 — Perlu Perhatian</span>
+              <span>4 - Poor</span>
             </div>
             <div class="legend-row">
               <span class="hi-dot hi-dot-5"></span>
-              <span>HI 5 — Buruk</span>
+              <span>5 - Critical</span>
             </div>
           </div>
         </div>
@@ -589,17 +579,17 @@
                 <div class="mini-stat">
                   <div class="mini-stat-label">HI 1–2</div>
                   <div class="mini-stat-value" id="l2Hi12Val">—</div>
-                  <div class="mini-stat-sub" id="l2Hi12Sub">Baik</div>
+                  <div class="mini-stat-sub" id="l2Hi12Sub">Very Good – Good</div>
                 </div>
                 <div class="mini-stat">
                   <div class="mini-stat-label">HI 3</div>
                   <div class="mini-stat-value" id="l2Hi3Val">—</div>
-                  <div class="mini-stat-sub">Cukup</div>
+                  <div class="mini-stat-sub">Fair</div>
                 </div>
                 <div class="mini-stat">
                   <div class="mini-stat-label">HI 4–5</div>
                   <div class="mini-stat-value" id="l2Hi45Val">—</div>
-                  <div class="mini-stat-sub">Perlu perhatian</div>
+                  <div class="mini-stat-sub">Poor – Critical</div>
                 </div>
               </div>
               <div class="metric-list" id="l2HiList"></div>
@@ -633,7 +623,7 @@
                 <tbody id="l2ProvTableBody"></tbody>
               </table>
               <p style="font-size: 11px; color: var(--text-subtle); margin-top: 8px;" id="tableProvFootnote">
-                ¹ Rata-rata HI dan Unit HI 4–5 pada tabel ini mencakup seluruh aset di wilayah tersebut, sedangkan kolom
+                ¹ Unit HI 4–5 pada tabel ini mencakup seluruh aset di wilayah tersebut, sedangkan kolom
                 di samping mencerminkan rincian jenis aset terpilih.
               </p>
             </div>
@@ -682,8 +672,7 @@
                   <tr>
                     <th>Merk / Pabrikan</th>
                     <th style="text-align: right;">Unit</th>
-                    <th style="text-align: right;">Pangsa Pasar</th>
-                    <th style="text-align: right;">Rata-rata HI</th>
+                    <th style="text-align: right;">% Populasi</th>
                     <th style="text-align: right;">HI 1–2</th>
                     <th style="text-align: right;">HI 4–5</th>
                     <th style="text-align: right;">Avg. Umur</th>
@@ -716,8 +705,7 @@
                 <div style="font-size: 24px; font-weight: 800; font-family: var(--font-mono); color: var(--text-main);">
                   <span id="l2PtCount">842</span> <span
                     style="font-size: 13px; font-weight: 500; color: var(--text-muted);">unit</span></div>
-                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;" id="l2PtMeta">Rata-rata HI:
-                  2,74 • 12 Merk</div>
+                <div style="font-size: 12px; color: var(--text-muted); margin-top: 4px;" id="l2PtMeta">12 Merk</div>
               </div>
               <div class="metric-list" id="l2PtSpecList"></div>
               <button class="btn-action-primary" id="l2PtCardBtn" style="margin-top: 12px;" onclick="navigateTo(3)">
@@ -815,7 +803,7 @@
                   <tr>
                     <th>Kelompok Umur</th>
                     <th style="text-align: right;">Unit</th>
-                    <th style="text-align: right;">Pangsa</th>
+                    <th style="text-align: right;">% Populasi</th>
                     <th style="text-align: right;" id="thKapasitasAge">Kapasitas (MVA)</th>
                     <th>Kondisi</th>
                     <th style="text-align: right;">Aksi</th>
@@ -871,16 +859,6 @@
           </div>
           <div class="kpi-value-row">
             <span class="kpi-value" id="l3KpiBrands">12</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-top">
-            <span class="kpi-label">Rata-rata HI</span>
-            <div class="kpi-icon-small"><i data-lucide="activity"></i></div>
-          </div>
-          <div class="kpi-value-row">
-            <span class="kpi-value" id="l3KpiAvgHI">2,74</span>
-            <span class="kpi-badge brand">Baik</span>
           </div>
         </div>
         <div class="kpi-card">
@@ -995,12 +973,11 @@
             <thead>
               <tr>
                 <th>Merk</th>
-                <th>HI 1 (Sangat Baik)</th>
-                <th>HI 2 (Baik)</th>
-                <th>HI 3 (Cukup)</th>
-                <th>HI 4 (Perhatian)</th>
-                <th>HI 5 (Buruk)</th>
-                <th>Rata-rata HI</th>
+                <th>HI 1 (Very Good)</th>
+                <th>HI 2 (Good)</th>
+                <th>HI 3 (Fair)</th>
+                <th>HI 4 (Poor)</th>
+                <th>HI 5 (Critical)</th>
                 <th>Aksi</th>
               </tr>
             </thead>
@@ -1020,8 +997,7 @@
                 <i data-lucide="calendar" style="color: var(--brand-primary); width:18px;height:18px;"></i>
                 Sebaran Umur Aset per Merk
               </h2>
-              <span class="card-subtitle">Pengelompokan umur 0–5 thn, 6–10 thn, 11–20 thn, 21–30 thn, dan &gt;30
-                thn</span>
+              <span class="card-subtitle">Pengelompokan umur 0–5 thn, 6–10 thn, 11–20 thn, 21–30 thn, 31–40 thn, dan &gt;40 thn</span>
             </div>
           </div>
           <div style="height: 280px; width: 100%;">
@@ -1095,15 +1071,6 @@
         </div>
         <div class="kpi-card">
           <div class="kpi-card-top">
-            <span class="kpi-label">Rata-rata HI</span>
-            <div class="kpi-icon-small"><i data-lucide="activity"></i></div>
-          </div>
-          <div class="kpi-value-row">
-            <span class="kpi-value" id="l4KpiAvgHI">2,78</span>
-          </div>
-        </div>
-        <div class="kpi-card">
-          <div class="kpi-card-top">
             <span class="kpi-label">Avg Umur</span>
             <div class="kpi-icon-small"><i data-lucide="clock"></i></div>
           </div>
@@ -1124,9 +1091,9 @@
         </div>
 
         <!-- 3 Clickable HI Cards -> Langsung ke Daftar Aset terfilter -->
-        <div class="kpi-card is-clickable-kpi" onclick="openLevel4AssetListFiltered('HI12')" title="Klik untuk melihat daftar aset HI 1–2 (Baik)">
+        <div class="kpi-card is-clickable-kpi" onclick="openLevel4AssetListFiltered('HI12')" title="Klik untuk melihat daftar aset HI 1–2 (Very Good – Good)">
           <div class="kpi-card-top">
-            <span class="kpi-label">HI 1–2 (Baik)</span>
+            <span class="kpi-label">HI 1–2 (Very Good – Good)</span>
             <div class="kpi-icon-small"><i data-lucide="check-circle-2"></i></div>
           </div>
           <div class="kpi-value-row">
@@ -1135,9 +1102,9 @@
           </div>
           <div class="kpi-click-hint">Lihat daftar <i data-lucide="arrow-right"></i></div>
         </div>
-        <div class="kpi-card is-clickable-kpi" onclick="openLevel4AssetListFiltered('HI3')" title="Klik untuk melihat daftar aset HI 3 (Cukup)">
+        <div class="kpi-card is-clickable-kpi" onclick="openLevel4AssetListFiltered('HI3')" title="Klik untuk melihat daftar aset HI 3 (Fair)">
           <div class="kpi-card-top">
-            <span class="kpi-label">HI 3 (Cukup)</span>
+            <span class="kpi-label">HI 3 (Fair)</span>
             <div class="kpi-icon-small"><i data-lucide="help-circle"></i></div>
           </div>
           <div class="kpi-value-row">
@@ -1146,9 +1113,9 @@
           </div>
           <div class="kpi-click-hint">Lihat daftar <i data-lucide="arrow-right"></i></div>
         </div>
-        <div class="kpi-card is-clickable-kpi" onclick="openLevel4AssetListFiltered('HI45')" title="Klik untuk melihat daftar aset HI 4–5 (Kritis)">
+        <div class="kpi-card is-clickable-kpi" onclick="openLevel4AssetListFiltered('HI45')" title="Klik untuk melihat daftar aset HI 4–5 (Poor – Critical)">
           <div class="kpi-card-top">
-            <span class="kpi-label">HI 4–5 (Kritis)</span>
+            <span class="kpi-label">HI 4–5 (Poor – Critical)</span>
             <div class="kpi-icon-small"><i data-lucide="alert-triangle"></i></div>
           </div>
           <div class="kpi-value-row">
@@ -1283,8 +1250,6 @@
                 <th>Kelompok Umur</th>
                 <th>Jumlah Aset</th>
                 <th>Persentase</th>
-                <th>Rata-rata HI</th>
-                <th>Rekomendasi Pemeliharaan</th>
               </tr>
             </thead>
             <tbody>
@@ -1292,36 +1257,31 @@
                 <td><strong>0–5 tahun</strong></td>
                 <td class="font-mono">22 unit</td>
                 <td>12%</td>
-                <td><span class="badge-hi hi-1"><span class="hi-dot hi-dot-1"></span> HI 1 (1,8)</span></td>
-                <td>Inspeksi berkala dan garansi pabrikan</td>
               </tr>
               <tr>
                 <td><strong>6–10 tahun</strong></td>
                 <td class="font-mono">33 unit</td>
                 <td>18%</td>
-                <td><span class="badge-hi hi-2"><span class="hi-dot hi-dot-2"></span> HI 2 (2,2)</span></td>
-                <td>Uji dielektrik rutin 2 tahunan</td>
               </tr>
               <tr>
                 <td><strong>11–20 tahun</strong></td>
                 <td class="font-mono">58 unit</td>
                 <td>32%</td>
-                <td><span class="badge-hi hi-3"><span class="hi-dot hi-dot-3"></span> HI 3 (2,8)</span></td>
-                <td>Uji DGA tahunan & perawatan tap changer</td>
               </tr>
               <tr>
                 <td><strong>21–30 tahun</strong></td>
                 <td class="font-mono">47 unit</td>
                 <td>26%</td>
-                <td><span class="badge-hi hi-4"><span class="hi-dot hi-dot-4"></span> HI 4 (3,7)</span></td>
-                <td>Purifikasi minyak, monitoring gas online berkala</td>
               </tr>
               <tr>
-                <td><strong>&gt; 30 tahun</strong></td>
-                <td class="font-mono">22 unit</td>
-                <td>12%</td>
-                <td><span class="badge-hi hi-5"><span class="hi-dot hi-dot-5"></span> HI 5 (4,3)</span></td>
-                <td>Prioritas perencanaan penggantian unit (RKAP)</td>
+                <td><strong>31–40 tahun</strong></td>
+                <td class="font-mono">15 unit</td>
+                <td>8%</td>
+              </tr>
+              <tr>
+                <td><strong>&gt;40 tahun</strong></td>
+                <td class="font-mono">7 unit</td>
+                <td>4%</td>
               </tr>
             </tbody>
           </table>
@@ -1382,9 +1342,9 @@
                   <th>Bay</th>
                   <th>Tegangan</th>
                   <th>Tahun Operasi</th>
-                  <th>Umur (Thn)</th>
+                  <th>Umur</th>
                   <th>Health Index</th>
-                  <th>Status</th>
+                  <th>Status Operasi</th>
                   <th>Aksi</th>
                 </tr>
               </thead>
@@ -1478,9 +1438,9 @@
                 <th>Bay</th>
                 <th>Tegangan</th>
                 <th>Tahun Operasi</th>
-                <th>Umur (Thn)</th>
+                <th>Umur</th>
                 <th>Health Index</th>
-                <th>Status</th>
+                <th>Status Operasi</th>
                 <th style="text-align: right;">Aksi</th>
               </tr>
             </thead>
@@ -1526,7 +1486,7 @@
           <div class="l6-score-col">
             <div class="l6-score-pill" id="l6ScorePill">
               <div class="l6-score-pill-lbl">HEALTH INDEX</div>
-              <div class="l6-score-pill-val" id="l6ScoreVal">HI 2 &mdash; Baik</div>
+              <div class="l6-score-pill-val" id="l6ScoreVal">2 - Good</div>
             </div>
             <div class="l6-sub-metrics">
               <div class="l6-sub-item">
@@ -1563,7 +1523,7 @@
               <div class="l6-kv-row"><span class="k">Nama / Tipe</span><span class="v" id="detailAssetName">Trafo 1</span></div>
               <div class="l6-kv-row"><span class="k">Tegangan</span><span class="v" id="detailAssetVoltage">150 kV</span></div>
               <div class="l6-kv-row"><span class="k">Tahun Operasi</span><span class="v" id="detailAssetYear">2008</span></div>
-              <div class="l6-kv-row"><span class="k">Status Aset</span><span class="v" id="detailAssetStatus">Beroperasi</span></div>
+              <div class="l6-kv-row"><span class="k">Status Aset</span><span class="v" id="detailAssetStatus">Operasi</span></div>
               <div class="l6-kv-row"><span class="k">Usia Aset</span><span class="v" id="detailAssetAge">18 tahun</span></div>
             </div>
           </div>
@@ -1573,7 +1533,7 @@
         <div class="l6-alert-banner" id="l6AlertBanner">
           <div class="l6-alert-icon">!</div>
           <div>
-            <div class="l6-alert-title" id="l6AlertTitle">Status Peralatan Baik!</div>
+            <div class="l6-alert-title" id="l6AlertTitle">Status Peralatan Good!</div>
             <div class="l6-alert-desc" id="l6AlertDesc">Pantau pembebanan dan jadwalkan inspeksi rutin berkala.</div>
           </div>
         </div>

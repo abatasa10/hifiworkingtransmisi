@@ -1075,10 +1075,20 @@ function hiProfile(avgHI) {
   return distribute(100, [22 + d * 10, 30 - d * 2, 28, 14 - d * 6, 6 + d * 2].map(w => Math.max(w, 1.5)));
 }
 
-// Turunkan sebaran umur 0–5 / 6–10 / 11–20 / 21–30 / >30 dari rata-rata umur.
+// Turunkan sebaran umur 0–5 / 6–10 / 11–20 / 21–30 / 31–40 / >40 dari rata-rata umur.
+function expandAge6(ageArr) {
+  if (!Array.isArray(ageArr)) return [12, 18, 32, 26, 8, 4];
+  if (ageArr.length >= 6) return ageArr.slice(0, 6);
+  const over30 = Number(ageArr[4] || 0);
+  const b31_40 = Math.round(over30 * 0.65);
+  const bOver40 = Math.max(0, over30 - b31_40);
+  return [ageArr[0] || 0, ageArr[1] || 0, ageArr[2] || 0, ageArr[3] || 0, b31_40, bOver40];
+}
+
 function ageProfile(avgAge) {
   const d = (avgAge || 18) - 18;
-  return distribute(100, [30 - d * 1.6, 22 - d * 0.6, 26, 14 + d * 0.8, 8 + d * 0.8].map(w => Math.max(w, 2)));
+  const base5 = distribute(100, [30 - d * 1.6, 22 - d * 0.6, 26, 14 + d * 0.8, 8 + d * 0.8].map(w => Math.max(w, 2)));
+  return expandAge6(base5);
 }
 
 // Rakit katalog merk utuh (5 merk utama + merk minor) untuk konfigurasi jenis aset
@@ -1195,16 +1205,16 @@ const assetList = [
 // agregat seluruh wilayah Jawa, atau satu provinsi tertentu.
 // -------------------------------------------------------------
 const SCOPE_BASE_KEY = 'jawa-barat';
-const AGE_BUCKETS = ['0–5 tahun', '6–10 tahun', '11–20 tahun', '21–30 tahun', '>30 tahun'];
+const AGE_BUCKETS = ['0–5 tahun', '6–10 tahun', '11–20 tahun', '21–30 tahun', '31–40 tahun', '>40 tahun'];
 const TREN_YEARS = ['2021', '2022', '2023', '2024', '2025', '2026'];
 // Bentuk tren relatif terhadap HI akhir (dari data ABB: 2,35 → 2,78)
 const TREN_SHAPE = [0.845, 0.881, 0.928, 0.953, 0.978, 1];
 const HI_META = [
-  { label: 'HI 1 — Sangat Baik', short: 'HI 1 (Sangat Baik)', color: '#2563eb', status: 'Sangat Baik' },
-  { label: 'HI 2 — Baik', short: 'HI 2 (Baik)', color: '#10b981', status: 'Baik' },
-  { label: 'HI 3 — Cukup', short: 'HI 3 (Cukup)', color: '#f59e0b', status: 'Cukup' },
-  { label: 'HI 4 — Perlu Perhatian', short: 'HI 4 (Perhatian)', color: '#f97316', status: 'Perlu Perhatian' },
-  { label: 'HI 5 — Buruk', short: 'HI 5 (Buruk)', color: '#ef4444', status: 'Prioritas' }
+  { label: '1 - Very Good', short: '1 - Very Good', color: '#2563eb', status: 'Very Good' },
+  { label: '2 - Good', short: '2 - Good', color: '#10b981', status: 'Good' },
+  { label: '3 - Fair', short: '3 - Fair', color: '#f59e0b', status: 'Fair' },
+  { label: '4 - Poor', short: '4 - Poor', color: '#f97316', status: 'Poor' },
+  { label: '5 - Critical', short: '5 - Critical', color: '#ef4444', status: 'Critical' }
 ];
 
 function fmtInt(n) {
@@ -1521,8 +1531,9 @@ function getAssetTypeStats() {
 }
 
 function buildAgeBuckets(brand) {
-  const counts = distribute(brand.count, brand.age);
-  return brand.age.map((pct, i) => ({
+  const age6 = expandAge6(brand.age);
+  const counts = distribute(brand.count, age6);
+  return age6.map((pct, i) => ({
     range: AGE_BUCKETS[i],
     pct,
     count: counts[i]
@@ -1557,8 +1568,11 @@ function getScopeAgeBuckets() {
   const catalog = getBrandCatalogForConfig(cfg);
   const baseTotal = catalog.reduce((sum, b) => sum + b.count, 0);
   const pcts = catalog.reduce(
-    (acc, b) => acc.map((v, i) => v + b.age[i] * b.count),
-    [0, 0, 0, 0, 0]
+    (acc, b) => {
+      const age6 = expandAge6(b.age);
+      return acc.map((v, i) => v + age6[i] * b.count);
+    },
+    [0, 0, 0, 0, 0, 0]
   ).map(v => v / (baseTotal || 1));
 
   const counts = distribute(stats.total, pcts);
@@ -1568,7 +1582,7 @@ function getScopeAgeBuckets() {
     count,
     pct: pcts[i],
     mva: count * capPerUnit,
-    status: i <= 1 ? 'Baik' : i === 2 ? 'Cukup' : 'Perlu Perhatian',
+    status: i <= 1 ? 'Good' : i === 2 ? 'Fair' : 'Poor',
     hiLevel: i <= 1 ? 2 : i === 2 ? 3 : 4
   }));
 
@@ -2901,7 +2915,7 @@ function renderL2AssetTypeSummary() {
   setText('thKapasitasLevel3', `Kapasitas (${capUnit})`);
 
   setText('l2PtCount', fmtInt(stats.total));
-  setText('l2PtMeta', `Rata-rata HI: ${fmtNum(stats.avgHI, 2)} • ${fmtInt(stats.brandCount)} Merk`);
+  setText('l2PtMeta', `${fmtInt(stats.brandCount)} Merk`);
   setText('l2PtSubtitle', `${cfg.voltageDesc || 'Transformator Daya 150/500 kV'} • ${scope.label}`);
   setText('l2HiSubtitle', scopeText);
   setText('l2MerkSubtitle', scopeText);
@@ -2922,7 +2936,6 @@ function renderL2AssetTypeSummary() {
   const specList = document.getElementById('l2PtSpecList');
   if (specList) {
     const specs = [
-      { icon: 'activity', label: 'Rata-rata HI', value: `${fmtNum(stats.avgHI, 2)} — ${highestHiLabel(stats.avgHI)}` },
       { icon: 'alert-triangle', label: 'Unit HI 4–5', value: `${fmtInt(stats.hi45Count)} (${fmtPct(stats.hi45Pct)})` },
       { icon: 'clock', label: 'Rata-rata umur', value: `${fmtNum(stats.avgAge, 1)} tahun` },
       { icon: 'zap', label: cfg.unitCapacityLabel || 'Kapasitas terpasang', value: `${fmtInt(age.mvaTotal)} ${age.capUnit || 'MVA'}` },
@@ -2949,10 +2962,10 @@ function renderL2AssetTypeSummary() {
 }
 
 function highestHiLabel(avgHI) {
-  if (avgHI <= 1.8) return 'Sangat Baik';
-  if (avgHI <= 2.4) return 'Baik';
-  if (avgHI <= 3.2) return 'Cukup';
-  return 'Perlu Perhatian';
+  if (avgHI <= 1.8) return 'Very Good';
+  if (avgHI <= 2.4) return 'Good';
+  if (avgHI <= 3.2) return 'Fair';
+  return 'Poor';
 }
 
 // Chart hanya digambar untuk tab yang sedang aktif, karena canvas di panel
@@ -3034,7 +3047,7 @@ function renderL2ChartForTab(tabId) {
             callbacks: {
               afterBody: (items) => {
                 const p = rows[items[0].dataIndex];
-                return [`Rata-rata HI: ${fmtNum(p.avgHI, 2)}`, `Rata-rata umur: ${fmtNum(p.avgAge, 1)} thn`, `Gardu Induk: ${fmtInt(p.gi)}`];
+                return [`Rata-rata umur: ${fmtNum(p.avgAge, 1)} thn`, `Gardu Induk: ${fmtInt(p.gi)}`];
               }
             }
           }
@@ -3302,11 +3315,10 @@ function renderL2BrandTable() {
         <td>${nameCell}</td>
         <td style="text-align: right;" class="font-mono">${fmtInt(b.count)}</td>
         <td style="text-align: right;" class="font-mono">${fmtPct(b.pct)}</td>
-        <td style="text-align: right;" class="font-mono">${fmtNum(b.avgHI, 2)}</td>
         <td style="text-align: right;" class="font-mono">${b.hi[0] + b.hi[1]}%</td>
         <td style="text-align: right;" class="font-mono">${b.hi[3] + b.hi[4]}%</td>
         <td style="text-align: right;" class="font-mono">${fmtNum(b.avgAge, 1)} thn</td>
-        <td><span class="badge-hi hi-${dominant}"><span class="hi-dot hi-dot-${dominant}"></span> ${HI_META[dominant - 1].status} (${b.hi[dominant - 1]}%)</span></td>
+        <td><span class="badge-hi hi-${dominant}"><span class="hi-dot hi-dot-${dominant}"></span> ${dominant} - ${HI_META[dominant - 1].status}</span></td>
         <td style="text-align: right;">${action}</td>
       </tr>
     `;
@@ -3346,13 +3358,12 @@ function openOtherBrandsModal() {
     eyebrow: `Kategori ${group.name} • ${group.memberCount} merk`,
     title: 'Rincian Merk Lainnya',
     subtitle: `Setiap merk bisa diklik untuk membuka profil Health Index, sebaran umur, dan daftar unit — ${scope.label}.`,
-    head: ['Merk', 'Unit', 'Pangsa', 'HI', 'HI 4–5', 'Umur', ''],
+    head: ['Merk', 'Unit', '% Populasi', 'HI 4–5', 'Umur', ''],
     rows: rows.map(m => `
       <tr class="row-clickable" onclick="closeBrandModal(); openBrandProfileNational('${m.name}');" title="Klik untuk melihat profil merk ${m.name}">
         <td><strong class="text-brand-600">${m.name}</strong></td>
         <td style="text-align:right;" class="font-mono">${fmtInt(m.count)}</td>
         <td style="text-align:right;" class="font-mono">${fmtPct(m.pct)}</td>
-        <td style="text-align:right;" class="font-mono">${fmtNum(m.avgHI, 2)}</td>
         <td style="text-align:right;" class="font-mono">${fmtInt(m.hiCounts[3] + m.hiCounts[4])} (${Math.round(m.hi[3] + m.hi[4])}%)</td>
         <td style="text-align:right;" class="font-mono">${fmtNum(m.avgAge, 1)} thn</td>
         <td style="text-align:right;">
@@ -3362,7 +3373,7 @@ function openOtherBrandsModal() {
         </td>
       </tr>
     `).join(''),
-    footer: `${group.memberCount} merk menyumbang ${fmtInt(group.count)} unit (${fmtPct(group.pct)} dari total ${fmtInt(scope.pt)} ${getAssetTypeStats().name} di ${scope.label}). Rata-rata grup: HI ${fmtNum(group.avgHI, 2)}, umur ${fmtNum(group.avgAge, 1)} tahun.`
+    footer: `${group.memberCount} merk menyumbang ${fmtInt(group.count)} unit (${fmtPct(group.pct)} dari total ${fmtInt(scope.pt)} ${getAssetTypeStats().name} di ${scope.label}). Rata-rata umur grup: ${fmtNum(group.avgAge, 1)} tahun.`
   });
 }
 
@@ -3436,10 +3447,6 @@ function setJawaRegionContextCard() {
         <span class="context-metric-val">${jawaStats.totalBrands}</span>
       </div>
       <div class="context-metric-row">
-        <span class="context-metric-label">Rata-rata HI</span>
-        <span class="context-metric-val">${jawaStats.avgHI}</span>
-      </div>
-      <div class="context-metric-row">
         <span class="context-metric-label">Aset HI 4–5</span>
         <span class="context-metric-val warning">${jawaStats.hi45Count}</span>
       </div>
@@ -3504,10 +3511,6 @@ function selectProvince(provName, fly = true) {
         <span class="context-metric-val">22</span>
       </div>
       <div class="context-metric-row">
-        <span class="context-metric-label">Rata-rata HI</span>
-        <span class="context-metric-val">${prov.avgHI}</span>
-      </div>
-      <div class="context-metric-row">
         <span class="context-metric-label">Aset HI 4–5</span>
         <span class="context-metric-val warning">${hi45Text(prov)}</span>
       </div>
@@ -3545,7 +3548,7 @@ function updateSebaranAsetTab(prov) {
   const btn = document.getElementById('sebaranAsetBtn');
 
   if (titleEl) titleEl.textContent = `Sebaran Wilayah Terpilih: ${prov.name}`;
-  if (descEl) descEl.textContent = `Total ${prov.count} aset tersebar di wilayah ${prov.name}. Rata-rata HI semua jenis aset: ${fmtNum(prov.avgHI, 2)}. Aset kritis (HI 4–5): ${hi45Text(prov)}. Klik tombol untuk eksplorasi jenis aset.`;
+  if (descEl) descEl.textContent = `Total ${prov.count} aset tersebar di wilayah ${prov.name}. Aset HI 4–5: ${hi45Text(prov)}. Klik tombol untuk eksplorasi jenis aset.`;
   if (btnLabel) btnLabel.textContent = `Eksplorasi ${stats.name} — ${prov.name} (${fmtInt(prov.pt)} Unit)`;
   // Update onclick button agar gunakan provinsi yang dipilih
   if (btn) btn.onclick = () => navigateTo(3, { subRegion: prov.name, assetType: stats.name });
@@ -3634,7 +3637,7 @@ function renderChartUmurAsetL2() {
         {
           label: `${stats.name} — ${scope.label}`,
           data: age.rows.map(r => r.count),
-          backgroundColor: ['#10b981', '#10b981', '#f59e0b', '#f97316', '#ef4444'],
+          backgroundColor: ['#10b981', '#10b981', '#f59e0b', '#f97316', '#ef4444', '#dc2626'],
           borderRadius: 4
         }
       ]
@@ -3749,7 +3752,6 @@ function renderL3HITable() {
       : `<strong class="text-brand-600">${b.name}</strong>`}
       </td>
       ${b.hi.map((pct, i) => `<td>${fmtInt(b.hiCounts[i])} unit (${Math.round(pct)}%)</td>`).join('')}
-      <td><strong class="font-mono">${fmtNum(b.avgHI, 2)}</strong></td>
       <td>${b.isGroup
       ? `<button class="table-btn-link" onclick="openOtherBrandsModal()">Lihat ${b.memberCount} merk &rarr;</button>`
       : `<button class="table-btn-link" onclick="navigateTo(4, { brand: '${b.name}' })">Detail ${b.name} &rarr;</button>`}</td>
@@ -3838,14 +3840,14 @@ function renderChartUmurAsetMerk() {
   const palette = ['#0056b3', '#00a3e0', '#f59e0b', '#10b981', '#f97316', '#64748b'];
   const datasets = getAssetTypeStats().brandsGrouped.map((b, i) => ({
     label: b.isGroup ? `${b.name} (${b.memberCount} merk)` : b.name,
-    data: b.age.map(pct => Math.round((pct / 100) * b.count)),
+    data: expandAge6(b.age).map(pct => Math.round((pct / 100) * b.count)),
     backgroundColor: palette[i % palette.length]
   }));
 
   chartUmurAsetL3 = new Chart(ctx, {
     type: 'bar',
     data: {
-      labels: ['0–5 thn', '6–10 thn', '11–20 thn', '21–30 thn', '>30 thn'],
+      labels: ['0–5 thn', '6–10 thn', '11–20 thn', '21–30 thn', '31–40 thn', '>40 thn'],
       datasets
     },
     options: {
@@ -3882,7 +3884,6 @@ function renderLevel4() {
   // 7 KPI objektif mengikuti scope + merk aktif
   setText('l4KpiTotal', fmtInt(stats.count));
   setText('l4KpiTotalPct', fmtPct(stats.pctOfType, 1));
-  setText('l4KpiAvgHI', fmtNum(stats.avgHI, 2));
   setText('l4KpiHI12Pct', `${stats.hi12Pct}%`);
   setText('l4KpiHI12Count', `${fmtInt(stats.hi12Count)} unit`);
   setText('l4KpiHI3Pct', `${stats.hi3Pct}%`);
@@ -4264,9 +4265,9 @@ function filterAndRenderAssetTable() {
   const chipLabel = document.getElementById('l4HiFilterChipLabel');
   if (chip && chipLabel) {
     const labels = {
-      HI12: 'Filter: HI 1–2 (Baik)',
-      HI3: 'Filter: HI 3 (Cukup)',
-      HI45: 'Filter: HI 4–5 (Kritis)'
+      HI12: 'Filter: HI 1–2 (Very Good – Good)',
+      HI3: 'Filter: HI 3 (Fair)',
+      HI45: 'Filter: HI 4–5 (Poor – Critical)'
     };
     if (labels[hiGroup]) {
       chipLabel.textContent = labels[hiGroup];
@@ -4280,9 +4281,9 @@ function filterAndRenderAssetTable() {
     ? `<tr><td colspan="11" class="text-center" style="padding: 30px; color: var(--text-muted);">Tidak ditemukan aset sesuai filter/kata kunci.</td></tr>`
     : filtered.map((a, idx) => {
         let hiBadgeClass = `hi-${a.hi}`;
-        let statusClass = 'good';
-        if (a.status === 'Perlu Perhatian') statusClass = 'attention';
-        if (a.status === 'Prioritas') statusClass = 'priority';
+        const ahiMeta = HI_META[Math.max(0, Math.min(4, (a.hi || 2) - 1))];
+        const opStatus = a.opStatus || (a.hi === 5 ? 'Tidak Operasi' : 'Operasi');
+        const statusClass = opStatus === 'Operasi' ? 'good' : 'priority';
 
         return `
           <tr onclick="navigateTo(6, { assetId: '${a.id}' })">
@@ -4293,14 +4294,14 @@ function filterAndRenderAssetTable() {
             <td><span class="badge-bay">${a.bay || 'Bay Trafo 1'}</span></td>
             <td>${a.voltage}</td>
             <td>${a.year}</td>
-            <td>${a.age} thn</td>
+            <td>${a.age}</td>
             <td>
               <span class="badge-hi ${hiBadgeClass}">
                 <span class="hi-dot hi-dot-${a.hi}"></span>
-                HI ${a.hi}
+                ${ahiMeta.label}
               </span>
             </td>
-            <td><span class="status-badge ${statusClass}">${a.status}</span></td>
+            <td><span class="status-badge ${statusClass}">${opStatus}</span></td>
             <td>
               <span class="table-btn-link" onclick="event.stopPropagation(); navigateTo(6, { assetId: '${a.id}' })">
                 Lihat Detail <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
@@ -4322,9 +4323,11 @@ function openAssetFilterInfo() {
 
 function exportAssetListCSV() {
   const assets = getScopeAssets();
-  let csv = 'No,ID Asset,Nama Asset,GI,Bay,Tegangan,Merk,Tahun Operasi,Umur,Health Index,Status\n';
+  let csv = 'No,ID Asset,Nama Asset,GI,Bay,Tegangan,Merk,Tahun Operasi,Umur,Health Index,Status Operasi\n';
   assets.forEach((a, idx) => {
-    csv += `${idx + 1},"${a.id}","${a.name}","${a.gi}","${a.bay || 'Bay Trafo 1'}","${a.voltage}","${appState.brand}",${a.year},${a.age},HI ${a.hi},"${a.status}"\n`;
+    const ahiMeta = HI_META[Math.max(0, Math.min(4, (a.hi || 2) - 1))];
+    const opStatus = a.opStatus || (a.hi === 5 ? 'Tidak Operasi' : 'Operasi');
+    csv += `${idx + 1},"${a.id}","${a.name}","${a.gi}","${a.bay || 'Bay Trafo 1'}","${a.voltage}","${appState.brand}",${a.year},${a.age},"${ahiMeta.label}","${opStatus}"\n`;
   });
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -4360,7 +4363,7 @@ function renderLevel6() {
   // Score Pill + AHI + Beban
   const scorePill = document.getElementById('l6ScorePill');
   if (scorePill) scorePill.className = `l6-score-pill hi-${asset.hi}`;
-  setText('l6ScoreVal', `HI ${asset.hi} — ${asset.status}`);
+  setText('l6ScoreVal', `${asset.hi} - ${ahiWord}`);
   setText('l6AhiVal', `${asset.hi} - ${ahiWord}`);
 
   // Beban (menggantikan Tingkat Kerawanan)
@@ -4383,7 +4386,7 @@ function renderLevel6() {
   setText('detailAssetName', asset.name);
   setText('detailAssetVoltage', asset.voltage);
   setText('detailAssetYear', asset.year);
-  setText('detailAssetStatus', asset.status === 'Prioritas' ? 'Operasi (Waspada)' : 'Beroperasi');
+  setText('detailAssetStatus', asset.opStatus || (asset.hi === 5 ? 'Tidak Operasi' : 'Operasi'));
   setText('detailAssetAge', `${asset.age} tahun`);
 
   // Alert Banner
@@ -4391,7 +4394,7 @@ function renderLevel6() {
   if (alertEl) {
     alertEl.className = `l6-alert-banner ${asset.hi >= 4 ? 'is-danger' : asset.hi <= 2 ? 'is-good' : ''}`;
   }
-  setText('l6AlertTitle', `Status Peralatan ${asset.status}!`);
+  setText('l6AlertTitle', `Status Peralatan ${ahiWord}!`);
   setText('l6AlertDesc', asset.hi >= 4
     ? 'Silahkan hubungi PIC lebih lanjut dan pantau pembebanan unit.'
     : 'Kondisi operasi normal. Lanjutkan pemantauan beban dan inspeksi berkala.');
