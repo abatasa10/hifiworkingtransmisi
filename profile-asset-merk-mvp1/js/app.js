@@ -1295,10 +1295,19 @@ function getScopeLabel() {
   return sub;
 }
 
-function formatMultiScopeLabel(arr, maxShow = 3) {
+function formatMultiScopeLabel(arr, maxShow = 2) {
   if (!arr || !arr.length) return '';
   if (arr.length <= maxShow) return arr.join(', ');
   return `${arr.slice(0, maxShow).join(', ')} +${arr.length - maxShow} lainnya`;
+}
+
+function formatMultiScopeHtml(arr, maxShow = 2) {
+  if (!arr || !arr.length) return '';
+  if (arr.length <= maxShow) return arr.join(', ');
+  const shown = arr.slice(0, maxShow).join(', ');
+  const rest = arr.slice(maxShow).join(', ');
+  const safeRest = rest.replace(/"/g, '&quot;');
+  return `${shown} <span class="scope-more-pill" data-tooltip="${safeRest}" title="${safeRest}">+${arr.length - maxShow} lainnya</span>`;
 }
 
 function isOrgScopeActive() {
@@ -1413,10 +1422,13 @@ function getScopeStats() {
       }
     });
 
-    const multiLabel = formatMultiScopeLabel(uiCodes, 3);
+    const multiLabel = formatMultiScopeLabel(uiCodes, 2);
+    const multiLabelHtml = formatMultiScopeHtml(uiCodes, 2);
     return {
       key: slugify(uiCodes.join('-')),
       label: multiLabel,
+      labelHtml: multiLabelHtml,
+      fullLabel: uiCodes.join(', '),
       isAggregate: true,
       pt: totalPt,
       brandCount: maxBrandCount || brandCountTotal,
@@ -1497,6 +1509,8 @@ function getScopeStats() {
       return {
         key: slugify(uptNames.join('-')),
         label: `${formatMultiScopeLabel(uptNames, 2)} (${formatMultiScopeLabel(uiCodes, 2)})`,
+        labelHtml: `${formatMultiScopeHtml(uptNames, 2)} (${formatMultiScopeHtml(uiCodes, 2)})`,
+        fullLabel: `${uptNames.join(', ')} (${uiCodes.join(', ')})`,
         isAggregate: true,
         pt: totalUptPt,
         brandCount: Math.min(brandCountTotal, 12),
@@ -2115,11 +2129,11 @@ function updateBreadcrumbs() {
   const ultgName = ultgNames[0] || 'Semua';
   const giName = giNames[0] || 'Semua';
 
-  const uiDisplay = formatMultiScopeLabel(uiCodes, 3);
-  const uptDisplay = formatMultiScopeLabel(uptNames, 2);
-  const ultgDisplay = formatMultiScopeLabel(ultgNames, 2);
-  const giDisplay = formatMultiScopeLabel(giNames, 2);
-  const bayDisplay = formatMultiScopeLabel(bayNames, 2);
+  const uiDisplay = formatMultiScopeHtml(uiCodes, 2);
+  const uptDisplay = formatMultiScopeHtml(uptNames, 2);
+  const ultgDisplay = formatMultiScopeHtml(ultgNames, 2);
+  const giDisplay = formatMultiScopeHtml(giNames, 2);
+  const bayDisplay = formatMultiScopeHtml(bayNames, 2);
 
   const brands = getMultiSelectValues('filterMerk');
   const his = getMultiSelectValues('filterHI');
@@ -4005,13 +4019,16 @@ function renderLevel4() {
   const scope = stats.scope;
   const scopeText = scope.isAggregate ? `${scope.label} (agregat)` : scope.label;
 
+  const scopeTextHtml = scope.labelHtml || (scope.isAggregate ? `${scope.label} (agregat)` : scope.label);
+
   document.getElementById('subHeaderTitle').textContent = `Profil Merk — ${stats.brand}`;
-  document.getElementById('subHeaderDesc').textContent = `${stats.assetType} — ${scopeText}`;
+  document.getElementById('subHeaderDesc').innerHTML = `${stats.assetType} — ${scopeTextHtml}`;
   document.getElementById('filterStripLevel1').style.display = 'none';
 
   document.getElementById('l4BrandBadge').textContent = stats.brand;
   document.getElementById('l4Title').textContent = `Profil Merk — ${stats.brand}`;
-  setText('l4Subtitle', `${stats.assetType} — ${scopeText}`);
+  const l4SubEl = document.getElementById('l4Subtitle');
+  if (l4SubEl) l4SubEl.innerHTML = `${stats.assetType} — ${scopeTextHtml}`;
 
   // 7 KPI objektif mengikuti scope + merk aktif
   setText('l4KpiTotal', fmtInt(stats.count));
