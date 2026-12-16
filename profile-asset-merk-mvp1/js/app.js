@@ -4483,9 +4483,6 @@ function filterAndRenderAssetTable() {
     // Text input hanya mencari berdasarkan Nama Asset
     if (query && !a.name.toLowerCase().includes(query)) return false;
 
-    // Pencarian cepat Gardu Induk dari modal filter
-    if (alf.quickGI && !a.gi.toLowerCase().includes(alf.quickGI.toLowerCase())) return false;
-
     // Hirarki & kolom dari modal filter
     if (alf.regional && alf.regional !== 'Semua' && aRegional !== alf.regional) return false;
     if (alf.unitInduk && alf.unitInduk !== 'Semua' && aUnitInduk !== alf.unitInduk) return false;
@@ -4520,7 +4517,6 @@ function filterAndRenderAssetTable() {
   if (alfBadge) {
     const hasVal = (v) => Array.isArray(v) ? v.length > 0 : (v && v !== 'Semua');
     const activeCount = [
-      alf.quickGI,
       hasVal(alf.regional),
       hasVal(alf.unitInduk),
       hasVal(alf.upt),
@@ -4716,9 +4712,6 @@ function openAssetListFilterModal() {
   const rows = getEnrichedScopeAssetsForFilter();
   const alf = appState.assetListFilters || {};
 
-  const quickEl = document.getElementById('alfQuickGI');
-  if (quickEl) quickEl.value = alf.quickGI || '';
-
   fillAlfSelect('alfRegional', rows.map(r => r.regional), 'Pilih Regional', alf.regional);
   fillAlfSelect('alfUnitInduk', rows.map(r => r.unitInduk), 'Pilih Unit Induk', alf.unitInduk);
   fillAlfSelect('alfUPT', rows.map(r => r.upt), 'Pilih Unit Pelaksana', alf.upt);
@@ -4757,7 +4750,6 @@ window.closeAssetListFilterModal = closeAssetListFilterModal;
 
 function applyAssetListFilterModal() {
   appState.assetListFilters = {
-    quickGI: (document.getElementById('alfQuickGI')?.value || '').trim(),
     regional: document.getElementById('alfRegional')?.value || 'Semua',
     unitInduk: document.getElementById('alfUnitInduk')?.value || 'Semua',
     upt: document.getElementById('alfUPT')?.value || 'Semua',
@@ -4778,8 +4770,6 @@ window.applyAssetListFilterModal = applyAssetListFilterModal;
 
 function resetAssetListFilterModal() {
   appState.assetListFilters = {};
-  const quickEl = document.getElementById('alfQuickGI');
-  if (quickEl) quickEl.value = '';
   ['alfRegional', 'alfUnitInduk', 'alfUPT', 'alfULTG', 'alfGI', 'alfBay', 'alfTegangan', 'alfTahun', 'alfUmur', 'alfHI', 'alfStatus'].forEach(id => {
     const el = document.getElementById(id);
     if (el) {
