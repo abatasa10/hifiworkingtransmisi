@@ -4662,24 +4662,86 @@ function resetAssetListFilterModal() {
 }
 window.resetAssetListFilterModal = resetAssetListFilterModal;
 
-function exportAssetListCSV() {
-  const assets = getScopeAssets();
-  let csv = 'No,ID Asset,Nama Asset,GI,Bay,Tegangan,Status Operasi,Merk,Tahun Operasi,Umur,Health Index\n';
-  assets.forEach((a, idx) => {
-    const ahiMeta = HI_META[Math.max(0, Math.min(4, (a.hi || 2) - 1))];
-    const opStatus = a.opStatus || (a.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi');
-    csv += `${idx + 1},"${a.id}","${a.name}","${a.gi}","${a.bay || 'Bay Trafo 1'}","${a.voltage}","${opStatus}","${appState.brand}",${a.year},${a.age},"${ahiMeta.label}"\n`;
-  });
-
-  const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+function downloadBlobFile(blob, filename) {
   const url = URL.createObjectURL(blob);
   const link = document.createElement('a');
   link.setAttribute('href', url);
-  link.setAttribute('download', `Daftar_Aset_${appState.brand}_${getScopeLabel() || 'Nasional'}.csv`);
+  link.setAttribute('download', filename);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+function getExportAssetRows() {
+  const assets = getScopeAssets();
+  return assets.map((a, idx) => {
+    const ahiMeta = HI_META[Math.max(0, Math.min(4, (a.hi || 2) - 1))];
+    const opStatus = a.opStatus || (a.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi');
+    return {
+      no: idx + 1,
+      id: a.id,
+      name: a.name,
+      gi: a.gi,
+      bay: a.bay || 'Bay Trafo 1',
+      voltage: a.voltage,
+      opStatus,
+      brand: appState.brand,
+      year: a.year,
+      age: a.age,
+      hiLabel: ahiMeta.label
+    };
+  });
+}
+
+function exportAssetListCSV() {
+  const rows = getExportAssetRows();
+  let csv = 'No,ID Asset,Nama Asset,GI,Bay,Tegangan,Status Operasi,Merk,Tahun Operasi,Umur,Health Index\n';
+  rows.forEach(r => {
+    csv += `${r.no},"${r.id}","${r.name}","${r.gi}","${r.bay}","${r.voltage}","${r.opStatus}","${r.brand}",${r.year},${r.age},"${r.hiLabel}"\n`;
+  });
+
+  const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
+  downloadBlobFile(blob, `Daftar_Aset_${appState.brand}_${getScopeLabel() || 'Nasional'}.csv`);
+}
+window.exportAssetListCSV = exportAssetListCSV;
+
+function exportAssetListExcel() {
+  const rows = getExportAssetRows();
+  const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const headers = ['No', 'ID Asset', 'Nama Asset', 'GI', 'Bay', 'Tegangan', 'Status Operasi', 'Merk', 'Tahun Operasi', 'Umur', 'Health Index'];
+  const headerHtml = headers.map(h => `<th style="background:#0056b3;color:#ffffff;font-weight:bold;padding:6px 10px;border:1px solid #cbd5e1;">${esc(h)}</th>`).join('');
+  const bodyHtml = rows.map(r => `
+    <tr>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${r.no}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.id)}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.name)}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.gi)}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.bay)}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.voltage)}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.opStatus)}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.brand)}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${r.year}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${r.age}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.hiLabel)}</td>
+    </tr>
+  `).join('');
+
+  const html = `
+    <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head><meta charset="UTF-8"></head>
+      <body>
+        <table>
+          <thead><tr>${headerHtml}</tr></thead>
+          <tbody>${bodyHtml}</tbody>
+        </table>
+      </body>
+    </html>
+  `;
+  const blob = new Blob(['\uFEFF' + html], { type: 'application/vnd.ms-excel;charset=utf-8;' });
+  downloadBlobFile(blob, `Daftar_Aset_${appState.brand}_${getScopeLabel() || 'Nasional'}.xls`);
+}
+window.exportAssetListExcel = exportAssetListExcel;
 
 // -------------------------------------------------------------
 // LEVEL 6: DETAIL ASSET (TRF-ABB-001)
