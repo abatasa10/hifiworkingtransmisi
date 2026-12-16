@@ -1295,10 +1295,15 @@ function getScopeLabel() {
   return sub;
 }
 
+function formatMultiScopeLabel(arr, maxShow = 3) {
+  if (!arr || !arr.length) return '';
+  if (arr.length <= maxShow) return arr.join(', ');
+  return `${arr.slice(0, maxShow).join(', ')} +${arr.length - maxShow} lainnya`;
+}
+
 function isOrgScopeActive() {
   return ['filterUnitInduk', 'filterUPT', 'filterULTG', 'filterGI', 'filterBay'].some(id => {
-    const el = document.getElementById(id);
-    return el && el.value && el.value !== 'Semua';
+    return getMultiSelectValues(id).length > 0;
   });
 }
 window.isOrgScopeActive = isOrgScopeActive;
@@ -1324,14 +1329,16 @@ function aggregateUpt(provs) {
 }
 
 function getScopeStats() {
-  const uiCode = document.getElementById('filterUnitInduk')?.value || 'Semua';
-  const uptName = document.getElementById('filterUPT')?.value || 'Semua';
+  const uiCodes = getMultiSelectValues('filterUnitInduk');
+  const uptNames = getMultiSelectValues('filterUPT');
+  const uiCode = uiCodes[0] || 'Semua';
+  const uptName = uptNames[0] || 'Semua';
   const cfg = getActiveAssetConfig();
   const scale = (cfg.totalJawa || 2514) / 2514;
   const brandCountTotal = cfg.brands.length + (cfg.minorBrands ? cfg.minorBrands.length : 0);
 
   // 1. NASIONAL (Semua Unit Induk)
-  if (uiCode === 'Semua') {
+  if (uiCodes.length === 0) {
     const totalPT = Math.round(3124 * scale);
     const allGis = typeof ORG_HIERARCHY !== 'undefined'
       ? ORG_HIERARCHY.flatMap(ui => ui.upts.flatMap(u => u.ultgs.flatMap(x => x.gis)))
@@ -1363,8 +1370,66 @@ function getScopeStats() {
     };
   }
 
-  // 2. UNIT INDUK SCOPE (Unit Induk terpilih, UPT Semua)
-  if (uiCode !== 'Semua' && uptName === 'Semua') {
+  // 2A. MULTIPLE UNIT INDUK SCOPE
+  if (uiCodes.length > 1 && uptNames.length === 0) {
+    let totalPt = 0;
+    let weightedHi = 0;
+    let weightedAge = 0;
+    let maxBrandCount = 0;
+    const allGis = [];
+    const allUpts = [];
+
+    uiCodes.forEach(code => {
+      const ui = findUnitInduk(code);
+      const uiMetric = (typeof UNIT_INDUK_METRICS !== 'undefined' ? UNIT_INDUK_METRICS.find(m => m.code === code) : null) || {
+        code,
+        name: ui ? ui.name : code,
+        hiAvg: 2.62,
+        center: [-2, 118]
+      };
+      const basePt = code === 'UIT JBT' ? 842 : code === 'UIT JBB' ? 520 : code === 'UIP3B SUM' ? 680 : code === 'UIT JBM' ? 480 : code === 'UIP3B KAL' ? 310 : 292;
+      const ptUnit = Math.round(basePt * scale);
+      const bCount = Math.min(brandCountTotal, code === 'UIT JBT' ? 20 : code === 'UIT JBB' ? 16 : 15);
+      const aAge = code === 'UIT JBT' ? cfg.avgAge : Number((cfg.avgAge - 1.2).toFixed(1));
+
+      totalPt += ptUnit;
+      weightedHi += (uiMetric.hiAvg || 2.62) * ptUnit;
+      weightedAge += aAge * ptUnit;
+      if (bCount > maxBrandCount) maxBrandCount = bCount;
+
+      if (ui) {
+        ui.upts.forEach(u => {
+          const uPt = Math.round(ptUnit / ui.upts.length);
+          const hi45 = Math.round(uPt * 0.20);
+          allUpts.push({
+            name: u.name,
+            count: uPt,
+            mva: Math.round(uPt * (cfg.capacityMultiplier || 35)),
+            hi45,
+            ratio: 20.0
+          });
+          u.ultgs.forEach(x => allGis.push(...x.gis));
+        });
+      }
+    });
+
+    const multiLabel = formatMultiScopeLabel(uiCodes, 3);
+    return {
+      key: slugify(uiCodes.join('-')),
+      label: multiLabel,
+      isAggregate: true,
+      pt: totalPt,
+      brandCount: maxBrandCount || brandCountTotal,
+      avgHI: totalPt ? Number((weightedHi / totalPt).toFixed(2)) : (cfg.avgHI || 2.64),
+      avgAge: totalPt ? Number((weightedAge / totalPt).toFixed(1)) : (cfg.avgAge || 17.6),
+      center: { lat: -2.2, lng: 112.0, zoom: 6 },
+      gis: allGis,
+      upt: allUpts
+    };
+  }
+
+  // 2B. SINGLE UNIT INDUK SCOPE (Unit Induk terpilih, UPT Semua)
+  if (uiCodes.length === 1 && uptNames.length === 0) {
     const ui = findUnitInduk(uiCode);
     const uiMetric = (typeof UNIT_INDUK_METRICS !== 'undefined' ? UNIT_INDUK_METRICS.find(m => m.code === uiCode) : null) || {
       code: uiCode,
@@ -1404,8 +1469,44 @@ function getScopeStats() {
     };
   }
 
-  // 3. UPT SCOPE (UPT terpilih)
-  if (uptName !== 'Semua') {
+  // 3. UPT SCOPE (UPT terpilih: 1 atau multiple)
+  if (uptNames.length > 0) {
+    if (uptNames.length > 1) {
+      let totalUptPt = 0;
+      const allGis = [];
+      const ultgList = [];
+      uptNames.forEach(uName => {
+        const upt = findUptByName(uName, uiCode);
+        const baseUpt = Math.round(65 + (hashSeed(uName) * 85));
+        const uPt = Math.round(baseUpt * scale);
+        totalUptPt += uPt;
+        if (upt) {
+          upt.ultgs.forEach(ultg => {
+            const cnt = Math.round(uPt / upt.ultgs.length);
+            ultgList.push({
+              name: ultg.name,
+              count: cnt,
+              mva: Math.round(cnt * (cfg.capacityMultiplier || 35)),
+              hi45: Math.round(cnt * 0.20),
+              ratio: 20.0
+            });
+            allGis.push(...ultg.gis);
+          });
+        }
+      });
+      return {
+        key: slugify(uptNames.join('-')),
+        label: `${formatMultiScopeLabel(uptNames, 2)} (${formatMultiScopeLabel(uiCodes, 2)})`,
+        isAggregate: true,
+        pt: totalUptPt,
+        brandCount: Math.min(brandCountTotal, 12),
+        avgHI: Number((cfg.avgHI || 2.62).toFixed(2)),
+        avgAge: Number((cfg.avgAge || 17.8).toFixed(1)),
+        center: { lat: -6.2, lng: 106.8, zoom: 8 },
+        gis: allGis,
+        upt: ultgList
+      };
+    }
     const upt = findUptByName(uptName, uiCode);
     const baseUpt = Math.round(65 + (hashSeed(uptName) * 85));
     const uPt = Math.round(baseUpt * scale);
@@ -2003,50 +2104,63 @@ function updateBreadcrumbs() {
   const container = document.getElementById('globalBreadcrumbs');
   if (!container) return;
 
-  const uiCode = document.getElementById('filterUnitInduk')?.value || 'Semua';
-  const uptName = document.getElementById('filterUPT')?.value || 'Semua';
-  const ultgName = document.getElementById('filterULTG')?.value || 'Semua';
-  const giName = document.getElementById('filterGI')?.value || 'Semua';
-  const bayName = document.getElementById('filterBay')?.value || 'Semua';
+  const uiCodes = getMultiSelectValues('filterUnitInduk');
+  const uptNames = getMultiSelectValues('filterUPT');
+  const ultgNames = getMultiSelectValues('filterULTG');
+  const giNames = getMultiSelectValues('filterGI');
+  const bayNames = getMultiSelectValues('filterBay');
 
-  const brand = document.getElementById('filterMerk')?.value || 'Semua';
-  const hi = document.getElementById('filterHI')?.value || 'Semua';
+  const uiCode = uiCodes[0] || 'Semua';
+  const uptName = uptNames[0] || 'Semua';
+  const ultgName = ultgNames[0] || 'Semua';
+  const giName = giNames[0] || 'Semua';
+
+  const uiDisplay = formatMultiScopeLabel(uiCodes, 3);
+  const uptDisplay = formatMultiScopeLabel(uptNames, 2);
+  const ultgDisplay = formatMultiScopeLabel(ultgNames, 2);
+  const giDisplay = formatMultiScopeLabel(giNames, 2);
+  const bayDisplay = formatMultiScopeLabel(bayNames, 2);
+
+  const brands = getMultiSelectValues('filterMerk');
+  const his = getMultiSelectValues('filterHI');
+  const brand = brands.length === 0 ? 'Semua' : brands.join(', ');
+  const hi = his.length === 0 ? 'Semua' : his.join(', ');
   const jenisAset = document.getElementById('filterJenisAset')?.value || 'Power Transformer';
 
   let html = '';
 
   // Level 1: Main View
   if (appState.currentLevel === 1) {
-    if (uiCode === 'Semua') {
+    if (uiCodes.length === 0) {
       html += `<span class="breadcrumb-item breadcrumb-current"><i data-lucide="map" class="breadcrumb-icon"></i> Nasional (Seluruh Unit)</span>`;
     } else {
       html += `<a class="breadcrumb-item breadcrumb-link" onclick="goToNationalBreadcrumb()" title="Kembali ke Peta Nasional"><i data-lucide="map" class="breadcrumb-icon"></i> Nasional</a>`;
       html += `<span class="breadcrumb-separator"><i data-lucide="chevron-right"></i></span>`;
 
-      if (uptName === 'Semua') {
-        html += `<span class="breadcrumb-item breadcrumb-current"><i data-lucide="building-2" class="breadcrumb-icon"></i> ${uiCode}</span>`;
+      if (uptNames.length === 0) {
+        html += `<span class="breadcrumb-item breadcrumb-current" title="${uiCodes.join(', ')}"><i data-lucide="building-2" class="breadcrumb-icon"></i> ${uiDisplay}</span>`;
       } else {
-        html += `<a class="breadcrumb-item breadcrumb-link" onclick="selectUnitIndukFromBreadcrumb('${uiCode}')" title="Kembali ke ${uiCode}"><i data-lucide="building-2" class="breadcrumb-icon"></i> ${uiCode}</a>`;
+        html += `<a class="breadcrumb-item breadcrumb-link" onclick="selectUnitIndukFromBreadcrumb('${uiCode}')" title="${uiCodes.join(', ')}"><i data-lucide="building-2" class="breadcrumb-icon"></i> ${uiDisplay}</a>`;
         html += `<span class="breadcrumb-separator"><i data-lucide="chevron-right"></i></span>`;
 
-        if (ultgName === 'Semua') {
-          html += `<span class="breadcrumb-item breadcrumb-current"><i data-lucide="building" class="breadcrumb-icon"></i> ${uptName}</span>`;
+        if (ultgNames.length === 0) {
+          html += `<span class="breadcrumb-item breadcrumb-current" title="${uptNames.join(', ')}"><i data-lucide="building" class="breadcrumb-icon"></i> ${uptDisplay}</span>`;
         } else {
-          html += `<a class="breadcrumb-item breadcrumb-link" onclick="selectUptFromBreadcrumb('${uptName}', '${uiCode}')" title="Kembali ke ${uptName}"><i data-lucide="building" class="breadcrumb-icon"></i> ${uptName}</a>`;
+          html += `<a class="breadcrumb-item breadcrumb-link" onclick="selectUptFromBreadcrumb('${uptName}', '${uiCode}')" title="${uptNames.join(', ')}"><i data-lucide="building" class="breadcrumb-icon"></i> ${uptDisplay}</a>`;
           html += `<span class="breadcrumb-separator"><i data-lucide="chevron-right"></i></span>`;
 
-          if (giName === 'Semua') {
-            html += `<span class="breadcrumb-item breadcrumb-current"><i data-lucide="zap" class="breadcrumb-icon"></i> ${ultgName}</span>`;
+          if (giNames.length === 0) {
+            html += `<span class="breadcrumb-item breadcrumb-current" title="${ultgNames.join(', ')}"><i data-lucide="zap" class="breadcrumb-icon"></i> ${ultgDisplay}</span>`;
           } else {
-            html += `<a class="breadcrumb-item breadcrumb-link" onclick="selectUltgFromBreadcrumb('${ultgName}', '${uptName}', '${uiCode}')" title="Kembali ke ${ultgName}"><i data-lucide="zap" class="breadcrumb-icon"></i> ${ultgName}</a>`;
+            html += `<a class="breadcrumb-item breadcrumb-link" onclick="selectUltgFromBreadcrumb('${ultgName}', '${uptName}', '${uiCode}')" title="${ultgNames.join(', ')}"><i data-lucide="zap" class="breadcrumb-icon"></i> ${ultgDisplay}</a>`;
             html += `<span class="breadcrumb-separator"><i data-lucide="chevron-right"></i></span>`;
 
-            if (bayName === 'Semua') {
-              html += `<span class="breadcrumb-item breadcrumb-current"><i data-lucide="radio" class="breadcrumb-icon"></i> ${giName}</span>`;
+            if (bayNames.length === 0) {
+              html += `<span class="breadcrumb-item breadcrumb-current" title="${giNames.join(', ')}"><i data-lucide="radio" class="breadcrumb-icon"></i> ${giDisplay}</span>`;
             } else {
-              html += `<a class="breadcrumb-item breadcrumb-link" onclick="selectGiFromBreadcrumb('${giName}', '${ultgName}', '${uptName}', '${uiCode}')" title="Kembali ke ${giName}"><i data-lucide="radio" class="breadcrumb-icon"></i> ${giName}</a>`;
+              html += `<a class="breadcrumb-item breadcrumb-link" onclick="selectGiFromBreadcrumb('${giName}', '${ultgName}', '${uptName}', '${uiCode}')" title="${giNames.join(', ')}"><i data-lucide="radio" class="breadcrumb-icon"></i> ${giDisplay}</a>`;
               html += `<span class="breadcrumb-separator"><i data-lucide="chevron-right"></i></span>`;
-              html += `<span class="breadcrumb-item breadcrumb-current font-mono">${bayName}</span>`;
+              html += `<span class="breadcrumb-item breadcrumb-current font-mono" title="${bayNames.join(', ')}">${bayDisplay}</span>`;
             }
           }
         }
