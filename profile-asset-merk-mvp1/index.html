@@ -190,6 +190,12 @@
         <select class="filter-select filter-select-clean" id="filterUnitInduk" title="Unit Induk">
           <option value="Semua">Semua Unit Induk</option>
         </select>
+
+        <select class="filter-select filter-select-clean" id="filterStatus" onchange="onAssetFiltersChanged()" title="Status Operasi">
+          <option value="Semua">Semua Status</option>
+          <option value="PLN Operasi" selected>PLN Operasi</option>
+          <option value="PLN Tidak Operasi">PLN Tidak Operasi</option>
+        </select>
       </div>
 
       <!-- Right Actions: More Filters Toggle & Reset -->
@@ -1525,7 +1531,7 @@
               <div class="l6-kv-row"><span class="k">Nama / Tipe</span><span class="v" id="detailAssetName">Trafo 1</span></div>
               <div class="l6-kv-row"><span class="k">Tegangan</span><span class="v" id="detailAssetVoltage">150 kV</span></div>
               <div class="l6-kv-row"><span class="k">Tahun Operasi</span><span class="v" id="detailAssetYear">2008</span></div>
-              <div class="l6-kv-row"><span class="k">Status Aset</span><span class="v" id="detailAssetStatus">Operasi</span></div>
+              <div class="l6-kv-row"><span class="k">Status Aset</span><span class="v" id="detailAssetStatus">PLN Operasi</span></div>
               <div class="l6-kv-row"><span class="k">Usia Aset</span><span class="v" id="detailAssetAge">18 tahun</span></div>
             </div>
           </div>

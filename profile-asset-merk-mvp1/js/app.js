@@ -4256,17 +4256,20 @@ function filterAndRenderAssetTable() {
   const assets = getScopeAssets();
   const query = (appState.filters.searchQuery || '').toLowerCase();
   const hiGroup = appState.l4AssetHiFilter || 'Semua';
+  const selectedStatuses = getMultiSelectValues('filterStatus');
 
   const filtered = assets.filter(a => {
+    const opStatus = a.opStatus || (a.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi');
     const matchQuery = (
       a.id.toLowerCase().includes(query) ||
       a.name.toLowerCase().includes(query) ||
       a.gi.toLowerCase().includes(query) ||
       (a.bay && a.bay.toLowerCase().includes(query)) ||
       a.voltage.toLowerCase().includes(query) ||
-      a.status.toLowerCase().includes(query)
+      opStatus.toLowerCase().includes(query)
     );
     if (!matchQuery) return false;
+    if (selectedStatuses.length > 0 && !selectedStatuses.includes(opStatus)) return false;
     if (hiGroup === 'HI12') return a.hi <= 2;
     if (hiGroup === 'HI3') return a.hi === 3;
     if (hiGroup === 'HI45') return a.hi >= 4;
@@ -4309,8 +4312,8 @@ function filterAndRenderAssetTable() {
     : pageItems.map((a, idx) => {
         let hiBadgeClass = `hi-${a.hi}`;
         const ahiMeta = HI_META[Math.max(0, Math.min(4, (a.hi || 2) - 1))];
-        const opStatus = a.opStatus || (a.hi === 5 ? 'Tidak Operasi' : 'Operasi');
-        const statusClass = opStatus === 'Operasi' ? 'good' : 'priority';
+        const opStatus = a.opStatus || (a.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi');
+        const statusClass = opStatus === 'PLN Operasi' ? 'good' : 'priority';
 
         return `
           <tr onclick="navigateTo(6, { assetId: '${a.id}' })">
@@ -4396,7 +4399,7 @@ function exportAssetListCSV() {
   let csv = 'No,ID Asset,Nama Asset,GI,Bay,Tegangan,Merk,Tahun Operasi,Umur,Health Index,Status Operasi\n';
   assets.forEach((a, idx) => {
     const ahiMeta = HI_META[Math.max(0, Math.min(4, (a.hi || 2) - 1))];
-    const opStatus = a.opStatus || (a.hi === 5 ? 'Tidak Operasi' : 'Operasi');
+    const opStatus = a.opStatus || (a.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi');
     csv += `${idx + 1},"${a.id}","${a.name}","${a.gi}","${a.bay || 'Bay Trafo 1'}","${a.voltage}","${appState.brand}",${a.year},${a.age},"${ahiMeta.label}","${opStatus}"\n`;
   });
 
@@ -4456,7 +4459,7 @@ function renderLevel6() {
   setText('detailAssetName', asset.name);
   setText('detailAssetVoltage', asset.voltage);
   setText('detailAssetYear', asset.year);
-  setText('detailAssetStatus', asset.opStatus || (asset.hi === 5 ? 'Tidak Operasi' : 'Operasi'));
+  setText('detailAssetStatus', asset.opStatus || (asset.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi'));
   setText('detailAssetAge', `${asset.age} tahun`);
 
   // Alert Banner
@@ -5708,6 +5711,11 @@ function resetOrgFilter() {
   }
   const tSelect = document.getElementById('filterTegangan');
   if (tSelect) tSelect.value = 'Semua';
+  const sSelect = document.getElementById('filterStatus');
+  if (sSelect) {
+    sSelect.value = 'PLN Operasi';
+    sSelect.dataset.multiValues = JSON.stringify(['PLN Operasi']);
+  }
 
   const input = document.getElementById('globalSearchInput');
   if (input) input.value = '';
@@ -5864,6 +5872,11 @@ function setupFilterListeners() {
     tSelect.addEventListener('change', onAssetFiltersChanged);
   }
 
+  const sSelect = document.getElementById('filterStatus');
+  if (sSelect) {
+    sSelect.addEventListener('change', onAssetFiltersChanged);
+  }
+
   initMultiSelectFilters();
 }
 
@@ -5871,6 +5884,7 @@ const MULTI_SELECT_FILTER_IDS = [
   'filterMerk',
   'filterHI',
   'filterUnitInduk',
+  'filterStatus',
   'filterTegangan',
   'filterUPT',
   'filterULTG',
@@ -6057,14 +6071,17 @@ function initMultiSelectFilters() {
 function onAssetFiltersChanged() {
   const brands = getMultiSelectValues('filterMerk');
   const his = getMultiSelectValues('filterHI');
+  const statuses = getMultiSelectValues('filterStatus');
   const brand = brands.length === 0 ? 'Semua' : brands.join(', ');
   const hi = his.length === 0 ? 'Semua' : his.join(', ');
+  const statusStr = statuses.length === 0 ? 'Semua' : statuses.join(', ');
   const jenis = document.getElementById('filterJenisAset')?.value || 'Power Transformer';
   const tegangans = getMultiSelectValues('filterTegangan');
   const tegangan = tegangans.length === 0 ? 'Semua' : tegangans.join(', ');
 
   appState.filters.merk = brand;
   appState.filters.healthIndex = hi;
+  appState.filters.status = statusStr;
   appState.filters.jenisAset = jenis;
   appState.filters.tegangan = tegangan;
 
@@ -6081,6 +6098,7 @@ function onAssetFiltersChanged() {
     let text = `Fokus: ${jenis}`;
     if (brands.length > 0) text += ` • Merk: ${brand}`;
     if (his.length > 0) text += ` • ${hi}`;
+    if (statuses.length > 0) text += ` • ${statusStr}`;
     if (tegangans.length > 0) text += ` • ${tegangan}`;
     summaryEl.textContent = text;
   }
