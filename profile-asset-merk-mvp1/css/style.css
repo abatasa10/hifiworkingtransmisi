@@ -4156,3 +4156,26 @@ body.is-clean-initial-view #mainMapViewport {
 .alf-btn-apply:hover {
   background: #1d4ed8;
 }
+
+/* Freeze / Sticky Level 4 Header + KPI Cards */
+.l4-sticky-top {
+  position: sticky;
+  top: 96px;
+  z-index: 1070;
+  background: var(--bg-page, #f8fafc);
+  padding: 6px 0 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid #e2e8f0;
+}
+
+.l4-sticky-top .kpi-cards-grid {
+  margin-bottom: 0;
+}
+
+@media (max-width: 768px) {
+  .l4-sticky-top {
+    position: static;
+    border-bottom: none;
+    padding: 0;
+  }
+}
