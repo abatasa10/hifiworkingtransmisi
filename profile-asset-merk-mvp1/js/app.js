@@ -4254,27 +4254,73 @@ function filterAndRenderAssetTable() {
   if (!tbodyL5 && !tbodyL4) return;
 
   const assets = getScopeAssets();
-  const query = (appState.filters.searchQuery || '').toLowerCase();
+  const query = (appState.filters.searchQuery || '').trim().toLowerCase();
   const hiGroup = appState.l4AssetHiFilter || 'Semua';
   const selectedStatuses = getMultiSelectValues('filterStatus');
+  const alf = appState.assetListFilters || {};
 
   const filtered = assets.filter(a => {
     const opStatus = a.opStatus || (a.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi');
-    const matchQuery = (
-      a.id.toLowerCase().includes(query) ||
-      a.name.toLowerCase().includes(query) ||
-      a.gi.toLowerCase().includes(query) ||
-      (a.bay && a.bay.toLowerCase().includes(query)) ||
-      a.voltage.toLowerCase().includes(query) ||
-      opStatus.toLowerCase().includes(query)
-    );
-    if (!matchQuery) return false;
-    if (selectedStatuses.length > 0 && !selectedStatuses.includes(opStatus)) return false;
+    const aRegional = a.regional || 'JAMALI';
+    const aUnitInduk = a.unitInduk || 'UIT JBT';
+    const aUpt = a.unit || 'UPT Regional';
+    const aUltg = a.ultg || `ULTG ${(a.gi || '').replace(/^GI\s+/i, '')}`;
+    const aBay = a.bay || 'Bay Trafo 1';
+
+    // Text input hanya mencari berdasarkan Nama Asset
+    if (query && !a.name.toLowerCase().includes(query)) return false;
+
+    // Pencarian cepat Gardu Induk dari modal filter
+    if (alf.quickGI && !a.gi.toLowerCase().includes(alf.quickGI.toLowerCase())) return false;
+
+    // Hirarki & kolom dari modal filter
+    if (alf.regional && alf.regional !== 'Semua' && aRegional !== alf.regional) return false;
+    if (alf.unitInduk && alf.unitInduk !== 'Semua' && aUnitInduk !== alf.unitInduk) return false;
+    if (alf.upt && alf.upt !== 'Semua' && aUpt !== alf.upt) return false;
+    if (alf.ultg && alf.ultg !== 'Semua' && aUltg !== alf.ultg) return false;
+    if (alf.gi && alf.gi !== 'Semua' && a.gi !== alf.gi) return false;
+    if (alf.bay && alf.bay !== 'Semua' && aBay !== alf.bay) return false;
+    if (alf.tegangan && alf.tegangan !== 'Semua' && a.voltage !== alf.tegangan) return false;
+    if (alf.tahun && alf.tahun !== 'Semua' && String(a.year) !== String(alf.tahun)) return false;
+    if (alf.hi && alf.hi !== 'Semua' && String(a.hi) !== String(alf.hi)) return false;
+    if (alf.status && alf.status !== 'Semua' && opStatus !== alf.status) return false;
+    if (alf.umur && alf.umur !== 'Semua') {
+      const age = Number(a.age) || 0;
+      if (alf.umur === '0-5' && !(age <= 5)) return false;
+      if (alf.umur === '6-10' && !(age >= 6 && age <= 10)) return false;
+      if (alf.umur === '11-20' && !(age >= 11 && age <= 20)) return false;
+      if (alf.umur === '21-30' && !(age >= 21 && age <= 30)) return false;
+      if (alf.umur === '31-40' && !(age >= 31 && age <= 40)) return false;
+      if (alf.umur === '>40' && !(age > 40)) return false;
+    }
+
+    if ((!alf.status || alf.status === 'Semua') && selectedStatuses.length > 0 && !selectedStatuses.includes(opStatus)) return false;
     if (hiGroup === 'HI12') return a.hi <= 2;
     if (hiGroup === 'HI3') return a.hi === 3;
     if (hiGroup === 'HI45') return a.hi >= 4;
     return true;
   });
+
+  // Update badge jumlah filter modal aktif
+  const alfBadge = document.getElementById('l4FilterCountBadge');
+  if (alfBadge) {
+    const activeCount = [
+      alf.quickGI,
+      alf.regional !== 'Semua' ? alf.regional : '',
+      alf.unitInduk !== 'Semua' ? alf.unitInduk : '',
+      alf.upt !== 'Semua' ? alf.upt : '',
+      alf.ultg !== 'Semua' ? alf.ultg : '',
+      alf.gi !== 'Semua' ? alf.gi : '',
+      alf.bay !== 'Semua' ? alf.bay : '',
+      alf.tegangan !== 'Semua' ? alf.tegangan : '',
+      alf.tahun !== 'Semua' ? alf.tahun : '',
+      alf.umur !== 'Semua' ? alf.umur : '',
+      alf.hi !== 'Semua' ? alf.hi : '',
+      alf.status !== 'Semua' ? alf.status : ''
+    ].filter(Boolean).length;
+    alfBadge.textContent = String(activeCount);
+    alfBadge.hidden = activeCount === 0;
+  }
 
   const pageSize = appState.assetPageSize || 10;
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
@@ -4391,8 +4437,133 @@ function setAssetPageSize(size) {
 window.setAssetPageSize = setAssetPageSize;
 
 function openAssetFilterInfo() {
-  alert(`Filter diterapkan: Tegangan 150 kV, Wilayah ${getScopeLabel() || 'Nasional (Seluruh Unit Induk)'}`);
+  openAssetListFilterModal();
 }
+
+function getEnrichedScopeAssetsForFilter() {
+  return getScopeAssets().map(a => ({
+    ...a,
+    regional: a.regional || 'JAMALI',
+    unitInduk: a.unitInduk || 'UIT JBT',
+    upt: a.unit || 'UPT Regional',
+    ultg: a.ultg || `ULTG ${(a.gi || '').replace(/^GI\s+/i, '')}`,
+    bay: a.bay || 'Bay Trafo 1',
+    opStatus: a.opStatus || (a.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi')
+  }));
+}
+
+function fillAlfSelect(id, values, placeholder, selectedVal) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const unique = Array.from(new Set(values.filter(Boolean))).sort();
+  el.innerHTML = `<option value="Semua">${placeholder}</option>` +
+    unique.map(v => `<option value="${String(v).replace(/"/g, '&quot;')}">${v}</option>`).join('');
+  el.value = (selectedVal && unique.includes(selectedVal)) ? selectedVal : 'Semua';
+}
+
+function onAlfCascadeChange(level) {
+  const rows = getEnrichedScopeAssetsForFilter();
+  const reg = document.getElementById('alfRegional')?.value || 'Semua';
+  const ui = document.getElementById('alfUnitInduk')?.value || 'Semua';
+  const upt = document.getElementById('alfUPT')?.value || 'Semua';
+  const ultg = document.getElementById('alfULTG')?.value || 'Semua';
+  const gi = document.getElementById('alfGI')?.value || 'Semua';
+
+  let sub = rows;
+  if (reg !== 'Semua') sub = sub.filter(r => r.regional === reg);
+  if (level === 'regional') {
+    fillAlfSelect('alfUnitInduk', sub.map(r => r.unitInduk), 'Pilih Unit Induk', 'Semua');
+  }
+  const uiNow = document.getElementById('alfUnitInduk')?.value || 'Semua';
+  if (uiNow !== 'Semua') sub = sub.filter(r => r.unitInduk === uiNow);
+  if (level === 'regional' || level === 'unitInduk') {
+    fillAlfSelect('alfUPT', sub.map(r => r.upt), 'Pilih Unit Pelaksana', 'Semua');
+  }
+  const uptNow = document.getElementById('alfUPT')?.value || 'Semua';
+  if (uptNow !== 'Semua') sub = sub.filter(r => r.upt === uptNow);
+  if (level === 'regional' || level === 'unitInduk' || level === 'upt') {
+    fillAlfSelect('alfULTG', sub.map(r => r.ultg), 'Pilih ULTG', 'Semua');
+  }
+  const ultgNow = document.getElementById('alfULTG')?.value || 'Semua';
+  if (ultgNow !== 'Semua') sub = sub.filter(r => r.ultg === ultgNow);
+  if (level !== 'gi') {
+    fillAlfSelect('alfGI', sub.map(r => r.gi), 'Pilih Gardu Induk', 'Semua');
+  }
+  const giNow = document.getElementById('alfGI')?.value || 'Semua';
+  if (giNow !== 'Semua') sub = sub.filter(r => r.gi === giNow);
+  fillAlfSelect('alfBay', sub.map(r => r.bay), 'Pilih Bay', 'Semua');
+}
+window.onAlfCascadeChange = onAlfCascadeChange;
+
+function openAssetListFilterModal() {
+  const modal = document.getElementById('assetListFilterModal');
+  if (!modal) return;
+  const rows = getEnrichedScopeAssetsForFilter();
+  const alf = appState.assetListFilters || {};
+
+  const quickEl = document.getElementById('alfQuickGI');
+  if (quickEl) quickEl.value = alf.quickGI || '';
+
+  fillAlfSelect('alfRegional', rows.map(r => r.regional), 'Pilih Regional', alf.regional);
+  fillAlfSelect('alfUnitInduk', rows.map(r => r.unitInduk), 'Pilih Unit Induk', alf.unitInduk);
+  fillAlfSelect('alfUPT', rows.map(r => r.upt), 'Pilih Unit Pelaksana', alf.upt);
+  fillAlfSelect('alfULTG', rows.map(r => r.ultg), 'Pilih ULTG', alf.ultg);
+  fillAlfSelect('alfGI', rows.map(r => r.gi), 'Pilih Gardu Induk', alf.gi);
+  fillAlfSelect('alfBay', rows.map(r => r.bay), 'Pilih Bay', alf.bay);
+  fillAlfSelect('alfTegangan', rows.map(r => r.voltage), 'Pilih Tegangan', alf.tegangan);
+  fillAlfSelect('alfTahun', rows.map(r => String(r.year)), 'Pilih Tahun Operasi', alf.tahun);
+
+  const umurEl = document.getElementById('alfUmur');
+  if (umurEl) umurEl.value = alf.umur || 'Semua';
+  const hiEl = document.getElementById('alfHI');
+  if (hiEl) hiEl.value = alf.hi || 'Semua';
+  const statusEl = document.getElementById('alfStatus');
+  if (statusEl) statusEl.value = alf.status || 'Semua';
+
+  modal.classList.add('open');
+  initLucide();
+}
+window.openAssetListFilterModal = openAssetListFilterModal;
+
+function closeAssetListFilterModal() {
+  const modal = document.getElementById('assetListFilterModal');
+  if (modal) modal.classList.remove('open');
+}
+window.closeAssetListFilterModal = closeAssetListFilterModal;
+
+function applyAssetListFilterModal() {
+  appState.assetListFilters = {
+    quickGI: (document.getElementById('alfQuickGI')?.value || '').trim(),
+    regional: document.getElementById('alfRegional')?.value || 'Semua',
+    unitInduk: document.getElementById('alfUnitInduk')?.value || 'Semua',
+    upt: document.getElementById('alfUPT')?.value || 'Semua',
+    ultg: document.getElementById('alfULTG')?.value || 'Semua',
+    gi: document.getElementById('alfGI')?.value || 'Semua',
+    bay: document.getElementById('alfBay')?.value || 'Semua',
+    tegangan: document.getElementById('alfTegangan')?.value || 'Semua',
+    tahun: document.getElementById('alfTahun')?.value || 'Semua',
+    umur: document.getElementById('alfUmur')?.value || 'Semua',
+    hi: document.getElementById('alfHI')?.value || 'Semua',
+    status: document.getElementById('alfStatus')?.value || 'Semua'
+  };
+  appState.assetPage = 1;
+  closeAssetListFilterModal();
+  filterAndRenderAssetTable();
+}
+window.applyAssetListFilterModal = applyAssetListFilterModal;
+
+function resetAssetListFilterModal() {
+  appState.assetListFilters = {};
+  const quickEl = document.getElementById('alfQuickGI');
+  if (quickEl) quickEl.value = '';
+  ['alfRegional', 'alfUnitInduk', 'alfUPT', 'alfULTG', 'alfGI', 'alfBay', 'alfTegangan', 'alfTahun', 'alfUmur', 'alfHI', 'alfStatus'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.value = 'Semua';
+  });
+  appState.assetPage = 1;
+  filterAndRenderAssetTable();
+}
+window.resetAssetListFilterModal = resetAssetListFilterModal;
 
 function exportAssetListCSV() {
   const assets = getScopeAssets();

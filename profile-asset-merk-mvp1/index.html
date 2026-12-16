@@ -1319,7 +1319,7 @@
             <div style="display: flex; align-items: center; gap: 10px; flex: 1; flex-wrap: wrap;">
               <div class="search-input-wrapper" style="width: 100%; max-width: 340px;">
                 <i data-lucide="search"></i>
-                <input type="text" id="l4TableSearchInput" class="search-input" placeholder="Cari asset, GI, atau lokasi...">
+                <input type="text" id="l4TableSearchInput" class="search-input" placeholder="Cari nama asset...">
               </div>
               <div id="l4HiFilterChip" class="hi-filter-chip" hidden>
                 <span id="l4HiFilterChipLabel">Filter: HI 4–5</span>
@@ -1330,6 +1330,11 @@
             </div>
             <div style="display: flex; align-items: center; gap: 10px;">
               <span id="l4AssetTableCount" style="font-size: 12.5px; color: var(--text-muted); font-weight: 600;">Menampilkan 0 aset</span>
+              <button class="btn-action-secondary" id="l4BtnFilterModal" onclick="openAssetListFilterModal()">
+                <i data-lucide="filter" style="width:14px;height:14px;"></i>
+                <span>Filter</span>
+                <span class="ms-count-badge" id="l4FilterCountBadge" hidden>0</span>
+              </button>
               <button class="btn-action-secondary" onclick="exportAssetListCSV()">
                 <i data-lucide="download" style="width:14px;height:14px;"></i>
                 <span>Export CSV</span>
@@ -1416,13 +1421,13 @@
             <div class="search-input-wrapper" style="width: 100%;">
               <i data-lucide="search"></i>
               <input type="text" id="tableSearchInput" class="search-input"
-                placeholder="Cari asset, GI, atau lokasi...">
+                placeholder="Cari nama asset...">
             </div>
           </div>
           <div style="display: flex; align-items: center; gap: 10px;">
             <span id="assetTableCount"
               style="font-size: 12.5px; color: var(--text-muted); font-weight: 600;">Menampilkan 12 aset</span>
-            <button class="btn-action-secondary" onclick="openAssetFilterInfo()">
+            <button class="btn-action-secondary" onclick="openAssetListFilterModal()">
               <i data-lucide="filter" style="width:14px;height:14px;"></i>
               <span>Filter</span>
             </button>
@@ -1633,6 +1638,119 @@
       </div>
 
       <div class="modal-footer-note" id="brandListFooter"></div>
+    </div>
+  </div>
+
+  <!-- ======================================================================
+       MODAL FILTER DAFTAR ASET (Hirarki Unit, Pencarian Cepat GI & Kolom Tabel)
+       ====================================================================== -->
+  <div class="modal-backdrop" id="assetListFilterModal" onclick="if (event.target === this) closeAssetListFilterModal()">
+    <div class="modal-content alf-modal-card">
+      <div class="modal-header alf-header">
+        <div class="alf-title-wrap">
+          <i data-lucide="filter" style="width:18px;height:18px;color:#334155;"></i>
+          <h2 class="modal-title" style="font-size:17px;">Filter</h2>
+        </div>
+        <button class="modal-close-btn" onclick="closeAssetListFilterModal()" aria-label="Tutup">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+
+      <div class="alf-quick-gi">
+        <div class="alf-quick-gi-title">Pencarian Cepat <span>Gardu Induk</span></div>
+        <div class="alf-quick-gi-input-wrap">
+          <input type="text" id="alfQuickGI" class="alf-quick-gi-input" placeholder="Masukkan Nama Gardu Induk" />
+          <i data-lucide="search" class="alf-quick-gi-icon"></i>
+        </div>
+      </div>
+
+      <div class="alf-grid">
+        <div class="alf-field">
+          <label for="alfRegional">Regional</label>
+          <select id="alfRegional" class="alf-select" onchange="onAlfCascadeChange('regional')">
+            <option value="Semua">Pilih Regional</option>
+          </select>
+        </div>
+        <div class="alf-field">
+          <label for="alfUnitInduk">Unit Induk</label>
+          <select id="alfUnitInduk" class="alf-select" onchange="onAlfCascadeChange('unitInduk')">
+            <option value="Semua">Pilih Unit Induk</option>
+          </select>
+        </div>
+        <div class="alf-field">
+          <label for="alfUPT">Unit Pelaksana</label>
+          <select id="alfUPT" class="alf-select" onchange="onAlfCascadeChange('upt')">
+            <option value="Semua">Pilih Unit Pelaksana</option>
+          </select>
+        </div>
+        <div class="alf-field">
+          <label for="alfULTG">ULTG</label>
+          <select id="alfULTG" class="alf-select" onchange="onAlfCascadeChange('ultg')">
+            <option value="Semua">Pilih ULTG</option>
+          </select>
+        </div>
+        <div class="alf-field">
+          <label for="alfGI">Gardu Induk</label>
+          <select id="alfGI" class="alf-select" onchange="onAlfCascadeChange('gi')">
+            <option value="Semua">Pilih Gardu Induk</option>
+          </select>
+        </div>
+        <div class="alf-field">
+          <label for="alfBay">Bay</label>
+          <select id="alfBay" class="alf-select">
+            <option value="Semua">Pilih Bay</option>
+          </select>
+        </div>
+
+        <div class="alf-field">
+          <label for="alfTegangan">Tegangan</label>
+          <select id="alfTegangan" class="alf-select">
+            <option value="Semua">Pilih Tegangan</option>
+          </select>
+        </div>
+        <div class="alf-field">
+          <label for="alfTahun">Tahun Operasi</label>
+          <select id="alfTahun" class="alf-select">
+            <option value="Semua">Pilih Tahun Operasi</option>
+          </select>
+        </div>
+        <div class="alf-field">
+          <label for="alfUmur">Umur</label>
+          <select id="alfUmur" class="alf-select">
+            <option value="Semua">Pilih Kelompok Umur</option>
+            <option value="0-5">0–5 tahun</option>
+            <option value="6-10">6–10 tahun</option>
+            <option value="11-20">11–20 tahun</option>
+            <option value="21-30">21–30 tahun</option>
+            <option value="31-40">31–40 tahun</option>
+            <option value=">40">&gt;40 tahun</option>
+          </select>
+        </div>
+        <div class="alf-field">
+          <label for="alfHI">Health Index</label>
+          <select id="alfHI" class="alf-select">
+            <option value="Semua">Pilih Health Index</option>
+            <option value="1">1 - Very Good</option>
+            <option value="2">2 - Good</option>
+            <option value="3">3 - Fair</option>
+            <option value="4">4 - Poor</option>
+            <option value="5">5 - Critical</option>
+          </select>
+        </div>
+        <div class="alf-field">
+          <label for="alfStatus">Status Operasi</label>
+          <select id="alfStatus" class="alf-select">
+            <option value="Semua">Pilih Status Operasi</option>
+            <option value="PLN Operasi">PLN Operasi</option>
+            <option value="PLN Tidak Operasi">PLN Tidak Operasi</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="alf-footer">
+        <button type="button" class="alf-btn-reset" onclick="resetAssetListFilterModal()">RESET</button>
+        <button type="button" class="alf-btn-apply" onclick="applyAssetListFilterModal()">CARI DATA</button>
+      </div>
     </div>
   </div>
 
