@@ -4362,10 +4362,10 @@ function filterAndRenderAssetTable() {
     if (alf.ultg && alf.ultg !== 'Semua' && aUltg !== alf.ultg) return false;
     if (alf.gi && alf.gi !== 'Semua' && a.gi !== alf.gi) return false;
     if (alf.bay && alf.bay !== 'Semua' && aBay !== alf.bay) return false;
-    if (alf.tegangan && alf.tegangan !== 'Semua' && a.voltage !== alf.tegangan) return false;
-    if (alf.tahun && alf.tahun !== 'Semua' && String(a.year) !== String(alf.tahun)) return false;
-    if (alf.hi && alf.hi !== 'Semua' && String(a.hi) !== String(alf.hi)) return false;
-    if (alf.status && alf.status !== 'Semua' && opStatus !== alf.status) return false;
+    if (alf.tegangan && Array.isArray(alf.tegangan) ? (alf.tegangan.length > 0 && !alf.tegangan.includes(a.voltage)) : (alf.tegangan && alf.tegangan !== 'Semua' && a.voltage !== alf.tegangan)) return false;
+    if (alf.tahun && Array.isArray(alf.tahun) ? (alf.tahun.length > 0 && !alf.tahun.includes(String(a.year))) : (alf.tahun && alf.tahun !== 'Semua' && String(a.year) !== String(alf.tahun))) return false;
+    if (alf.hi && Array.isArray(alf.hi) ? (alf.hi.length > 0 && !alf.hi.includes(String(a.hi))) : (alf.hi && alf.hi !== 'Semua' && String(a.hi) !== String(alf.hi))) return false;
+    if (alf.status && Array.isArray(alf.status) ? (alf.status.length > 0 && !alf.status.includes(opStatus)) : (alf.status && alf.status !== 'Semua' && opStatus !== alf.status)) return false;
     if (alf.umur && alf.umur !== 'Semua') {
       const age = Number(a.age) || 0;
       if (alf.umur === '0-5' && !(age <= 5)) return false;
@@ -4376,7 +4376,8 @@ function filterAndRenderAssetTable() {
       if (alf.umur === '>40' && !(age > 40)) return false;
     }
 
-    if ((!alf.status || alf.status === 'Semua') && selectedStatuses.length > 0 && !selectedStatuses.includes(opStatus)) return false;
+    const hasModalStatus = Array.isArray(alf.status) ? alf.status.length > 0 : (alf.status && alf.status !== 'Semua');
+    if (!hasModalStatus && selectedStatuses.length > 0 && !selectedStatuses.includes(opStatus)) return false;
     if (hiGroup === 'HI12') return a.hi <= 2;
     if (hiGroup === 'HI3') return a.hi === 3;
     if (hiGroup === 'HI45') return a.hi >= 4;
@@ -4386,19 +4387,20 @@ function filterAndRenderAssetTable() {
   // Update badge jumlah filter modal aktif
   const alfBadge = document.getElementById('l4FilterCountBadge');
   if (alfBadge) {
+    const hasVal = (v) => Array.isArray(v) ? v.length > 0 : (v && v !== 'Semua');
     const activeCount = [
       alf.quickGI,
-      alf.regional !== 'Semua' ? alf.regional : '',
-      alf.unitInduk !== 'Semua' ? alf.unitInduk : '',
-      alf.upt !== 'Semua' ? alf.upt : '',
-      alf.ultg !== 'Semua' ? alf.ultg : '',
-      alf.gi !== 'Semua' ? alf.gi : '',
-      alf.bay !== 'Semua' ? alf.bay : '',
-      alf.tegangan !== 'Semua' ? alf.tegangan : '',
-      alf.tahun !== 'Semua' ? alf.tahun : '',
-      alf.umur !== 'Semua' ? alf.umur : '',
-      alf.hi !== 'Semua' ? alf.hi : '',
-      alf.status !== 'Semua' ? alf.status : ''
+      hasVal(alf.regional),
+      hasVal(alf.unitInduk),
+      hasVal(alf.upt),
+      hasVal(alf.ultg),
+      hasVal(alf.gi),
+      hasVal(alf.bay),
+      hasVal(alf.tegangan),
+      hasVal(alf.tahun),
+      hasVal(alf.umur),
+      hasVal(alf.hi),
+      hasVal(alf.status)
     ].filter(Boolean).length;
     alfBadge.textContent = String(activeCount);
     alfBadge.hidden = activeCount === 0;
@@ -4451,6 +4453,7 @@ function filterAndRenderAssetTable() {
             <td>${a.gi}</td>
             <td><span class="badge-bay">${a.bay || 'Bay Trafo 1'}</span></td>
             <td>${a.voltage}</td>
+            <td><span class="status-badge ${statusClass}">${opStatus}</span></td>
             <td>${a.year}</td>
             <td>${a.age}</td>
             <td>
@@ -4459,7 +4462,6 @@ function filterAndRenderAssetTable() {
                 ${ahiMeta.label}
               </span>
             </td>
-            <td><span class="status-badge ${statusClass}">${opStatus}</span></td>
             <td>
               <span class="table-btn-link" onclick="event.stopPropagation(); navigateTo(6, { assetId: '${a.id}' })">
                 Lihat Detail <i data-lucide="arrow-right" style="width:14px;height:14px;"></i>
@@ -4592,15 +4594,24 @@ function openAssetListFilterModal() {
   fillAlfSelect('alfULTG', rows.map(r => r.ultg), 'Pilih ULTG', alf.ultg);
   fillAlfSelect('alfGI', rows.map(r => r.gi), 'Pilih Gardu Induk', alf.gi);
   fillAlfSelect('alfBay', rows.map(r => r.bay), 'Pilih Bay', alf.bay);
-  fillAlfSelect('alfTegangan', rows.map(r => r.voltage), 'Pilih Tegangan', alf.tegangan);
-  fillAlfSelect('alfTahun', rows.map(r => String(r.year)), 'Pilih Tahun Operasi', alf.tahun);
+  fillAlfSelect('alfTegangan', rows.map(r => r.voltage), 'Pilih Tegangan', Array.isArray(alf.tegangan) ? 'Semua' : alf.tegangan);
+  fillAlfSelect('alfTahun', rows.map(r => String(r.year)), 'Pilih Tahun Operasi', Array.isArray(alf.tahun) ? 'Semua' : alf.tahun);
 
   const umurEl = document.getElementById('alfUmur');
   if (umurEl) umurEl.value = alf.umur || 'Semua';
-  const hiEl = document.getElementById('alfHI');
-  if (hiEl) hiEl.value = alf.hi || 'Semua';
-  const statusEl = document.getElementById('alfStatus');
-  if (statusEl) statusEl.value = alf.status || 'Semua';
+
+  const setAlfMulti = (id, vals) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const arr = Array.isArray(vals) ? vals : (vals && vals !== 'Semua' ? [vals] : []);
+    el.dataset.multiValues = JSON.stringify(arr);
+    el.value = arr.length === 0 ? 'Semua' : arr[0];
+    syncMultiSelectUI(id);
+  };
+  setAlfMulti('alfTegangan', alf.tegangan);
+  setAlfMulti('alfTahun', alf.tahun);
+  setAlfMulti('alfHI', alf.hi);
+  setAlfMulti('alfStatus', alf.status);
 
   modal.classList.add('open');
   initLucide();
@@ -4622,11 +4633,11 @@ function applyAssetListFilterModal() {
     ultg: document.getElementById('alfULTG')?.value || 'Semua',
     gi: document.getElementById('alfGI')?.value || 'Semua',
     bay: document.getElementById('alfBay')?.value || 'Semua',
-    tegangan: document.getElementById('alfTegangan')?.value || 'Semua',
-    tahun: document.getElementById('alfTahun')?.value || 'Semua',
+    tegangan: getMultiSelectValues('alfTegangan'),
+    tahun: getMultiSelectValues('alfTahun'),
     umur: document.getElementById('alfUmur')?.value || 'Semua',
-    hi: document.getElementById('alfHI')?.value || 'Semua',
-    status: document.getElementById('alfStatus')?.value || 'Semua'
+    hi: getMultiSelectValues('alfHI'),
+    status: getMultiSelectValues('alfStatus')
   };
   appState.assetPage = 1;
   closeAssetListFilterModal();
@@ -4640,7 +4651,11 @@ function resetAssetListFilterModal() {
   if (quickEl) quickEl.value = '';
   ['alfRegional', 'alfUnitInduk', 'alfUPT', 'alfULTG', 'alfGI', 'alfBay', 'alfTegangan', 'alfTahun', 'alfUmur', 'alfHI', 'alfStatus'].forEach(id => {
     const el = document.getElementById(id);
-    if (el) el.value = 'Semua';
+    if (el) {
+      el.value = 'Semua';
+      el.dataset.multiValues = '[]';
+      syncMultiSelectUI(id);
+    }
   });
   appState.assetPage = 1;
   filterAndRenderAssetTable();
@@ -4649,11 +4664,11 @@ window.resetAssetListFilterModal = resetAssetListFilterModal;
 
 function exportAssetListCSV() {
   const assets = getScopeAssets();
-  let csv = 'No,ID Asset,Nama Asset,GI,Bay,Tegangan,Merk,Tahun Operasi,Umur,Health Index,Status Operasi\n';
+  let csv = 'No,ID Asset,Nama Asset,GI,Bay,Tegangan,Status Operasi,Merk,Tahun Operasi,Umur,Health Index\n';
   assets.forEach((a, idx) => {
     const ahiMeta = HI_META[Math.max(0, Math.min(4, (a.hi || 2) - 1))];
     const opStatus = a.opStatus || (a.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi');
-    csv += `${idx + 1},"${a.id}","${a.name}","${a.gi}","${a.bay || 'Bay Trafo 1'}","${a.voltage}","${appState.brand}",${a.year},${a.age},"${ahiMeta.label}","${opStatus}"\n`;
+    csv += `${idx + 1},"${a.id}","${a.name}","${a.gi}","${a.bay || 'Bay Trafo 1'}","${a.voltage}","${opStatus}","${appState.brand}",${a.year},${a.age},"${ahiMeta.label}"\n`;
   });
 
   const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
@@ -6142,7 +6157,11 @@ const MULTI_SELECT_FILTER_IDS = [
   'filterUPT',
   'filterULTG',
   'filterGI',
-  'filterBay'
+  'filterBay',
+  'alfTegangan',
+  'alfTahun',
+  'alfHI',
+  'alfStatus'
 ];
 
 function getMultiSelectValues(selectId) {

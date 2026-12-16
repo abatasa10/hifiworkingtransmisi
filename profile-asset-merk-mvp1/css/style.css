@@ -4098,6 +4098,23 @@ body.is-clean-initial-view #mainMapViewport {
   border-color: #2563eb;
 }
 
+.alf-field .ms-dropdown {
+  width: 100%;
+}
+
+.alf-field .ms-trigger {
+  height: 38px;
+  border-color: #e2e8f0;
+  font-weight: 500;
+  color: #334155;
+}
+
+.alf-field .ms-menu {
+  width: 100%;
+  min-width: 100%;
+  max-width: none;
+}
+
 .alf-footer {
   display: flex;
   justify-content: flex-end;
