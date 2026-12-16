@@ -3974,6 +3974,84 @@ function renderDonutChartHI() {
   const stats = getBrandStats(appState.brand);
   const data = stats.hiBreakdown;
 
+  const donutCalloutPlugin = {
+    id: 'donutCalloutLabels',
+    afterDatasetsDraw(chart) {
+      const { ctx: c, data: chartData } = chart;
+      const meta = chart.getDatasetMeta(0);
+      if (!meta || !meta.data || !meta.data.length) return;
+
+      const total = chartData.datasets[0].data.reduce((s, v) => s + (Number(v) || 0), 0) || 1;
+      const leftItems = [];
+      const rightItems = [];
+
+      meta.data.forEach((arc, i) => {
+        const val = Number(chartData.datasets[0].data[i]) || 0;
+        if (val <= 0) return;
+        const midAngle = (arc.startAngle + arc.endAngle) / 2;
+        const r = arc.outerRadius;
+        const x0 = arc.x + Math.cos(midAngle) * r;
+        const y0 = arc.y + Math.sin(midAngle) * r;
+        const x1 = arc.x + Math.cos(midAngle) * (r + 14);
+        const y1 = arc.y + Math.sin(midAngle) * (r + 14);
+        const isRight = Math.cos(midAngle) >= 0;
+        const pct = Math.round((val / total) * 100);
+        const item = {
+          index: i,
+          label: chartData.labels[i] || '',
+          pctText: `${pct}%`,
+          color: chartData.datasets[0].backgroundColor[i] || '#64748b',
+          x0, y0, x1, y1,
+          yLabel: y1,
+          isRight
+        };
+        if (isRight) rightItems.push(item);
+        else leftItems.push(item);
+      });
+
+      const resolveOverlap = (items) => {
+        items.sort((a, b) => a.yLabel - b.yLabel);
+        const minGap = 28;
+        for (let i = 1; i < items.length; i++) {
+          if (items[i].yLabel - items[i - 1].yLabel < minGap) {
+            items[i].yLabel = items[i - 1].yLabel + minGap;
+          }
+        }
+      };
+      resolveOverlap(leftItems);
+      resolveOverlap(rightItems);
+
+      c.save();
+      [...leftItems, ...rightItems].forEach(it => {
+        const x2 = it.x1 + (it.isRight ? 16 : -16);
+        const y2 = it.yLabel;
+
+        // Leader line
+        c.beginPath();
+        c.moveTo(it.x0, it.y0);
+        c.lineTo(it.x1, y2);
+        c.lineTo(x2, y2);
+        c.strokeStyle = it.color;
+        c.lineWidth = 1.5;
+        c.stroke();
+
+        // Text callout
+        const textX = x2 + (it.isRight ? 6 : -6);
+        c.textAlign = it.isRight ? 'left' : 'right';
+        c.textBaseline = 'bottom';
+        c.font = '700 11px "Plus Jakarta Sans", sans-serif';
+        c.fillStyle = '#1e293b';
+        c.fillText(it.label, textX, y2 - 1);
+
+        c.textBaseline = 'top';
+        c.font = '700 11px "Plus Jakarta Sans", sans-serif';
+        c.fillStyle = '#475569';
+        c.fillText(it.pctText, textX, y2 + 1);
+      });
+      c.restore();
+    }
+  };
+
   chartDonutHI = new Chart(ctx, {
     type: 'doughnut',
     data: {
@@ -3986,10 +4064,14 @@ function renderDonutChartHI() {
         hoverOffset: 4
       }]
     },
+    plugins: [donutCalloutPlugin],
     options: {
       responsive: true,
       maintainAspectRatio: false,
-      cutout: '72%',
+      cutout: '66%',
+      layout: {
+        padding: { top: 28, bottom: 28, left: 86, right: 86 }
+      },
       plugins: {
         legend: { display: false },
         tooltip: {
