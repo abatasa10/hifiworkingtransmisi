@@ -3375,7 +3375,6 @@ function renderL2BrandTable() {
         <td style="text-align: right;" class="font-mono">${b.hi[0] + b.hi[1]}%</td>
         <td style="text-align: right;" class="font-mono">${b.hi[3] + b.hi[4]}%</td>
         <td style="text-align: right;" class="font-mono">${fmtNum(b.avgAge, 1)} thn</td>
-        <td><span class="badge-hi hi-${dominant}"><span class="hi-dot hi-dot-${dominant}"></span> ${dominant} - ${HI_META[dominant - 1].status}</span></td>
         <td style="text-align: right;">${action}</td>
       </tr>
     `;
