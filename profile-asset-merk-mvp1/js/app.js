@@ -4511,6 +4511,8 @@ function filterAndRenderAssetTable() {
     return true;
   });
 
+  appState.lastFilteredAssets = filtered;
+
   // Update badge jumlah filter modal aktif
   const alfBadge = document.getElementById('l4FilterCountBadge');
   if (alfBadge) {
@@ -4794,12 +4796,23 @@ function downloadBlobFile(blob, filename) {
 }
 
 function getExportAssetRows() {
-  const assets = getScopeAssets();
+  const assets = (Array.isArray(appState.lastFilteredAssets) && appState.lastFilteredAssets.length > 0)
+    ? appState.lastFilteredAssets
+    : getScopeAssets();
+  const scope = getScopeStats();
   return assets.map((a, idx) => {
     const ahiMeta = HI_META[Math.max(0, Math.min(4, (a.hi || 2) - 1))];
     const opStatus = a.opStatus || (a.hi === 5 ? 'PLN Tidak Operasi' : 'PLN Operasi');
+    const unitInduk = a.unitInduk || (getMultiSelectValues('filterUnitInduk')[0]) || (scope.isOrg ? scope.label : 'UIT JBT');
+    const upt = a.unit || a.upt || 'UPT Regional';
+    const ultg = a.ultg || `ULTG ${(a.gi || '').replace(/^GI\s+/i, '')}`;
+    const regional = a.regional || 'JAMALI';
     return {
       no: idx + 1,
+      regional,
+      unitInduk,
+      upt,
+      ultg,
       id: a.id,
       name: a.name,
       gi: a.gi,
@@ -4816,9 +4829,9 @@ function getExportAssetRows() {
 
 function exportAssetListCSV() {
   const rows = getExportAssetRows();
-  let csv = 'No,ID Asset,Nama Asset,GI,Bay,Tegangan,Status Operasi,Merk,Tahun Operasi,Umur,Health Index\n';
+  let csv = 'No,Unit Induk,Unit Pelaksana,ULTG,ID Asset,Nama Asset,GI,Bay,Tegangan,Status Operasi,Tahun Operasi,Umur,Health Index\n';
   rows.forEach(r => {
-    csv += `${r.no},"${r.id}","${r.name}","${r.gi}","${r.bay}","${r.voltage}","${r.opStatus}","${r.brand}",${r.year},${r.age},"${r.hiLabel}"\n`;
+    csv += `${r.no},"${r.unitInduk}","${r.upt}","${r.ultg}","${r.id}","${r.name}","${r.gi}","${r.bay}","${r.voltage}","${r.opStatus}",${r.year},${r.age},"${r.hiLabel}"\n`;
   });
 
   const blob = new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' });
@@ -4826,34 +4839,66 @@ function exportAssetListCSV() {
 }
 window.exportAssetListCSV = exportAssetListCSV;
 
+function formatExportTimestampID(date) {
+  const months = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
+  const pad = (n) => String(n).padStart(2, '0');
+  return `${pad(date.getDate())} ${months[date.getMonth()]} ${date.getFullYear()} ${pad(date.getHours())}:${pad(date.getMinutes())}:${pad(date.getSeconds())}`;
+}
+
 function exportAssetListExcel() {
   const rows = getExportAssetRows();
   const esc = (v) => String(v ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const headers = ['No', 'ID Asset', 'Nama Asset', 'GI', 'Bay', 'Tegangan', 'Status Operasi', 'Merk', 'Tahun Operasi', 'Umur', 'Health Index'];
-  const headerHtml = headers.map(h => `<th style="background:#0056b3;color:#ffffff;font-weight:bold;padding:6px 10px;border:1px solid #cbd5e1;">${esc(h)}</th>`).join('');
+  const alf = appState.assetListFilters || {};
+  const uiFilter = getMultiSelectValues('filterUnitInduk');
+  const uptFilter = getMultiSelectValues('filterUPT');
+  const ultgFilter = getMultiSelectValues('filterULTG');
+  const giFilter = getMultiSelectValues('filterGI');
+
+  const metaRegional = (alf.regional && alf.regional !== 'Semua') ? alf.regional : (appState.region || 'Nasional');
+  const metaUI = (alf.unitInduk && alf.unitInduk !== 'Semua') ? alf.unitInduk : (uiFilter.length ? uiFilter.join(', ') : 'Semua');
+  const metaUPT = (alf.upt && alf.upt !== 'Semua') ? alf.upt : (uptFilter.length ? uptFilter.join(', ') : 'Semua');
+  const metaULTG = (alf.ultg && alf.ultg !== 'Semua') ? alf.ultg : (ultgFilter.length ? ultgFilter.join(', ') : 'Semua');
+  const metaGI = (alf.gi && alf.gi !== 'Semua') ? alf.gi : (giFilter.length ? giFilter.join(', ') : 'Semua');
+  const downloadedAt = formatExportTimestampID(new Date());
+
+  const headers = ['No', 'Unit Induk', 'Unit Pelaksana', 'ULTG', 'ID Asset', 'Nama Asset', 'GI', 'Bay', 'Tegangan', 'Status Operasi', 'Tahun Operasi', 'Umur', 'Health Index'];
+  const headerHtml = headers.map(h => `<th style="background:#d9d9d9;color:#111827;font-weight:bold;padding:6px 10px;border:1px solid #9ca3af;text-align:left;">${esc(h)}</th>`).join('');
   const bodyHtml = rows.map(r => `
     <tr>
-      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${r.no}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;">${r.no}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.unitInduk)}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.upt)}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.ultg)}</td>
       <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.id)}</td>
       <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.name)}</td>
       <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.gi)}</td>
       <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.bay)}</td>
       <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.voltage)}</td>
       <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.opStatus)}</td>
-      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.brand)}</td>
-      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${r.year}</td>
-      <td style="padding:5px 8px;border:1px solid #cbd5e1;">${r.age}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;">${r.year}</td>
+      <td style="padding:5px 8px;border:1px solid #cbd5e1;text-align:center;">${r.age}</td>
       <td style="padding:5px 8px;border:1px solid #cbd5e1;">${esc(r.hiLabel)}</td>
     </tr>
   `).join('');
 
   const html = `
     <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
-      <head><meta charset="UTF-8"></head>
+      <head><meta charset="UTF-8"><style>body{font-family:Calibri,Arial,sans-serif;font-size:11pt;}</style></head>
       <body>
         <table>
-          <thead><tr>${headerHtml}</tr></thead>
-          <tbody>${bodyHtml}</tbody>
+          <tr><td colspan="13"></td></tr>
+          <tr><td colspan="3" style="font-size:13pt;font-weight:bold;">Profil Merk Asset - Daftar Asset (${esc(appState.brand)})</td><td colspan="10"></td></tr>
+          <tr><td colspan="13"></td></tr>
+          <tr><td colspan="2" style="font-weight:bold;">Diunduh Pada</td><td>${esc(downloadedAt)}</td><td colspan="10"></td></tr>
+          <tr><td colspan="13"></td></tr>
+          <tr><td colspan="2" style="font-weight:bold;">Regional</td><td>${esc(metaRegional)}</td><td colspan="10"></td></tr>
+          <tr><td colspan="2" style="font-weight:bold;">Kantor Induk</td><td>${esc(metaUI)}</td><td colspan="10"></td></tr>
+          <tr><td colspan="2" style="font-weight:bold;">Unit Pelaksana</td><td>${esc(metaUPT)}</td><td colspan="10"></td></tr>
+          <tr><td colspan="2" style="font-weight:bold;">ULTG</td><td>${esc(metaULTG)}</td><td colspan="10"></td></tr>
+          <tr><td colspan="2" style="font-weight:bold;">Gardu Induk</td><td>${esc(metaGI)}</td><td colspan="10"></td></tr>
+          <tr><td colspan="13"></td></tr>
+          <tr>${headerHtml}</tr>
+          ${bodyHtml}
         </table>
       </body>
     </html>
